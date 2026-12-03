@@ -1,0 +1,109 @@
+{
+  "metadata": {
+    "timestamp": "2026-11-02 17:20:21",
+    "dataset_root": "D:\\kiran\\VioDetect-CNN-main\\VioDetect-CNN-main\\backend\\training\\experiments\\full14_expanded\\motion_sampling_v1\\dataset_motion",
+    "baseline_model": "D:\\kiran\\VioDetect-CNN-main\\VioDetect-CNN-main\\backend\\model\\best_cnn_model.h5",
+    "candidate_model": "D:\\kiran\\VioDetect-CNN-main\\VioDetect-CNN-main\\backend\\training\\experiments\\full14_expanded\\motion_sampling_v1\\models\\best_cnn_model_motion_v1.h5",
+    "candidate_size_bytes": 101242088,
+    "elapsed_seconds": 3296.33,
+    "total_epochs_run": 9,
+    "max_epochs": 20,
+    "early_stopping_occurred": true,
+    "best_epoch": 4,
+    "best_validation_loss": 1.1861563920974731,
+    "best_validation_accuracy": 0.6690475940704346,
+    "training_loss_at_best": 0.7777642607688904,
+    "training_accuracy_at_best": 0.7514938712120056,
+    "final_learning_rate": 6.24999984211172e-06,
+    "class_weights": {
+      "Abuse": 0.9677,
+      "Arrest": 0.9913,
+      "Arson": 0.9913,
+      "Assault": 0.9237,
+      "Burglary": 0.9237,
+      "Explosion": 1.2316,
+      "Fighting": 0.9913,
+      "NormalVideos": 0.9452,
+      "RoadAccidents": 0.9237,
+      "Robbery": 0.9237,
+      "Shooting": 1.2701,
+      "Shoplifting": 1.1954,
+      "Stealing": 0.9237,
+      "Vandalism": 0.9677
+    }
+  },
+  "epoch_metrics": [
+    {
+      "epoch": 1,
+      "train_loss": 1.0929,
+      "train_accuracy": 0.6506,
+      "val_loss": 1.214,
+      "val_accuracy": 0.6333,
+      "is_best_epoch": false
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.9348,
+      "train_accuracy": 0.6972,
+      "val_loss": 1.2333,
+      "val_accuracy": 0.65,
+      "is_best_epoch": false
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.8587,
+      "train_accuracy": 0.7288,
+      "val_loss": 1.2235,
+      "val_accuracy": 0.6548,
+      "is_best_epoch": false
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.7778,
+      "train_accuracy": 0.7515,
+      "val_loss": 1.1862,
+      "val_accuracy": 0.669,
+      "is_best_epoch": true
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.7269,
+      "train_accuracy": 0.7696,
+      "val_loss": 1.2129,
+      "val_accuracy": 0.65,
+      "is_best_epoch": false
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.7197,
+      "train_accuracy": 0.7689,
+      "val_loss": 1.2211,
+      "val_accuracy": 0.6357,
+      "is_best_epoch": false
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.6986,
+      "train_accuracy": 0.7768,
+      "val_loss": 1.208,
+      "val_accuracy": 0.6429,
+      "is_best_epoch": false
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.661,
+      "train_accuracy": 0.7859,
+      "val_loss": 1.2264,
+      "val_accuracy": 0.6476,
+      "is_best_epoch": false
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.6591,
+      "train_accuracy": 0.7949,
+      "val_loss": 1.2234,
+      "val_accuracy": 0.6524,
+      "is_best_epoch": false
+    }
+  ]
+}

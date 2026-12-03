@@ -1,0 +1,75 @@
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Python virtual environments
+venv/
+**/venv/
+venv-v3/
+**/venv-v3/
+.venv/
+env/
+**/env/
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Dataset and cache
+datasets/
+dataset/
+**/datasets/
+**/dataset/
+cache/
+**/cache/
+
+# Frontend dependencies and build output
+node_modules/
+dist/
+
+# Raw videos, extracted frames and media
+**/raw/
+**/dataset_v2/
+**/dataset_motion/
+**/contact_sheets/
+*.mp4
+*.avi
+*.mkv
+*.mov
+*.zip
+*.part
+
+# Model weights, features and archives
+*.h5
+*.keras
+*.onnx
+*.npy
+*.npz
+*.pt
+*.pth
+*.safetensors
+*.tar
+*.tar.gz
+cached_features/
+**/features/
+**/runs/
+
+# Hugging Face / Torch caches
+.cache/
+huggingface_cache/
+hf_cache/
+torch_cache/
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.bak

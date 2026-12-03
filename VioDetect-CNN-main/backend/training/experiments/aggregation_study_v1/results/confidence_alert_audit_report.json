@@ -1,0 +1,598 @@
+{
+  "timestamp": "2026-10-27T01:45:00",
+  "contracts": {
+    "PredictionService.predict_video": "Returns float in [0.0, 1.0], rounded to 2 decimal places.",
+    "PredictionService.predict_frame": "Returns float in [0.0, 1.0], rounded to 2 decimal places.",
+    "database.detections.confidence_score": "Stores REAL (float) in [0.0, 1.0] (e.g. 0.88).",
+    "HistoryService.get_all_detections": "Returns float in [0.0, 1.0].",
+    "AnalyticsService.get_dashboard_analytics": "Multiplies avg_conf by 100 for display (0.0 - 100.0%).",
+    "NotificationService._process_alerts": "Compares float confidence directly against threshold (0.60).",
+    "NotificationService._send_email": "Formats as {confidence * 100:.1f}%.",
+    "NotificationService._send_telegram": "Formats as {confidence * 100:.1f}%.",
+    "Frontend usePrediction.ts": "Formats as ${Math.round(confidence * 100)}%.",
+    "Frontend Dashboard.tsx": "Displays numeric confidence bar in [0, 100]% range."
+  },
+  "representative_4_videos": [
+    {
+      "video": "Normal_Videos004_x264.mp4",
+      "true_class": "NormalVideos",
+      "old_mean": {
+        "Primary Prediction": "Non-Violent",
+        "Detected Category": "NormalVideos",
+        "Confidence Score": 0.95,
+        "Raw Category": "NormalVideos",
+        "Raw Confidence": 0.95,
+        "Normal Score": 0.9497,
+        "Override Applied": false,
+        "Crosses Alert (>= 0.60)": false
+      },
+      "top3_new": {
+        "Primary Prediction": "Non-Violent",
+        "Detected Category": "NormalVideos",
+        "Confidence Score": 0.9,
+        "Raw Category": "NormalVideos",
+        "Raw Confidence": 0.9,
+        "Normal Score": 0.904,
+        "Override Applied": false,
+        "Crosses Alert (>= 0.60)": false
+      }
+    },
+    {
+      "video": "RoadAccidents006_x264.mp4",
+      "true_class": "RoadAccidents",
+      "old_mean": {
+        "Primary Prediction": "Violent",
+        "Detected Category": "RoadAccidents",
+        "Confidence Score": 0.45,
+        "Raw Category": "RoadAccidents",
+        "Raw Confidence": 0.45,
+        "Normal Score": 0.0023,
+        "Override Applied": false,
+        "Crosses Alert (>= 0.60)": false
+      },
+      "top3_new": {
+        "Primary Prediction": "Violent",
+        "Detected Category": "RoadAccidents",
+        "Confidence Score": 0.39,
+        "Raw Category": "RoadAccidents",
+        "Raw Confidence": 0.39,
+        "Normal Score": 0.0072,
+        "Override Applied": false,
+        "Crosses Alert (>= 0.60)": false
+      }
+    },
+    {
+      "video": "Fighting006_x264.mp4",
+      "true_class": "Fighting",
+      "old_mean": {
+        "Primary Prediction": "Violent",
+        "Detected Category": "Fighting",
+        "Confidence Score": 0.44,
+        "Raw Category": "Fighting",
+        "Raw Confidence": 0.44,
+        "Normal Score": 0.0475,
+        "Override Applied": false,
+        "Crosses Alert (>= 0.60)": false
+      },
+      "top3_new": {
+        "Primary Prediction": "Violent",
+        "Detected Category": "Fighting",
+        "Confidence Score": 0.31,
+        "Raw Category": "Fighting",
+        "Raw Confidence": 0.31,
+        "Normal Score": 0.0421,
+        "Override Applied": false,
+        "Crosses Alert (>= 0.60)": false
+      }
+    },
+    {
+      "video": "Explosion007_x264.mp4",
+      "true_class": "Explosion",
+      "old_mean": {
+        "Primary Prediction": "Violent",
+        "Detected Category": "Arson",
+        "Confidence Score": 0.75,
+        "Raw Category": "Arson",
+        "Raw Confidence": 0.75,
+        "Normal Score": 0.0035,
+        "Override Applied": false,
+        "Crosses Alert (>= 0.60)": true
+      },
+      "top3_new": {
+        "Primary Prediction": "Violent",
+        "Detected Category": "Arson",
+        "Confidence Score": 0.42,
+        "Raw Category": "Arson",
+        "Raw Confidence": 0.42,
+        "Normal Score": 0.0075,
+        "Override Applied": false,
+        "Crosses Alert (>= 0.60)": false
+      }
+    }
+  ],
+  "test_summary": {
+    "total_tested": 43,
+    "category_changes": 4,
+    "mean_confidence_diff": -0.15186046511627907,
+    "old_mean_alerts": 18,
+    "new_top3_alerts": 8
+  },
+  "borderline_cases": {
+    "case_a_burst": {
+      "old": {
+        "Primary Prediction": "Violent",
+        "Detected Category": "Fighting",
+        "Confidence Score": 0.13,
+        "Raw Category": "Fighting",
+        "Raw Confidence": 0.13,
+        "Normal Score": 0.05,
+        "Override Applied": false,
+        "Crosses Alert (>= 0.60)": false
+      },
+      "new": {
+        "Primary Prediction": "Violent",
+        "Detected Category": "Fighting",
+        "Confidence Score": 0.57,
+        "Raw Category": "Fighting",
+        "Raw Confidence": 0.57,
+        "Normal Score": 0.0333,
+        "Override Applied": false,
+        "Crosses Alert (>= 0.60)": false
+      }
+    },
+    "case_b_sustained": {
+      "old": {
+        "Primary Prediction": "Violent",
+        "Detected Category": "Fighting",
+        "Confidence Score": 0.58,
+        "Raw Category": "Fighting",
+        "Raw Confidence": 0.58,
+        "Normal Score": 0.03,
+        "Override Applied": false,
+        "Crosses Alert (>= 0.60)": false
+      },
+      "new": {
+        "Primary Prediction": "Violent",
+        "Detected Category": "Fighting",
+        "Confidence Score": 0.6,
+        "Raw Category": "Fighting",
+        "Raw Confidence": 0.6,
+        "Normal Score": 0.0309,
+        "Override Applied": false,
+        "Crosses Alert (>= 0.60)": true
+      }
+    }
+  },
+  "per_video_alert_summary": [
+    {
+      "video": "Abuse001_x264.mp4",
+      "true_class": "Abuse",
+      "old_category": "Abuse",
+      "old_conf": 0.43,
+      "old_alert": false,
+      "new_category": "Abuse",
+      "new_conf": 0.43,
+      "new_alert": false
+    },
+    {
+      "video": "Abuse004_x264.mp4",
+      "true_class": "Abuse",
+      "old_category": "Abuse",
+      "old_conf": 0.83,
+      "old_alert": true,
+      "new_category": "Abuse",
+      "new_conf": 0.52,
+      "new_alert": false
+    },
+    {
+      "video": "Abuse009_x264.mp4",
+      "true_class": "Abuse",
+      "old_category": "Abuse",
+      "old_conf": 0.72,
+      "old_alert": true,
+      "new_category": "Abuse",
+      "new_conf": 0.38,
+      "new_alert": false
+    },
+    {
+      "video": "Arrest007_x264.mp4",
+      "true_class": "Arrest",
+      "old_category": "Burglary",
+      "old_conf": 0.18,
+      "old_alert": false,
+      "new_category": "Arson",
+      "new_conf": 0.28,
+      "new_alert": false
+    },
+    {
+      "video": "Arrest018_x264.mp4",
+      "true_class": "Arrest",
+      "old_category": "Arrest",
+      "old_conf": 0.95,
+      "old_alert": true,
+      "new_category": "Arrest",
+      "new_conf": 0.78,
+      "new_alert": true
+    },
+    {
+      "video": "Arrest020_x264.mp4",
+      "true_class": "Arrest",
+      "old_category": "Arrest",
+      "old_conf": 0.51,
+      "old_alert": false,
+      "new_category": "Arrest",
+      "new_conf": 0.29,
+      "new_alert": false
+    },
+    {
+      "video": "Arson005_x264.mp4",
+      "true_class": "Arson",
+      "old_category": "Arson",
+      "old_conf": 0.75,
+      "old_alert": true,
+      "new_category": "Arson",
+      "new_conf": 0.49,
+      "new_alert": false
+    },
+    {
+      "video": "Arson013_x264.mp4",
+      "true_class": "Arson",
+      "old_category": "Arson",
+      "old_conf": 0.63,
+      "old_alert": true,
+      "new_category": "Arson",
+      "new_conf": 0.38,
+      "new_alert": false
+    },
+    {
+      "video": "Arson020_x264.mp4",
+      "true_class": "Arson",
+      "old_category": "Arson",
+      "old_conf": 0.51,
+      "old_alert": false,
+      "new_category": "Arson",
+      "new_conf": 0.45,
+      "new_alert": false
+    },
+    {
+      "video": "Assault002_x264.mp4",
+      "true_class": "Assault",
+      "old_category": "Assault",
+      "old_conf": 0.85,
+      "old_alert": true,
+      "new_category": "Assault",
+      "new_conf": 0.6,
+      "new_alert": true
+    },
+    {
+      "video": "Assault003_x264.mp4",
+      "true_class": "Assault",
+      "old_category": "Assault",
+      "old_conf": 0.67,
+      "old_alert": true,
+      "new_category": "Assault",
+      "new_conf": 0.37,
+      "new_alert": false
+    },
+    {
+      "video": "Assault008_x264.mp4",
+      "true_class": "Assault",
+      "old_category": "Assault",
+      "old_conf": 0.78,
+      "old_alert": true,
+      "new_category": "Assault",
+      "new_conf": 0.5,
+      "new_alert": false
+    },
+    {
+      "video": "Burglary006_x264.mp4",
+      "true_class": "Burglary",
+      "old_category": "Burglary",
+      "old_conf": 0.94,
+      "old_alert": true,
+      "new_category": "Burglary",
+      "new_conf": 0.84,
+      "new_alert": true
+    },
+    {
+      "video": "Burglary018_x264.mp4",
+      "true_class": "Burglary",
+      "old_category": "Stealing",
+      "old_conf": 0.55,
+      "old_alert": false,
+      "new_category": "Stealing",
+      "new_conf": 0.4,
+      "new_alert": false
+    },
+    {
+      "video": "Burglary020_x264.mp4",
+      "true_class": "Burglary",
+      "old_category": "Burglary",
+      "old_conf": 0.58,
+      "old_alert": false,
+      "new_category": "Burglary",
+      "new_conf": 0.43,
+      "new_alert": false
+    },
+    {
+      "video": "Explosion007_x264.mp4",
+      "true_class": "Explosion",
+      "old_category": "Arson",
+      "old_conf": 0.75,
+      "old_alert": true,
+      "new_category": "Arson",
+      "new_conf": 0.42,
+      "new_alert": false
+    },
+    {
+      "video": "Explosion011_x264.mp4",
+      "true_class": "Explosion",
+      "old_category": "NormalVideos",
+      "old_conf": 0.73,
+      "old_alert": false,
+      "new_category": "NormalVideos",
+      "new_conf": 0.51,
+      "new_alert": false
+    },
+    {
+      "video": "Explosion019_x264.mp4",
+      "true_class": "Explosion",
+      "old_category": "NormalVideos",
+      "old_conf": 0.77,
+      "old_alert": false,
+      "new_category": "NormalVideos",
+      "new_conf": 0.63,
+      "new_alert": false
+    },
+    {
+      "video": "Fighting006_x264.mp4",
+      "true_class": "Fighting",
+      "old_category": "Fighting",
+      "old_conf": 0.44,
+      "old_alert": false,
+      "new_category": "Fighting",
+      "new_conf": 0.31,
+      "new_alert": false
+    },
+    {
+      "video": "Fighting017_x264.mp4",
+      "true_class": "Fighting",
+      "old_category": "Fighting",
+      "old_conf": 0.42,
+      "old_alert": false,
+      "new_category": "Fighting",
+      "new_conf": 0.35,
+      "new_alert": false
+    },
+    {
+      "video": "Fighting018_x264.mp4",
+      "true_class": "Fighting",
+      "old_category": "NormalVideos",
+      "old_conf": 0.19,
+      "old_alert": false,
+      "new_category": "NormalVideos",
+      "new_conf": 0.15,
+      "new_alert": false
+    },
+    {
+      "video": "Normal_Videos004_x264.mp4",
+      "true_class": "NormalVideos",
+      "old_category": "NormalVideos",
+      "old_conf": 0.95,
+      "old_alert": false,
+      "new_category": "NormalVideos",
+      "new_conf": 0.9,
+      "new_alert": false
+    },
+    {
+      "video": "Normal_Videos011_x264.mp4",
+      "true_class": "NormalVideos",
+      "old_category": "NormalVideos",
+      "old_conf": 0.78,
+      "old_alert": false,
+      "new_category": "NormalVideos",
+      "new_conf": 0.71,
+      "new_alert": false
+    },
+    {
+      "video": "Normal_Videos013_x264.mp4",
+      "true_class": "NormalVideos",
+      "old_category": "RoadAccidents",
+      "old_conf": 0.3,
+      "old_alert": false,
+      "new_category": "RoadAccidents",
+      "new_conf": 0.24,
+      "new_alert": false
+    },
+    {
+      "video": "Normal_Videos026_x264.mp4",
+      "true_class": "NormalVideos",
+      "old_category": "NormalVideos",
+      "old_conf": 0.53,
+      "old_alert": false,
+      "new_category": "NormalVideos",
+      "new_conf": 0.4,
+      "new_alert": false
+    },
+    {
+      "video": "RoadAccidents006_x264.mp4",
+      "true_class": "RoadAccidents",
+      "old_category": "RoadAccidents",
+      "old_conf": 0.45,
+      "old_alert": false,
+      "new_category": "RoadAccidents",
+      "new_conf": 0.39,
+      "new_alert": false
+    },
+    {
+      "video": "RoadAccidents017_x264.mp4",
+      "true_class": "RoadAccidents",
+      "old_category": "Shooting",
+      "old_conf": 0.43,
+      "old_alert": false,
+      "new_category": "Shooting",
+      "new_conf": 0.38,
+      "new_alert": false
+    },
+    {
+      "video": "RoadAccidents018_x264.mp4",
+      "true_class": "RoadAccidents",
+      "old_category": "RoadAccidents",
+      "old_conf": 0.94,
+      "old_alert": true,
+      "new_category": "RoadAccidents",
+      "new_conf": 0.72,
+      "new_alert": true
+    },
+    {
+      "video": "Robbery005_x264.mp4",
+      "true_class": "Robbery",
+      "old_category": "Vandalism",
+      "old_conf": 0.3,
+      "old_alert": false,
+      "new_category": "Robbery",
+      "new_conf": 0.26,
+      "new_alert": false
+    },
+    {
+      "video": "Robbery016_x264.mp4",
+      "true_class": "Robbery",
+      "old_category": "Robbery",
+      "old_conf": 0.45,
+      "old_alert": false,
+      "new_category": "Robbery",
+      "new_conf": 0.31,
+      "new_alert": false
+    },
+    {
+      "video": "Robbery018_x264.mp4",
+      "true_class": "Robbery",
+      "old_category": "Robbery",
+      "old_conf": 0.84,
+      "old_alert": true,
+      "new_category": "Robbery",
+      "new_conf": 0.6,
+      "new_alert": true
+    },
+    {
+      "video": "Shooting004_x264.mp4",
+      "true_class": "Shooting",
+      "old_category": "Vandalism",
+      "old_conf": 0.25,
+      "old_alert": false,
+      "new_category": "RoadAccidents",
+      "new_conf": 0.19,
+      "new_alert": false
+    },
+    {
+      "video": "Shooting008_x264.mp4",
+      "true_class": "Shooting",
+      "old_category": "Assault",
+      "old_conf": 0.6,
+      "old_alert": true,
+      "new_category": "Assault",
+      "new_conf": 0.4,
+      "new_alert": false
+    },
+    {
+      "video": "Shooting020_x264.mp4",
+      "true_class": "Shooting",
+      "old_category": "Shooting",
+      "old_conf": 0.56,
+      "old_alert": false,
+      "new_category": "Shooting",
+      "new_conf": 0.31,
+      "new_alert": false
+    },
+    {
+      "video": "Shoplifting004_x264.mp4",
+      "true_class": "Shoplifting",
+      "old_category": "Robbery",
+      "old_conf": 0.48,
+      "old_alert": false,
+      "new_category": "Robbery",
+      "new_conf": 0.32,
+      "new_alert": false
+    },
+    {
+      "video": "Shoplifting013_x264.mp4",
+      "true_class": "Shoplifting",
+      "old_category": "Robbery",
+      "old_conf": 0.29,
+      "old_alert": false,
+      "new_category": "Shoplifting",
+      "new_conf": 0.22,
+      "new_alert": false
+    },
+    {
+      "video": "Shoplifting019_x264.mp4",
+      "true_class": "Shoplifting",
+      "old_category": "Arson",
+      "old_conf": 0.38,
+      "old_alert": false,
+      "new_category": "Arson",
+      "new_conf": 0.28,
+      "new_alert": false
+    },
+    {
+      "video": "Stealing014_x264.mp4",
+      "true_class": "Stealing",
+      "old_category": "Stealing",
+      "old_conf": 0.81,
+      "old_alert": true,
+      "new_category": "Stealing",
+      "new_conf": 0.6,
+      "new_alert": true
+    },
+    {
+      "video": "Stealing016_x264.mp4",
+      "true_class": "Stealing",
+      "old_category": "Stealing",
+      "old_conf": 0.98,
+      "old_alert": true,
+      "new_category": "Stealing",
+      "new_conf": 0.95,
+      "new_alert": true
+    },
+    {
+      "video": "Stealing022_x264.mp4",
+      "true_class": "Stealing",
+      "old_category": "Stealing",
+      "old_conf": 0.85,
+      "old_alert": true,
+      "new_category": "Stealing",
+      "new_conf": 0.56,
+      "new_alert": false
+    },
+    {
+      "video": "Vandalism005_x264.mp4",
+      "true_class": "Vandalism",
+      "old_category": "Vandalism",
+      "old_conf": 0.93,
+      "old_alert": true,
+      "new_category": "Vandalism",
+      "new_conf": 0.82,
+      "new_alert": true
+    },
+    {
+      "video": "Vandalism015_x264.mp4",
+      "true_class": "Vandalism",
+      "old_category": "Stealing",
+      "old_conf": 0.2,
+      "old_alert": false,
+      "new_category": "Stealing",
+      "new_conf": 0.18,
+      "new_alert": false
+    },
+    {
+      "video": "Vandalism018_x264.mp4",
+      "true_class": "Vandalism",
+      "old_category": "Vandalism",
+      "old_conf": 0.84,
+      "old_alert": true,
+      "new_category": "Vandalism",
+      "new_conf": 0.54,
+      "new_alert": false
+    }
+  ]
+}

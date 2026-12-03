@@ -1,0 +1,1137 @@
+{
+  "evaluation_title": "VioDetect-CNN Alert Threshold Evaluation",
+  "aggregation_mode": "Top-3 Frame Probability Aggregation (Production)",
+  "test_dataset_size": 43,
+  "category_grouping_methodology": {
+    "definition": "Identical to backend/services/prediction_service.py line 49",
+    "violent_classes": [
+      "Abuse",
+      "Arrest",
+      "Arson",
+      "Assault",
+      "Burglary",
+      "Explosion",
+      "Fighting",
+      "RoadAccidents",
+      "Robbery",
+      "Shooting",
+      "Shoplifting",
+      "Stealing",
+      "Vandalism"
+    ],
+    "normal_classes": [
+      "NormalVideos"
+    ],
+    "note": "RoadAccidents is included in Violent per the existing binary mapping in production."
+  },
+  "threshold_evaluations": {
+    "0.30": {
+      "threshold": 0.3,
+      "total_alerts_sent": 29,
+      "true_positives": 29,
+      "false_positives": 0,
+      "false_negatives": 10,
+      "true_negatives": 4,
+      "precision": 1.0,
+      "recall": 0.7436,
+      "f1_score": 0.8529,
+      "normal_video_fpr": 0.0,
+      "missed_breakdown": {
+        "misclassified_as_normal": 3,
+        "confidence_below_threshold": 7
+      },
+      "true_positive_details": [
+        {
+          "video": "Abuse001_x264.mp4",
+          "true_class": "Abuse",
+          "predicted_class": "Abuse",
+          "confidence": 0.43
+        },
+        {
+          "video": "Abuse004_x264.mp4",
+          "true_class": "Abuse",
+          "predicted_class": "Abuse",
+          "confidence": 0.52
+        },
+        {
+          "video": "Abuse009_x264.mp4",
+          "true_class": "Abuse",
+          "predicted_class": "Abuse",
+          "confidence": 0.38
+        },
+        {
+          "video": "Arrest018_x264.mp4",
+          "true_class": "Arrest",
+          "predicted_class": "Arrest",
+          "confidence": 0.78
+        },
+        {
+          "video": "Arson005_x264.mp4",
+          "true_class": "Arson",
+          "predicted_class": "Arson",
+          "confidence": 0.49
+        },
+        {
+          "video": "Arson013_x264.mp4",
+          "true_class": "Arson",
+          "predicted_class": "Arson",
+          "confidence": 0.38
+        },
+        {
+          "video": "Arson020_x264.mp4",
+          "true_class": "Arson",
+          "predicted_class": "Arson",
+          "confidence": 0.45
+        },
+        {
+          "video": "Assault002_x264.mp4",
+          "true_class": "Assault",
+          "predicted_class": "Assault",
+          "confidence": 0.6
+        },
+        {
+          "video": "Assault003_x264.mp4",
+          "true_class": "Assault",
+          "predicted_class": "Assault",
+          "confidence": 0.37
+        },
+        {
+          "video": "Assault008_x264.mp4",
+          "true_class": "Assault",
+          "predicted_class": "Assault",
+          "confidence": 0.5
+        },
+        {
+          "video": "Burglary006_x264.mp4",
+          "true_class": "Burglary",
+          "predicted_class": "Burglary",
+          "confidence": 0.84
+        },
+        {
+          "video": "Burglary018_x264.mp4",
+          "true_class": "Burglary",
+          "predicted_class": "Stealing",
+          "confidence": 0.4
+        },
+        {
+          "video": "Burglary020_x264.mp4",
+          "true_class": "Burglary",
+          "predicted_class": "Burglary",
+          "confidence": 0.43
+        },
+        {
+          "video": "Explosion007_x264.mp4",
+          "true_class": "Explosion",
+          "predicted_class": "Arson",
+          "confidence": 0.42
+        },
+        {
+          "video": "Fighting006_x264.mp4",
+          "true_class": "Fighting",
+          "predicted_class": "Fighting",
+          "confidence": 0.31
+        },
+        {
+          "video": "Fighting017_x264.mp4",
+          "true_class": "Fighting",
+          "predicted_class": "Fighting",
+          "confidence": 0.35
+        },
+        {
+          "video": "RoadAccidents006_x264.mp4",
+          "true_class": "RoadAccidents",
+          "predicted_class": "RoadAccidents",
+          "confidence": 0.39
+        },
+        {
+          "video": "RoadAccidents017_x264.mp4",
+          "true_class": "RoadAccidents",
+          "predicted_class": "Shooting",
+          "confidence": 0.38
+        },
+        {
+          "video": "RoadAccidents018_x264.mp4",
+          "true_class": "RoadAccidents",
+          "predicted_class": "RoadAccidents",
+          "confidence": 0.72
+        },
+        {
+          "video": "Robbery016_x264.mp4",
+          "true_class": "Robbery",
+          "predicted_class": "Robbery",
+          "confidence": 0.31
+        },
+        {
+          "video": "Robbery018_x264.mp4",
+          "true_class": "Robbery",
+          "predicted_class": "Robbery",
+          "confidence": 0.6
+        },
+        {
+          "video": "Shooting008_x264.mp4",
+          "true_class": "Shooting",
+          "predicted_class": "Assault",
+          "confidence": 0.4
+        },
+        {
+          "video": "Shooting020_x264.mp4",
+          "true_class": "Shooting",
+          "predicted_class": "Shooting",
+          "confidence": 0.31
+        },
+        {
+          "video": "Shoplifting004_x264.mp4",
+          "true_class": "Shoplifting",
+          "predicted_class": "Robbery",
+          "confidence": 0.32
+        },
+        {
+          "video": "Stealing014_x264.mp4",
+          "true_class": "Stealing",
+          "predicted_class": "Stealing",
+          "confidence": 0.6
+        },
+        {
+          "video": "Stealing016_x264.mp4",
+          "true_class": "Stealing",
+          "predicted_class": "Stealing",
+          "confidence": 0.95
+        },
+        {
+          "video": "Stealing022_x264.mp4",
+          "true_class": "Stealing",
+          "predicted_class": "Stealing",
+          "confidence": 0.56
+        },
+        {
+          "video": "Vandalism005_x264.mp4",
+          "true_class": "Vandalism",
+          "predicted_class": "Vandalism",
+          "confidence": 0.82
+        },
+        {
+          "video": "Vandalism018_x264.mp4",
+          "true_class": "Vandalism",
+          "predicted_class": "Vandalism",
+          "confidence": 0.54
+        }
+      ],
+      "false_positive_details": [],
+      "missed_details": [
+        {
+          "video": "Arrest007_x264.mp4",
+          "true_class": "Arrest",
+          "predicted_class": "Arson",
+          "confidence": 0.28,
+          "failure_reason": "Confidence (0.28) < Threshold (0.30)"
+        },
+        {
+          "video": "Arrest020_x264.mp4",
+          "true_class": "Arrest",
+          "predicted_class": "Arrest",
+          "confidence": 0.29,
+          "failure_reason": "Confidence (0.29) < Threshold (0.30)"
+        },
+        {
+          "video": "Explosion011_x264.mp4",
+          "true_class": "Explosion",
+          "predicted_class": "NormalVideos",
+          "confidence": 0.51,
+          "failure_reason": "Overridden / Predicted as NormalVideos"
+        },
+        {
+          "video": "Explosion019_x264.mp4",
+          "true_class": "Explosion",
+          "predicted_class": "NormalVideos",
+          "confidence": 0.63,
+          "failure_reason": "Overridden / Predicted as NormalVideos"
+        },
+        {
+          "video": "Fighting018_x264.mp4",
+          "true_class": "Fighting",
+          "predicted_class": "NormalVideos",
+          "confidence": 0.15,
+          "failure_reason": "Overridden / Predicted as NormalVideos"
+        },
+        {
+          "video": "Robbery005_x264.mp4",
+          "true_class": "Robbery",
+          "predicted_class": "Robbery",
+          "confidence": 0.26,
+          "failure_reason": "Confidence (0.26) < Threshold (0.30)"
+        },
+        {
+          "video": "Shooting004_x264.mp4",
+          "true_class": "Shooting",
+          "predicted_class": "RoadAccidents",
+          "confidence": 0.19,
+          "failure_reason": "Confidence (0.19) < Threshold (0.30)"
+        },
+        {
+          "video": "Shoplifting013_x264.mp4",
+          "true_class": "Shoplifting",
+          "predicted_class": "Shoplifting",
+          "confidence": 0.22,
+          "failure_reason": "Confidence (0.22) < Threshold (0.30)"
+        },
+        {
+          "video": "Shoplifting019_x264.mp4",
+          "true_class": "Shoplifting",
+          "predicted_class": "Arson",
+          "confidence": 0.28,
+          "failure_reason": "Confidence (0.28) < Threshold (0.30)"
+        },
+        {
+          "video": "Vandalism015_x264.mp4",
+          "true_class": "Vandalism",
+          "predicted_class": "Stealing",
+          "confidence": 0.18,
+          "failure_reason": "Confidence (0.18) < Threshold (0.30)"
+        }
+      ]
+    },
+    "0.40": {
+      "threshold": 0.4,
+      "total_alerts_sent": 19,
+      "true_positives": 19,
+      "false_positives": 0,
+      "false_negatives": 20,
+      "true_negatives": 4,
+      "precision": 1.0,
+      "recall": 0.4872,
+      "f1_score": 0.6552,
+      "normal_video_fpr": 0.0,
+      "missed_breakdown": {
+        "misclassified_as_normal": 3,
+        "confidence_below_threshold": 17
+      },
+      "true_positive_details": [
+        {
+          "video": "Abuse001_x264.mp4",
+          "true_class": "Abuse",
+          "predicted_class": "Abuse",
+          "confidence": 0.43
+        },
+        {
+          "video": "Abuse004_x264.mp4",
+          "true_class": "Abuse",
+          "predicted_class": "Abuse",
+          "confidence": 0.52
+        },
+        {
+          "video": "Arrest018_x264.mp4",
+          "true_class": "Arrest",
+          "predicted_class": "Arrest",
+          "confidence": 0.78
+        },
+        {
+          "video": "Arson005_x264.mp4",
+          "true_class": "Arson",
+          "predicted_class": "Arson",
+          "confidence": 0.49
+        },
+        {
+          "video": "Arson020_x264.mp4",
+          "true_class": "Arson",
+          "predicted_class": "Arson",
+          "confidence": 0.45
+        },
+        {
+          "video": "Assault002_x264.mp4",
+          "true_class": "Assault",
+          "predicted_class": "Assault",
+          "confidence": 0.6
+        },
+        {
+          "video": "Assault008_x264.mp4",
+          "true_class": "Assault",
+          "predicted_class": "Assault",
+          "confidence": 0.5
+        },
+        {
+          "video": "Burglary006_x264.mp4",
+          "true_class": "Burglary",
+          "predicted_class": "Burglary",
+          "confidence": 0.84
+        },
+        {
+          "video": "Burglary018_x264.mp4",
+          "true_class": "Burglary",
+          "predicted_class": "Stealing",
+          "confidence": 0.4
+        },
+        {
+          "video": "Burglary020_x264.mp4",
+          "true_class": "Burglary",
+          "predicted_class": "Burglary",
+          "confidence": 0.43
+        },
+        {
+          "video": "Explosion007_x264.mp4",
+          "true_class": "Explosion",
+          "predicted_class": "Arson",
+          "confidence": 0.42
+        },
+        {
+          "video": "RoadAccidents018_x264.mp4",
+          "true_class": "RoadAccidents",
+          "predicted_class": "RoadAccidents",
+          "confidence": 0.72
+        },
+        {
+          "video": "Robbery018_x264.mp4",
+          "true_class": "Robbery",
+          "predicted_class": "Robbery",
+          "confidence": 0.6
+        },
+        {
+          "video": "Shooting008_x264.mp4",
+          "true_class": "Shooting",
+          "predicted_class": "Assault",
+          "confidence": 0.4
+        },
+        {
+          "video": "Stealing014_x264.mp4",
+          "true_class": "Stealing",
+          "predicted_class": "Stealing",
+          "confidence": 0.6
+        },
+        {
+          "video": "Stealing016_x264.mp4",
+          "true_class": "Stealing",
+          "predicted_class": "Stealing",
+          "confidence": 0.95
+        },
+        {
+          "video": "Stealing022_x264.mp4",
+          "true_class": "Stealing",
+          "predicted_class": "Stealing",
+          "confidence": 0.56
+        },
+        {
+          "video": "Vandalism005_x264.mp4",
+          "true_class": "Vandalism",
+          "predicted_class": "Vandalism",
+          "confidence": 0.82
+        },
+        {
+          "video": "Vandalism018_x264.mp4",
+          "true_class": "Vandalism",
+          "predicted_class": "Vandalism",
+          "confidence": 0.54
+        }
+      ],
+      "false_positive_details": [],
+      "missed_details": [
+        {
+          "video": "Abuse009_x264.mp4",
+          "true_class": "Abuse",
+          "predicted_class": "Abuse",
+          "confidence": 0.38,
+          "failure_reason": "Confidence (0.38) < Threshold (0.40)"
+        },
+        {
+          "video": "Arrest007_x264.mp4",
+          "true_class": "Arrest",
+          "predicted_class": "Arson",
+          "confidence": 0.28,
+          "failure_reason": "Confidence (0.28) < Threshold (0.40)"
+        },
+        {
+          "video": "Arrest020_x264.mp4",
+          "true_class": "Arrest",
+          "predicted_class": "Arrest",
+          "confidence": 0.29,
+          "failure_reason": "Confidence (0.29) < Threshold (0.40)"
+        },
+        {
+          "video": "Arson013_x264.mp4",
+          "true_class": "Arson",
+          "predicted_class": "Arson",
+          "confidence": 0.38,
+          "failure_reason": "Confidence (0.38) < Threshold (0.40)"
+        },
+        {
+          "video": "Assault003_x264.mp4",
+          "true_class": "Assault",
+          "predicted_class": "Assault",
+          "confidence": 0.37,
+          "failure_reason": "Confidence (0.37) < Threshold (0.40)"
+        },
+        {
+          "video": "Explosion011_x264.mp4",
+          "true_class": "Explosion",
+          "predicted_class": "NormalVideos",
+          "confidence": 0.51,
+          "failure_reason": "Overridden / Predicted as NormalVideos"
+        },
+        {
+          "video": "Explosion019_x264.mp4",
+          "true_class": "Explosion",
+          "predicted_class": "NormalVideos",
+          "confidence": 0.63,
+          "failure_reason": "Overridden / Predicted as NormalVideos"
+        },
+        {
+          "video": "Fighting006_x264.mp4",
+          "true_class": "Fighting",
+          "predicted_class": "Fighting",
+          "confidence": 0.31,
+          "failure_reason": "Confidence (0.31) < Threshold (0.40)"
+        },
+        {
+          "video": "Fighting017_x264.mp4",
+          "true_class": "Fighting",
+          "predicted_class": "Fighting",
+          "confidence": 0.35,
+          "failure_reason": "Confidence (0.35) < Threshold (0.40)"
+        },
+        {
+          "video": "Fighting018_x264.mp4",
+          "true_class": "Fighting",
+          "predicted_class": "NormalVideos",
+          "confidence": 0.15,
+          "failure_reason": "Overridden / Predicted as NormalVideos"
+        },
+        {
+          "video": "RoadAccidents006_x264.mp4",
+          "true_class": "RoadAccidents",
+          "predicted_class": "RoadAccidents",
+          "confidence": 0.39,
+          "failure_reason": "Confidence (0.39) < Threshold (0.40)"
+        },
+        {
+          "video": "RoadAccidents017_x264.mp4",
+          "true_class": "RoadAccidents",
+          "predicted_class": "Shooting",
+          "confidence": 0.38,
+          "failure_reason": "Confidence (0.38) < Threshold (0.40)"
+        },
+        {
+          "video": "Robbery005_x264.mp4",
+          "true_class": "Robbery",
+          "predicted_class": "Robbery",
+          "confidence": 0.26,
+          "failure_reason": "Confidence (0.26) < Threshold (0.40)"
+        },
+        {
+          "video": "Robbery016_x264.mp4",
+          "true_class": "Robbery",
+          "predicted_class": "Robbery",
+          "confidence": 0.31,
+          "failure_reason": "Confidence (0.31) < Threshold (0.40)"
+        },
+        {
+          "video": "Shooting004_x264.mp4",
+          "true_class": "Shooting",
+          "predicted_class": "RoadAccidents",
+          "confidence": 0.19,
+          "failure_reason": "Confidence (0.19) < Threshold (0.40)"
+        },
+        {
+          "video": "Shooting020_x264.mp4",
+          "true_class": "Shooting",
+          "predicted_class": "Shooting",
+          "confidence": 0.31,
+          "failure_reason": "Confidence (0.31) < Threshold (0.40)"
+        },
+        {
+          "video": "Shoplifting004_x264.mp4",
+          "true_class": "Shoplifting",
+          "predicted_class": "Robbery",
+          "confidence": 0.32,
+          "failure_reason": "Confidence (0.32) < Threshold (0.40)"
+        },
+        {
+          "video": "Shoplifting013_x264.mp4",
+          "true_class": "Shoplifting",
+          "predicted_class": "Shoplifting",
+          "confidence": 0.22,
+          "failure_reason": "Confidence (0.22) < Threshold (0.40)"
+        },
+        {
+          "video": "Shoplifting019_x264.mp4",
+          "true_class": "Shoplifting",
+          "predicted_class": "Arson",
+          "confidence": 0.28,
+          "failure_reason": "Confidence (0.28) < Threshold (0.40)"
+        },
+        {
+          "video": "Vandalism015_x264.mp4",
+          "true_class": "Vandalism",
+          "predicted_class": "Stealing",
+          "confidence": 0.18,
+          "failure_reason": "Confidence (0.18) < Threshold (0.40)"
+        }
+      ]
+    },
+    "0.50": {
+      "threshold": 0.5,
+      "total_alerts_sent": 12,
+      "true_positives": 12,
+      "false_positives": 0,
+      "false_negatives": 27,
+      "true_negatives": 4,
+      "precision": 1.0,
+      "recall": 0.3077,
+      "f1_score": 0.4706,
+      "normal_video_fpr": 0.0,
+      "missed_breakdown": {
+        "misclassified_as_normal": 3,
+        "confidence_below_threshold": 24
+      },
+      "true_positive_details": [
+        {
+          "video": "Abuse004_x264.mp4",
+          "true_class": "Abuse",
+          "predicted_class": "Abuse",
+          "confidence": 0.52
+        },
+        {
+          "video": "Arrest018_x264.mp4",
+          "true_class": "Arrest",
+          "predicted_class": "Arrest",
+          "confidence": 0.78
+        },
+        {
+          "video": "Assault002_x264.mp4",
+          "true_class": "Assault",
+          "predicted_class": "Assault",
+          "confidence": 0.6
+        },
+        {
+          "video": "Assault008_x264.mp4",
+          "true_class": "Assault",
+          "predicted_class": "Assault",
+          "confidence": 0.5
+        },
+        {
+          "video": "Burglary006_x264.mp4",
+          "true_class": "Burglary",
+          "predicted_class": "Burglary",
+          "confidence": 0.84
+        },
+        {
+          "video": "RoadAccidents018_x264.mp4",
+          "true_class": "RoadAccidents",
+          "predicted_class": "RoadAccidents",
+          "confidence": 0.72
+        },
+        {
+          "video": "Robbery018_x264.mp4",
+          "true_class": "Robbery",
+          "predicted_class": "Robbery",
+          "confidence": 0.6
+        },
+        {
+          "video": "Stealing014_x264.mp4",
+          "true_class": "Stealing",
+          "predicted_class": "Stealing",
+          "confidence": 0.6
+        },
+        {
+          "video": "Stealing016_x264.mp4",
+          "true_class": "Stealing",
+          "predicted_class": "Stealing",
+          "confidence": 0.95
+        },
+        {
+          "video": "Stealing022_x264.mp4",
+          "true_class": "Stealing",
+          "predicted_class": "Stealing",
+          "confidence": 0.56
+        },
+        {
+          "video": "Vandalism005_x264.mp4",
+          "true_class": "Vandalism",
+          "predicted_class": "Vandalism",
+          "confidence": 0.82
+        },
+        {
+          "video": "Vandalism018_x264.mp4",
+          "true_class": "Vandalism",
+          "predicted_class": "Vandalism",
+          "confidence": 0.54
+        }
+      ],
+      "false_positive_details": [],
+      "missed_details": [
+        {
+          "video": "Abuse001_x264.mp4",
+          "true_class": "Abuse",
+          "predicted_class": "Abuse",
+          "confidence": 0.43,
+          "failure_reason": "Confidence (0.43) < Threshold (0.50)"
+        },
+        {
+          "video": "Abuse009_x264.mp4",
+          "true_class": "Abuse",
+          "predicted_class": "Abuse",
+          "confidence": 0.38,
+          "failure_reason": "Confidence (0.38) < Threshold (0.50)"
+        },
+        {
+          "video": "Arrest007_x264.mp4",
+          "true_class": "Arrest",
+          "predicted_class": "Arson",
+          "confidence": 0.28,
+          "failure_reason": "Confidence (0.28) < Threshold (0.50)"
+        },
+        {
+          "video": "Arrest020_x264.mp4",
+          "true_class": "Arrest",
+          "predicted_class": "Arrest",
+          "confidence": 0.29,
+          "failure_reason": "Confidence (0.29) < Threshold (0.50)"
+        },
+        {
+          "video": "Arson005_x264.mp4",
+          "true_class": "Arson",
+          "predicted_class": "Arson",
+          "confidence": 0.49,
+          "failure_reason": "Confidence (0.49) < Threshold (0.50)"
+        },
+        {
+          "video": "Arson013_x264.mp4",
+          "true_class": "Arson",
+          "predicted_class": "Arson",
+          "confidence": 0.38,
+          "failure_reason": "Confidence (0.38) < Threshold (0.50)"
+        },
+        {
+          "video": "Arson020_x264.mp4",
+          "true_class": "Arson",
+          "predicted_class": "Arson",
+          "confidence": 0.45,
+          "failure_reason": "Confidence (0.45) < Threshold (0.50)"
+        },
+        {
+          "video": "Assault003_x264.mp4",
+          "true_class": "Assault",
+          "predicted_class": "Assault",
+          "confidence": 0.37,
+          "failure_reason": "Confidence (0.37) < Threshold (0.50)"
+        },
+        {
+          "video": "Burglary018_x264.mp4",
+          "true_class": "Burglary",
+          "predicted_class": "Stealing",
+          "confidence": 0.4,
+          "failure_reason": "Confidence (0.40) < Threshold (0.50)"
+        },
+        {
+          "video": "Burglary020_x264.mp4",
+          "true_class": "Burglary",
+          "predicted_class": "Burglary",
+          "confidence": 0.43,
+          "failure_reason": "Confidence (0.43) < Threshold (0.50)"
+        },
+        {
+          "video": "Explosion007_x264.mp4",
+          "true_class": "Explosion",
+          "predicted_class": "Arson",
+          "confidence": 0.42,
+          "failure_reason": "Confidence (0.42) < Threshold (0.50)"
+        },
+        {
+          "video": "Explosion011_x264.mp4",
+          "true_class": "Explosion",
+          "predicted_class": "NormalVideos",
+          "confidence": 0.51,
+          "failure_reason": "Overridden / Predicted as NormalVideos"
+        },
+        {
+          "video": "Explosion019_x264.mp4",
+          "true_class": "Explosion",
+          "predicted_class": "NormalVideos",
+          "confidence": 0.63,
+          "failure_reason": "Overridden / Predicted as NormalVideos"
+        },
+        {
+          "video": "Fighting006_x264.mp4",
+          "true_class": "Fighting",
+          "predicted_class": "Fighting",
+          "confidence": 0.31,
+          "failure_reason": "Confidence (0.31) < Threshold (0.50)"
+        },
+        {
+          "video": "Fighting017_x264.mp4",
+          "true_class": "Fighting",
+          "predicted_class": "Fighting",
+          "confidence": 0.35,
+          "failure_reason": "Confidence (0.35) < Threshold (0.50)"
+        },
+        {
+          "video": "Fighting018_x264.mp4",
+          "true_class": "Fighting",
+          "predicted_class": "NormalVideos",
+          "confidence": 0.15,
+          "failure_reason": "Overridden / Predicted as NormalVideos"
+        },
+        {
+          "video": "RoadAccidents006_x264.mp4",
+          "true_class": "RoadAccidents",
+          "predicted_class": "RoadAccidents",
+          "confidence": 0.39,
+          "failure_reason": "Confidence (0.39) < Threshold (0.50)"
+        },
+        {
+          "video": "RoadAccidents017_x264.mp4",
+          "true_class": "RoadAccidents",
+          "predicted_class": "Shooting",
+          "confidence": 0.38,
+          "failure_reason": "Confidence (0.38) < Threshold (0.50)"
+        },
+        {
+          "video": "Robbery005_x264.mp4",
+          "true_class": "Robbery",
+          "predicted_class": "Robbery",
+          "confidence": 0.26,
+          "failure_reason": "Confidence (0.26) < Threshold (0.50)"
+        },
+        {
+          "video": "Robbery016_x264.mp4",
+          "true_class": "Robbery",
+          "predicted_class": "Robbery",
+          "confidence": 0.31,
+          "failure_reason": "Confidence (0.31) < Threshold (0.50)"
+        },
+        {
+          "video": "Shooting004_x264.mp4",
+          "true_class": "Shooting",
+          "predicted_class": "RoadAccidents",
+          "confidence": 0.19,
+          "failure_reason": "Confidence (0.19) < Threshold (0.50)"
+        },
+        {
+          "video": "Shooting008_x264.mp4",
+          "true_class": "Shooting",
+          "predicted_class": "Assault",
+          "confidence": 0.4,
+          "failure_reason": "Confidence (0.40) < Threshold (0.50)"
+        },
+        {
+          "video": "Shooting020_x264.mp4",
+          "true_class": "Shooting",
+          "predicted_class": "Shooting",
+          "confidence": 0.31,
+          "failure_reason": "Confidence (0.31) < Threshold (0.50)"
+        },
+        {
+          "video": "Shoplifting004_x264.mp4",
+          "true_class": "Shoplifting",
+          "predicted_class": "Robbery",
+          "confidence": 0.32,
+          "failure_reason": "Confidence (0.32) < Threshold (0.50)"
+        },
+        {
+          "video": "Shoplifting013_x264.mp4",
+          "true_class": "Shoplifting",
+          "predicted_class": "Shoplifting",
+          "confidence": 0.22,
+          "failure_reason": "Confidence (0.22) < Threshold (0.50)"
+        },
+        {
+          "video": "Shoplifting019_x264.mp4",
+          "true_class": "Shoplifting",
+          "predicted_class": "Arson",
+          "confidence": 0.28,
+          "failure_reason": "Confidence (0.28) < Threshold (0.50)"
+        },
+        {
+          "video": "Vandalism015_x264.mp4",
+          "true_class": "Vandalism",
+          "predicted_class": "Stealing",
+          "confidence": 0.18,
+          "failure_reason": "Confidence (0.18) < Threshold (0.50)"
+        }
+      ]
+    },
+    "0.60": {
+      "threshold": 0.6,
+      "total_alerts_sent": 8,
+      "true_positives": 8,
+      "false_positives": 0,
+      "false_negatives": 31,
+      "true_negatives": 4,
+      "precision": 1.0,
+      "recall": 0.2051,
+      "f1_score": 0.3404,
+      "normal_video_fpr": 0.0,
+      "missed_breakdown": {
+        "misclassified_as_normal": 3,
+        "confidence_below_threshold": 28
+      },
+      "true_positive_details": [
+        {
+          "video": "Arrest018_x264.mp4",
+          "true_class": "Arrest",
+          "predicted_class": "Arrest",
+          "confidence": 0.78
+        },
+        {
+          "video": "Assault002_x264.mp4",
+          "true_class": "Assault",
+          "predicted_class": "Assault",
+          "confidence": 0.6
+        },
+        {
+          "video": "Burglary006_x264.mp4",
+          "true_class": "Burglary",
+          "predicted_class": "Burglary",
+          "confidence": 0.84
+        },
+        {
+          "video": "RoadAccidents018_x264.mp4",
+          "true_class": "RoadAccidents",
+          "predicted_class": "RoadAccidents",
+          "confidence": 0.72
+        },
+        {
+          "video": "Robbery018_x264.mp4",
+          "true_class": "Robbery",
+          "predicted_class": "Robbery",
+          "confidence": 0.6
+        },
+        {
+          "video": "Stealing014_x264.mp4",
+          "true_class": "Stealing",
+          "predicted_class": "Stealing",
+          "confidence": 0.6
+        },
+        {
+          "video": "Stealing016_x264.mp4",
+          "true_class": "Stealing",
+          "predicted_class": "Stealing",
+          "confidence": 0.95
+        },
+        {
+          "video": "Vandalism005_x264.mp4",
+          "true_class": "Vandalism",
+          "predicted_class": "Vandalism",
+          "confidence": 0.82
+        }
+      ],
+      "false_positive_details": [],
+      "missed_details": [
+        {
+          "video": "Abuse001_x264.mp4",
+          "true_class": "Abuse",
+          "predicted_class": "Abuse",
+          "confidence": 0.43,
+          "failure_reason": "Confidence (0.43) < Threshold (0.60)"
+        },
+        {
+          "video": "Abuse004_x264.mp4",
+          "true_class": "Abuse",
+          "predicted_class": "Abuse",
+          "confidence": 0.52,
+          "failure_reason": "Confidence (0.52) < Threshold (0.60)"
+        },
+        {
+          "video": "Abuse009_x264.mp4",
+          "true_class": "Abuse",
+          "predicted_class": "Abuse",
+          "confidence": 0.38,
+          "failure_reason": "Confidence (0.38) < Threshold (0.60)"
+        },
+        {
+          "video": "Arrest007_x264.mp4",
+          "true_class": "Arrest",
+          "predicted_class": "Arson",
+          "confidence": 0.28,
+          "failure_reason": "Confidence (0.28) < Threshold (0.60)"
+        },
+        {
+          "video": "Arrest020_x264.mp4",
+          "true_class": "Arrest",
+          "predicted_class": "Arrest",
+          "confidence": 0.29,
+          "failure_reason": "Confidence (0.29) < Threshold (0.60)"
+        },
+        {
+          "video": "Arson005_x264.mp4",
+          "true_class": "Arson",
+          "predicted_class": "Arson",
+          "confidence": 0.49,
+          "failure_reason": "Confidence (0.49) < Threshold (0.60)"
+        },
+        {
+          "video": "Arson013_x264.mp4",
+          "true_class": "Arson",
+          "predicted_class": "Arson",
+          "confidence": 0.38,
+          "failure_reason": "Confidence (0.38) < Threshold (0.60)"
+        },
+        {
+          "video": "Arson020_x264.mp4",
+          "true_class": "Arson",
+          "predicted_class": "Arson",
+          "confidence": 0.45,
+          "failure_reason": "Confidence (0.45) < Threshold (0.60)"
+        },
+        {
+          "video": "Assault003_x264.mp4",
+          "true_class": "Assault",
+          "predicted_class": "Assault",
+          "confidence": 0.37,
+          "failure_reason": "Confidence (0.37) < Threshold (0.60)"
+        },
+        {
+          "video": "Assault008_x264.mp4",
+          "true_class": "Assault",
+          "predicted_class": "Assault",
+          "confidence": 0.5,
+          "failure_reason": "Confidence (0.50) < Threshold (0.60)"
+        },
+        {
+          "video": "Burglary018_x264.mp4",
+          "true_class": "Burglary",
+          "predicted_class": "Stealing",
+          "confidence": 0.4,
+          "failure_reason": "Confidence (0.40) < Threshold (0.60)"
+        },
+        {
+          "video": "Burglary020_x264.mp4",
+          "true_class": "Burglary",
+          "predicted_class": "Burglary",
+          "confidence": 0.43,
+          "failure_reason": "Confidence (0.43) < Threshold (0.60)"
+        },
+        {
+          "video": "Explosion007_x264.mp4",
+          "true_class": "Explosion",
+          "predicted_class": "Arson",
+          "confidence": 0.42,
+          "failure_reason": "Confidence (0.42) < Threshold (0.60)"
+        },
+        {
+          "video": "Explosion011_x264.mp4",
+          "true_class": "Explosion",
+          "predicted_class": "NormalVideos",
+          "confidence": 0.51,
+          "failure_reason": "Overridden / Predicted as NormalVideos"
+        },
+        {
+          "video": "Explosion019_x264.mp4",
+          "true_class": "Explosion",
+          "predicted_class": "NormalVideos",
+          "confidence": 0.63,
+          "failure_reason": "Overridden / Predicted as NormalVideos"
+        },
+        {
+          "video": "Fighting006_x264.mp4",
+          "true_class": "Fighting",
+          "predicted_class": "Fighting",
+          "confidence": 0.31,
+          "failure_reason": "Confidence (0.31) < Threshold (0.60)"
+        },
+        {
+          "video": "Fighting017_x264.mp4",
+          "true_class": "Fighting",
+          "predicted_class": "Fighting",
+          "confidence": 0.35,
+          "failure_reason": "Confidence (0.35) < Threshold (0.60)"
+        },
+        {
+          "video": "Fighting018_x264.mp4",
+          "true_class": "Fighting",
+          "predicted_class": "NormalVideos",
+          "confidence": 0.15,
+          "failure_reason": "Overridden / Predicted as NormalVideos"
+        },
+        {
+          "video": "RoadAccidents006_x264.mp4",
+          "true_class": "RoadAccidents",
+          "predicted_class": "RoadAccidents",
+          "confidence": 0.39,
+          "failure_reason": "Confidence (0.39) < Threshold (0.60)"
+        },
+        {
+          "video": "RoadAccidents017_x264.mp4",
+          "true_class": "RoadAccidents",
+          "predicted_class": "Shooting",
+          "confidence": 0.38,
+          "failure_reason": "Confidence (0.38) < Threshold (0.60)"
+        },
+        {
+          "video": "Robbery005_x264.mp4",
+          "true_class": "Robbery",
+          "predicted_class": "Robbery",
+          "confidence": 0.26,
+          "failure_reason": "Confidence (0.26) < Threshold (0.60)"
+        },
+        {
+          "video": "Robbery016_x264.mp4",
+          "true_class": "Robbery",
+          "predicted_class": "Robbery",
+          "confidence": 0.31,
+          "failure_reason": "Confidence (0.31) < Threshold (0.60)"
+        },
+        {
+          "video": "Shooting004_x264.mp4",
+          "true_class": "Shooting",
+          "predicted_class": "RoadAccidents",
+          "confidence": 0.19,
+          "failure_reason": "Confidence (0.19) < Threshold (0.60)"
+        },
+        {
+          "video": "Shooting008_x264.mp4",
+          "true_class": "Shooting",
+          "predicted_class": "Assault",
+          "confidence": 0.4,
+          "failure_reason": "Confidence (0.40) < Threshold (0.60)"
+        },
+        {
+          "video": "Shooting020_x264.mp4",
+          "true_class": "Shooting",
+          "predicted_class": "Shooting",
+          "confidence": 0.31,
+          "failure_reason": "Confidence (0.31) < Threshold (0.60)"
+        },
+        {
+          "video": "Shoplifting004_x264.mp4",
+          "true_class": "Shoplifting",
+          "predicted_class": "Robbery",
+          "confidence": 0.32,
+          "failure_reason": "Confidence (0.32) < Threshold (0.60)"
+        },
+        {
+          "video": "Shoplifting013_x264.mp4",
+          "true_class": "Shoplifting",
+          "predicted_class": "Shoplifting",
+          "confidence": 0.22,
+          "failure_reason": "Confidence (0.22) < Threshold (0.60)"
+        },
+        {
+          "video": "Shoplifting019_x264.mp4",
+          "true_class": "Shoplifting",
+          "predicted_class": "Arson",
+          "confidence": 0.28,
+          "failure_reason": "Confidence (0.28) < Threshold (0.60)"
+        },
+        {
+          "video": "Stealing022_x264.mp4",
+          "true_class": "Stealing",
+          "predicted_class": "Stealing",
+          "confidence": 0.56,
+          "failure_reason": "Confidence (0.56) < Threshold (0.60)"
+        },
+        {
+          "video": "Vandalism015_x264.mp4",
+          "true_class": "Vandalism",
+          "predicted_class": "Stealing",
+          "confidence": 0.18,
+          "failure_reason": "Confidence (0.18) < Threshold (0.60)"
+        },
+        {
+          "video": "Vandalism018_x264.mp4",
+          "true_class": "Vandalism",
+          "predicted_class": "Vandalism",
+          "confidence": 0.54,
+          "failure_reason": "Confidence (0.54) < Threshold (0.60)"
+        }
+      ]
+    }
+  }
+}

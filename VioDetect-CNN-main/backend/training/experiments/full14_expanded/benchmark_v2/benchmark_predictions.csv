@@ -1,0 +1,44 @@
+video_stem,true_class,prod_pred,prod_confidence,prod_normal_score,prod_correct,v2_pred,v2_confidence,v2_normal_score,v2_correct,outcome_comparison
+Abuse001_x264,Abuse,Abuse,0.4922,0.0275,True,Abuse,0.4917,0.0185,True,Both Correct
+Abuse004_x264,Abuse,Abuse,0.652,0.0009,True,Abuse,0.5041,0.0006,True,Both Correct
+Abuse009_x264,Abuse,Abuse,0.6023,0.0327,True,Abuse,0.6566,0.0173,True,Both Correct
+Arrest007_x264,Arrest,Arson,0.2773,0.0685,False,Arson,0.2517,0.0998,False,Both Incorrect
+Arrest018_x264,Arrest,Arrest,0.901,0.0132,True,Arrest,0.8318,0.0179,True,Both Correct
+Arrest020_x264,Arrest,Arrest,0.447,0.0679,True,Arrest,0.4351,0.0687,True,Both Correct
+Arson005_x264,Arson,Arson,0.5962,0.0004,True,Arson,0.5963,0.0004,True,Both Correct
+Arson013_x264,Arson,Arson,0.4106,0.0212,True,Arson,0.4341,0.0206,True,Both Correct
+Arson020_x264,Arson,Arson,0.5386,0.0211,True,Arson,0.4879,0.006,True,Both Correct
+Assault002_x264,Assault,Assault,0.7099,0.0022,True,Assault,0.7494,0.0034,True,Both Correct
+Assault003_x264,Assault,Assault,0.568,0.0008,True,Assault,0.6038,0.0008,True,Both Correct
+Assault008_x264,Assault,Assault,0.5996,0.0036,True,Assault,0.4567,0.0012,True,Both Correct
+Burglary006_x264,Burglary,Burglary,0.9314,0.0491,True,Burglary,0.9817,0.006,True,Both Correct
+Burglary018_x264,Burglary,Stealing,0.4969,0.0395,False,Stealing,0.8958,0.0096,False,Both Incorrect
+Burglary020_x264,Burglary,Burglary,0.5676,0.0086,True,Burglary,0.4707,0.012,True,Both Correct
+Explosion007_x264,Explosion,Arson,0.6427,0.0039,False,Arson,0.5578,0.0033,False,Both Incorrect
+Explosion011_x264,Explosion,NormalVideos,0.4751,0.4751,False,NormalVideos,0.5193,0.5193,False,Both Incorrect
+Explosion019_x264,Explosion,NormalVideos,0.3844,0.3844,False,NormalVideos,0.4171,0.4171,False,Both Incorrect
+Fighting006_x264,Fighting,Fighting,0.3693,0.045,True,Fighting,0.4715,0.044,True,Both Correct
+Fighting017_x264,Fighting,Fighting,0.4702,0.1076,True,Fighting,0.5714,0.0755,True,Both Correct
+Fighting018_x264,Fighting,Arson,0.2244,0.1516,False,Abuse,0.326,0.0736,False,Both Incorrect
+Normal_Videos004_x264,NormalVideos,NormalVideos,0.8347,0.8347,True,NormalVideos,0.8919,0.8919,True,Both Correct
+Normal_Videos011_x264,NormalVideos,NormalVideos,0.5266,0.5266,True,NormalVideos,0.6545,0.6545,True,Both Correct
+Normal_Videos013_x264,NormalVideos,RoadAccidents,0.27,0.1625,False,RoadAccidents,0.3104,0.1204,False,Both Incorrect
+Normal_Videos026_x264,NormalVideos,Shoplifting,0.4604,0.2716,False,NormalVideos,0.4854,0.4854,True,V2 Fixed (Improvement)
+RoadAccidents006_x264,RoadAccidents,Explosion,0.4491,0.0019,False,Explosion,0.5268,0.0009,False,Both Incorrect
+RoadAccidents017_x264,RoadAccidents,Shooting,0.4055,0.0143,False,Assault,0.3975,0.0088,False,Both Incorrect
+RoadAccidents018_x264,RoadAccidents,RoadAccidents,0.7566,0.006,True,RoadAccidents,0.7597,0.0009,True,Both Correct
+Robbery005_x264,Robbery,Robbery,0.331,0.0602,True,Robbery,0.277,0.089,True,Both Correct
+Robbery016_x264,Robbery,Shoplifting,0.368,0.0115,False,Robbery,0.4987,0.0066,True,V2 Fixed (Improvement)
+Robbery018_x264,Robbery,Robbery,0.619,0.0159,True,Robbery,0.6417,0.0142,True,Both Correct
+Shooting004_x264,Shooting,RoadAccidents,0.2407,0.0235,False,RoadAccidents,0.2555,0.0177,False,Both Incorrect
+Shooting008_x264,Shooting,Assault,0.5154,0.139,False,Assault,0.2946,0.2477,False,Both Incorrect
+Shooting020_x264,Shooting,Shooting,0.4236,0.0479,True,Shooting,0.4395,0.0994,True,Both Correct
+Shoplifting004_x264,Shoplifting,Robbery,0.4311,0.0544,False,Robbery,0.6644,0.0441,False,Both Incorrect
+Shoplifting013_x264,Shoplifting,Robbery,0.3579,0.0335,False,Robbery,0.3866,0.0172,False,Both Incorrect
+Shoplifting019_x264,Shoplifting,Arson,0.2967,0.0195,False,Arson,0.2919,0.0293,False,Both Incorrect
+Stealing014_x264,Stealing,Stealing,0.7494,0.0389,True,Stealing,0.8003,0.0396,True,Both Correct
+Stealing016_x264,Stealing,Stealing,0.9751,0.016,True,Stealing,0.9873,0.007,True,Both Correct
+Stealing022_x264,Stealing,Stealing,0.8742,0.0008,True,Stealing,0.9468,0.0004,True,Both Correct
+Vandalism005_x264,Vandalism,Vandalism,0.9069,0.0029,True,Vandalism,0.8389,0.0023,True,Both Correct
+Vandalism015_x264,Vandalism,Stealing,0.1727,0.1304,False,Stealing,0.2502,0.1494,False,Both Incorrect
+Vandalism018_x264,Vandalism,Vandalism,0.6815,0.0112,True,Vandalism,0.7872,0.0103,True,Both Correct

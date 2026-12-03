@@ -1,0 +1,1292 @@
+[
+  {
+    "stem": "Abuse001_x264",
+    "video": "Abuse001_x264.mp4",
+    "ground_truth_class": "Abuse",
+    "ground_truth_index": 0,
+    "gru": {
+      "predicted_index": 10,
+      "predicted_class": "Shooting",
+      "confidence": 0.19433866441249847,
+      "fighting_prob": 0.034867919981479645,
+      "explosion_prob": 0.014762145467102528,
+      "normal_prob": 0.12383992969989777,
+      "is_correct": false
+    },
+    "cnn_raw": {
+      "predicted_index": 0,
+      "predicted_class": "Abuse",
+      "confidence": 0.42890340089797974,
+      "fighting_prob": 0.0073241544887423515,
+      "explosion_prob": 0.0015165359945967793,
+      "normal_prob": 0.09264221787452698,
+      "is_correct": true
+    },
+    "cnn_production_override": {
+      "predicted_index": 0,
+      "predicted_class": "Abuse",
+      "confidence": 0.42890340089797974,
+      "is_correct": true
+    }
+  },
+  {
+    "stem": "Abuse004_x264",
+    "video": "Abuse004_x264.mp4",
+    "ground_truth_class": "Abuse",
+    "ground_truth_index": 0,
+    "gru": {
+      "predicted_index": 3,
+      "predicted_class": "Assault",
+      "confidence": 0.24531200528144836,
+      "fighting_prob": 0.03761233761906624,
+      "explosion_prob": 0.022343715652823448,
+      "normal_prob": 0.021221119910478592,
+      "is_correct": false
+    },
+    "cnn_raw": {
+      "predicted_index": 0,
+      "predicted_class": "Abuse",
+      "confidence": 0.8257273435592651,
+      "fighting_prob": 6.781615229556337e-05,
+      "explosion_prob": 0.023801306262612343,
+      "normal_prob": 0.00024648112594150007,
+      "is_correct": true
+    },
+    "cnn_production_override": {
+      "predicted_index": 0,
+      "predicted_class": "Abuse",
+      "confidence": 0.8257273435592651,
+      "is_correct": true
+    }
+  },
+  {
+    "stem": "Abuse009_x264",
+    "video": "Abuse009_x264.mp4",
+    "ground_truth_class": "Abuse",
+    "ground_truth_index": 0,
+    "gru": {
+      "predicted_index": 2,
+      "predicted_class": "Arson",
+      "confidence": 0.23733657598495483,
+      "fighting_prob": 0.05241784080862999,
+      "explosion_prob": 0.16597597301006317,
+      "normal_prob": 0.00925501063466072,
+      "is_correct": false
+    },
+    "cnn_raw": {
+      "predicted_index": 0,
+      "predicted_class": "Abuse",
+      "confidence": 0.7199229001998901,
+      "fighting_prob": 0.017606282606720924,
+      "explosion_prob": 0.015820713713765144,
+      "normal_prob": 0.03757516294717789,
+      "is_correct": true
+    },
+    "cnn_production_override": {
+      "predicted_index": 0,
+      "predicted_class": "Abuse",
+      "confidence": 0.7199229001998901,
+      "is_correct": true
+    }
+  },
+  {
+    "stem": "Arrest007_x264",
+    "video": "Arrest007_x264.mp4",
+    "ground_truth_class": "Arrest",
+    "ground_truth_index": 1,
+    "gru": {
+      "predicted_index": 2,
+      "predicted_class": "Arson",
+      "confidence": 0.2416761964559555,
+      "fighting_prob": 0.077620729804039,
+      "explosion_prob": 0.04989795759320259,
+      "normal_prob": 0.04399663582444191,
+      "is_correct": false
+    },
+    "cnn_raw": {
+      "predicted_index": 4,
+      "predicted_class": "Burglary",
+      "confidence": 0.18406090140342712,
+      "fighting_prob": 0.0033722450025379658,
+      "explosion_prob": 0.0252689179033041,
+      "normal_prob": 0.16806085407733917,
+      "is_correct": false
+    },
+    "cnn_production_override": {
+      "predicted_index": 4,
+      "predicted_class": "Burglary",
+      "confidence": 0.18406090140342712,
+      "is_correct": false
+    }
+  },
+  {
+    "stem": "Arrest018_x264",
+    "video": "Arrest018_x264.mp4",
+    "ground_truth_class": "Arrest",
+    "ground_truth_index": 1,
+    "gru": {
+      "predicted_index": 7,
+      "predicted_class": "NormalVideos",
+      "confidence": 0.28246811032295227,
+      "fighting_prob": 0.004597427789121866,
+      "explosion_prob": 0.053326427936553955,
+      "normal_prob": 0.28246811032295227,
+      "is_correct": false
+    },
+    "cnn_raw": {
+      "predicted_index": 1,
+      "predicted_class": "Arrest",
+      "confidence": 0.9541199207305908,
+      "fighting_prob": 0.00025270183687098324,
+      "explosion_prob": 0.0006205340032465756,
+      "normal_prob": 0.01874084584414959,
+      "is_correct": true
+    },
+    "cnn_production_override": {
+      "predicted_index": 1,
+      "predicted_class": "Arrest",
+      "confidence": 0.9541199207305908,
+      "is_correct": true
+    }
+  },
+  {
+    "stem": "Arrest020_x264",
+    "video": "Arrest020_x264.mp4",
+    "ground_truth_class": "Arrest",
+    "ground_truth_index": 1,
+    "gru": {
+      "predicted_index": 2,
+      "predicted_class": "Arson",
+      "confidence": 0.21095570921897888,
+      "fighting_prob": 0.0564962662756443,
+      "explosion_prob": 0.04267347976565361,
+      "normal_prob": 0.04292432591319084,
+      "is_correct": false
+    },
+    "cnn_raw": {
+      "predicted_index": 1,
+      "predicted_class": "Arrest",
+      "confidence": 0.5099804401397705,
+      "fighting_prob": 0.009190481156110764,
+      "explosion_prob": 0.034674957394599915,
+      "normal_prob": 0.12488939613103867,
+      "is_correct": true
+    },
+    "cnn_production_override": {
+      "predicted_index": 1,
+      "predicted_class": "Arrest",
+      "confidence": 0.5099804401397705,
+      "is_correct": true
+    }
+  },
+  {
+    "stem": "Arson005_x264",
+    "video": "Arson005_x264.mp4",
+    "ground_truth_class": "Arson",
+    "ground_truth_index": 2,
+    "gru": {
+      "predicted_index": 2,
+      "predicted_class": "Arson",
+      "confidence": 0.31938624382019043,
+      "fighting_prob": 0.027633724734187126,
+      "explosion_prob": 0.28192225098609924,
+      "normal_prob": 0.008810575120151043,
+      "is_correct": true
+    },
+    "cnn_raw": {
+      "predicted_index": 2,
+      "predicted_class": "Arson",
+      "confidence": 0.7539246082305908,
+      "fighting_prob": 0.03907215967774391,
+      "explosion_prob": 0.009670477360486984,
+      "normal_prob": 0.0004366884531918913,
+      "is_correct": true
+    },
+    "cnn_production_override": {
+      "predicted_index": 2,
+      "predicted_class": "Arson",
+      "confidence": 0.7539246082305908,
+      "is_correct": true
+    }
+  },
+  {
+    "stem": "Arson013_x264",
+    "video": "Arson013_x264.mp4",
+    "ground_truth_class": "Arson",
+    "ground_truth_index": 2,
+    "gru": {
+      "predicted_index": 2,
+      "predicted_class": "Arson",
+      "confidence": 0.2324618697166443,
+      "fighting_prob": 0.0418376624584198,
+      "explosion_prob": 0.06222157180309296,
+      "normal_prob": 0.034665755927562714,
+      "is_correct": true
+    },
+    "cnn_raw": {
+      "predicted_index": 2,
+      "predicted_class": "Arson",
+      "confidence": 0.6303873062133789,
+      "fighting_prob": 0.010269288904964924,
+      "explosion_prob": 0.027463121339678764,
+      "normal_prob": 0.019887281581759453,
+      "is_correct": true
+    },
+    "cnn_production_override": {
+      "predicted_index": 2,
+      "predicted_class": "Arson",
+      "confidence": 0.6303873062133789,
+      "is_correct": true
+    }
+  },
+  {
+    "stem": "Arson020_x264",
+    "video": "Arson020_x264.mp4",
+    "ground_truth_class": "Arson",
+    "ground_truth_index": 2,
+    "gru": {
+      "predicted_index": 2,
+      "predicted_class": "Arson",
+      "confidence": 0.24628415703773499,
+      "fighting_prob": 0.010901820845901966,
+      "explosion_prob": 0.016163134947419167,
+      "normal_prob": 0.047418251633644104,
+      "is_correct": true
+    },
+    "cnn_raw": {
+      "predicted_index": 2,
+      "predicted_class": "Arson",
+      "confidence": 0.5056139230728149,
+      "fighting_prob": 0.005636068992316723,
+      "explosion_prob": 0.006462177261710167,
+      "normal_prob": 0.022962691262364388,
+      "is_correct": true
+    },
+    "cnn_production_override": {
+      "predicted_index": 2,
+      "predicted_class": "Arson",
+      "confidence": 0.5056139230728149,
+      "is_correct": true
+    }
+  },
+  {
+    "stem": "Assault002_x264",
+    "video": "Assault002_x264.mp4",
+    "ground_truth_class": "Assault",
+    "ground_truth_index": 3,
+    "gru": {
+      "predicted_index": 3,
+      "predicted_class": "Assault",
+      "confidence": 0.5132402181625366,
+      "fighting_prob": 0.1545165330171585,
+      "explosion_prob": 0.008089874871075153,
+      "normal_prob": 0.006704509258270264,
+      "is_correct": true
+    },
+    "cnn_raw": {
+      "predicted_index": 3,
+      "predicted_class": "Assault",
+      "confidence": 0.8529314398765564,
+      "fighting_prob": 0.0005367926205508411,
+      "explosion_prob": 0.0003134436556138098,
+      "normal_prob": 0.0018137228908017278,
+      "is_correct": true
+    },
+    "cnn_production_override": {
+      "predicted_index": 3,
+      "predicted_class": "Assault",
+      "confidence": 0.8529314398765564,
+      "is_correct": true
+    }
+  },
+  {
+    "stem": "Assault003_x264",
+    "video": "Assault003_x264.mp4",
+    "ground_truth_class": "Assault",
+    "ground_truth_index": 3,
+    "gru": {
+      "predicted_index": 6,
+      "predicted_class": "Fighting",
+      "confidence": 0.2829335629940033,
+      "fighting_prob": 0.2829335629940033,
+      "explosion_prob": 0.0320696085691452,
+      "normal_prob": 0.038881488144397736,
+      "is_correct": false
+    },
+    "cnn_raw": {
+      "predicted_index": 3,
+      "predicted_class": "Assault",
+      "confidence": 0.6708025336265564,
+      "fighting_prob": 0.07086524367332458,
+      "explosion_prob": 0.003404122544452548,
+      "normal_prob": 0.0015614968724548817,
+      "is_correct": true
+    },
+    "cnn_production_override": {
+      "predicted_index": 3,
+      "predicted_class": "Assault",
+      "confidence": 0.6708025336265564,
+      "is_correct": true
+    }
+  },
+  {
+    "stem": "Assault008_x264",
+    "video": "Assault008_x264.mp4",
+    "ground_truth_class": "Assault",
+    "ground_truth_index": 3,
+    "gru": {
+      "predicted_index": 12,
+      "predicted_class": "Stealing",
+      "confidence": 0.3512219786643982,
+      "fighting_prob": 0.05897015705704689,
+      "explosion_prob": 0.020008618012070656,
+      "normal_prob": 0.007820328697562218,
+      "is_correct": false
+    },
+    "cnn_raw": {
+      "predicted_index": 3,
+      "predicted_class": "Assault",
+      "confidence": 0.7774431109428406,
+      "fighting_prob": 0.0979454517364502,
+      "explosion_prob": 0.005258353892713785,
+      "normal_prob": 0.003285701386630535,
+      "is_correct": true
+    },
+    "cnn_production_override": {
+      "predicted_index": 3,
+      "predicted_class": "Assault",
+      "confidence": 0.7774431109428406,
+      "is_correct": true
+    }
+  },
+  {
+    "stem": "Burglary006_x264",
+    "video": "Burglary006_x264.mp4",
+    "ground_truth_class": "Burglary",
+    "ground_truth_index": 4,
+    "gru": {
+      "predicted_index": 3,
+      "predicted_class": "Assault",
+      "confidence": 0.2558034360408783,
+      "fighting_prob": 0.013264329172670841,
+      "explosion_prob": 0.021294420585036278,
+      "normal_prob": 0.0708426758646965,
+      "is_correct": false
+    },
+    "cnn_raw": {
+      "predicted_index": 4,
+      "predicted_class": "Burglary",
+      "confidence": 0.9401693940162659,
+      "fighting_prob": 3.976956577389501e-05,
+      "explosion_prob": 0.00715582026168704,
+      "normal_prob": 0.0385291688144207,
+      "is_correct": true
+    },
+    "cnn_production_override": {
+      "predicted_index": 4,
+      "predicted_class": "Burglary",
+      "confidence": 0.9401693940162659,
+      "is_correct": true
+    }
+  },
+  {
+    "stem": "Burglary018_x264",
+    "video": "Burglary018_x264.mp4",
+    "ground_truth_class": "Burglary",
+    "ground_truth_index": 4,
+    "gru": {
+      "predicted_index": 10,
+      "predicted_class": "Shooting",
+      "confidence": 0.40671369433403015,
+      "fighting_prob": 0.019725797697901726,
+      "explosion_prob": 0.00969342514872551,
+      "normal_prob": 0.04113497585058212,
+      "is_correct": false
+    },
+    "cnn_raw": {
+      "predicted_index": 12,
+      "predicted_class": "Stealing",
+      "confidence": 0.5460723042488098,
+      "fighting_prob": 0.0005819337093271315,
+      "explosion_prob": 5.15043138875626e-05,
+      "normal_prob": 0.04639888182282448,
+      "is_correct": false
+    },
+    "cnn_production_override": {
+      "predicted_index": 12,
+      "predicted_class": "Stealing",
+      "confidence": 0.5460723042488098,
+      "is_correct": false
+    }
+  },
+  {
+    "stem": "Burglary020_x264",
+    "video": "Burglary020_x264.mp4",
+    "ground_truth_class": "Burglary",
+    "ground_truth_index": 4,
+    "gru": {
+      "predicted_index": 12,
+      "predicted_class": "Stealing",
+      "confidence": 0.37266045808792114,
+      "fighting_prob": 0.0018733220640569925,
+      "explosion_prob": 0.013613780029118061,
+      "normal_prob": 0.0141691192984581,
+      "is_correct": false
+    },
+    "cnn_raw": {
+      "predicted_index": 4,
+      "predicted_class": "Burglary",
+      "confidence": 0.5758698582649231,
+      "fighting_prob": 0.03054734133183956,
+      "explosion_prob": 0.0002101313730236143,
+      "normal_prob": 0.012317887507379055,
+      "is_correct": true
+    },
+    "cnn_production_override": {
+      "predicted_index": 4,
+      "predicted_class": "Burglary",
+      "confidence": 0.5758698582649231,
+      "is_correct": true
+    }
+  },
+  {
+    "stem": "Explosion007_x264",
+    "video": "Explosion007_x264.mp4",
+    "ground_truth_class": "Explosion",
+    "ground_truth_index": 5,
+    "gru": {
+      "predicted_index": 5,
+      "predicted_class": "Explosion",
+      "confidence": 0.36947911977767944,
+      "fighting_prob": 0.03149165213108063,
+      "explosion_prob": 0.36947911977767944,
+      "normal_prob": 0.006628701463341713,
+      "is_correct": true
+    },
+    "cnn_raw": {
+      "predicted_index": 2,
+      "predicted_class": "Arson",
+      "confidence": 0.7495988607406616,
+      "fighting_prob": 0.03522711992263794,
+      "explosion_prob": 0.02284208871424198,
+      "normal_prob": 0.0034812188241630793,
+      "is_correct": false
+    },
+    "cnn_production_override": {
+      "predicted_index": 2,
+      "predicted_class": "Arson",
+      "confidence": 0.7495988607406616,
+      "is_correct": false
+    }
+  },
+  {
+    "stem": "Explosion011_x264",
+    "video": "Explosion011_x264.mp4",
+    "ground_truth_class": "Explosion",
+    "ground_truth_index": 5,
+    "gru": {
+      "predicted_index": 8,
+      "predicted_class": "RoadAccidents",
+      "confidence": 0.23410126566886902,
+      "fighting_prob": 0.010203968733549118,
+      "explosion_prob": 0.1463823765516281,
+      "normal_prob": 0.07877977937459946,
+      "is_correct": false
+    },
+    "cnn_raw": {
+      "predicted_index": 7,
+      "predicted_class": "NormalVideos",
+      "confidence": 0.7262259721755981,
+      "fighting_prob": 0.010214070789515972,
+      "explosion_prob": 0.010771527886390686,
+      "normal_prob": 0.7262259721755981,
+      "is_correct": false
+    },
+    "cnn_production_override": {
+      "predicted_index": 7,
+      "predicted_class": "NormalVideos",
+      "confidence": 0.7262259721755981,
+      "is_correct": false
+    }
+  },
+  {
+    "stem": "Explosion019_x264",
+    "video": "Explosion019_x264.mp4",
+    "ground_truth_class": "Explosion",
+    "ground_truth_index": 5,
+    "gru": {
+      "predicted_index": 9,
+      "predicted_class": "Robbery",
+      "confidence": 0.20468226075172424,
+      "fighting_prob": 0.12199778854846954,
+      "explosion_prob": 0.03461861610412598,
+      "normal_prob": 0.08245692402124405,
+      "is_correct": false
+    },
+    "cnn_raw": {
+      "predicted_index": 7,
+      "predicted_class": "NormalVideos",
+      "confidence": 0.7685896754264832,
+      "fighting_prob": 0.027192248031497,
+      "explosion_prob": 0.05928082764148712,
+      "normal_prob": 0.7685896754264832,
+      "is_correct": false
+    },
+    "cnn_production_override": {
+      "predicted_index": 7,
+      "predicted_class": "NormalVideos",
+      "confidence": 0.7685896754264832,
+      "is_correct": false
+    }
+  },
+  {
+    "stem": "Fighting006_x264",
+    "video": "Fighting006_x264.mp4",
+    "ground_truth_class": "Fighting",
+    "ground_truth_index": 6,
+    "gru": {
+      "predicted_index": 3,
+      "predicted_class": "Assault",
+      "confidence": 0.1724642962217331,
+      "fighting_prob": 0.15336084365844727,
+      "explosion_prob": 0.023530445992946625,
+      "normal_prob": 0.07174452394247055,
+      "is_correct": false
+    },
+    "cnn_raw": {
+      "predicted_index": 6,
+      "predicted_class": "Fighting",
+      "confidence": 0.43749430775642395,
+      "fighting_prob": 0.43749430775642395,
+      "explosion_prob": 0.07729054987430573,
+      "normal_prob": 0.04754987731575966,
+      "is_correct": true
+    },
+    "cnn_production_override": {
+      "predicted_index": 6,
+      "predicted_class": "Fighting",
+      "confidence": 0.43749430775642395,
+      "is_correct": true
+    }
+  },
+  {
+    "stem": "Fighting017_x264",
+    "video": "Fighting017_x264.mp4",
+    "ground_truth_class": "Fighting",
+    "ground_truth_index": 6,
+    "gru": {
+      "predicted_index": 8,
+      "predicted_class": "RoadAccidents",
+      "confidence": 0.2733839452266693,
+      "fighting_prob": 0.025173425674438477,
+      "explosion_prob": 0.15534724295139313,
+      "normal_prob": 0.018474074080586433,
+      "is_correct": false
+    },
+    "cnn_raw": {
+      "predicted_index": 6,
+      "predicted_class": "Fighting",
+      "confidence": 0.41523152589797974,
+      "fighting_prob": 0.41523152589797974,
+      "explosion_prob": 0.04485058784484863,
+      "normal_prob": 0.13825233280658722,
+      "is_correct": true
+    },
+    "cnn_production_override": {
+      "predicted_index": 6,
+      "predicted_class": "Fighting",
+      "confidence": 0.41523152589797974,
+      "is_correct": true
+    }
+  },
+  {
+    "stem": "Fighting018_x264",
+    "video": "Fighting018_x264.mp4",
+    "ground_truth_class": "Fighting",
+    "ground_truth_index": 6,
+    "gru": {
+      "predicted_index": 13,
+      "predicted_class": "Vandalism",
+      "confidence": 0.3550330102443695,
+      "fighting_prob": 0.04310204088687897,
+      "explosion_prob": 0.15261293947696686,
+      "normal_prob": 0.009126881137490273,
+      "is_correct": false
+    },
+    "cnn_raw": {
+      "predicted_index": 7,
+      "predicted_class": "NormalVideos",
+      "confidence": 0.18534864485263824,
+      "fighting_prob": 0.032984789460897446,
+      "explosion_prob": 0.05932122841477394,
+      "normal_prob": 0.18534864485263824,
+      "is_correct": false
+    },
+    "cnn_production_override": {
+      "predicted_index": 7,
+      "predicted_class": "NormalVideos",
+      "confidence": 0.18534864485263824,
+      "is_correct": false
+    }
+  },
+  {
+    "stem": "Normal_Videos004_x264",
+    "video": "Normal_Videos004_x264.mp4",
+    "ground_truth_class": "NormalVideos",
+    "ground_truth_index": 7,
+    "gru": {
+      "predicted_index": 7,
+      "predicted_class": "NormalVideos",
+      "confidence": 0.5668549537658691,
+      "fighting_prob": 0.006218903698027134,
+      "explosion_prob": 0.013278789818286896,
+      "normal_prob": 0.5668549537658691,
+      "is_correct": true
+    },
+    "cnn_raw": {
+      "predicted_index": 7,
+      "predicted_class": "NormalVideos",
+      "confidence": 0.9497260451316833,
+      "fighting_prob": 0.00011012027243850753,
+      "explosion_prob": 0.008693600073456764,
+      "normal_prob": 0.9497260451316833,
+      "is_correct": true
+    },
+    "cnn_production_override": {
+      "predicted_index": 7,
+      "predicted_class": "NormalVideos",
+      "confidence": 0.9497260451316833,
+      "is_correct": true
+    }
+  },
+  {
+    "stem": "Normal_Videos011_x264",
+    "video": "Normal_Videos011_x264.mp4",
+    "ground_truth_class": "NormalVideos",
+    "ground_truth_index": 7,
+    "gru": {
+      "predicted_index": 0,
+      "predicted_class": "Abuse",
+      "confidence": 0.2572921812534332,
+      "fighting_prob": 0.0330980084836483,
+      "explosion_prob": 0.03179888427257538,
+      "normal_prob": 0.22368404269218445,
+      "is_correct": false
+    },
+    "cnn_raw": {
+      "predicted_index": 7,
+      "predicted_class": "NormalVideos",
+      "confidence": 0.7811406254768372,
+      "fighting_prob": 0.010410567745566368,
+      "explosion_prob": 0.019616656005382538,
+      "normal_prob": 0.7811406254768372,
+      "is_correct": true
+    },
+    "cnn_production_override": {
+      "predicted_index": 7,
+      "predicted_class": "NormalVideos",
+      "confidence": 0.7811406254768372,
+      "is_correct": true
+    }
+  },
+  {
+    "stem": "Normal_Videos013_x264",
+    "video": "Normal_Videos013_x264.mp4",
+    "ground_truth_class": "NormalVideos",
+    "ground_truth_index": 7,
+    "gru": {
+      "predicted_index": 13,
+      "predicted_class": "Vandalism",
+      "confidence": 0.26451441645622253,
+      "fighting_prob": 0.017346972599625587,
+      "explosion_prob": 0.0444149412214756,
+      "normal_prob": 0.018759526312351227,
+      "is_correct": false
+    },
+    "cnn_raw": {
+      "predicted_index": 8,
+      "predicted_class": "RoadAccidents",
+      "confidence": 0.2997228801250458,
+      "fighting_prob": 0.05946599319577217,
+      "explosion_prob": 0.008463355712592602,
+      "normal_prob": 0.1332034170627594,
+      "is_correct": false
+    },
+    "cnn_production_override": {
+      "predicted_index": 8,
+      "predicted_class": "RoadAccidents",
+      "confidence": 0.2997228801250458,
+      "is_correct": false
+    }
+  },
+  {
+    "stem": "Normal_Videos026_x264",
+    "video": "Normal_Videos026_x264.mp4",
+    "ground_truth_class": "NormalVideos",
+    "ground_truth_index": 7,
+    "gru": {
+      "predicted_index": 7,
+      "predicted_class": "NormalVideos",
+      "confidence": 0.283210426568985,
+      "fighting_prob": 0.026594441384077072,
+      "explosion_prob": 0.012358513660728931,
+      "normal_prob": 0.283210426568985,
+      "is_correct": true
+    },
+    "cnn_raw": {
+      "predicted_index": 7,
+      "predicted_class": "NormalVideos",
+      "confidence": 0.5252441763877869,
+      "fighting_prob": 0.00013311696238815784,
+      "explosion_prob": 1.8642993381945416e-05,
+      "normal_prob": 0.5252441763877869,
+      "is_correct": true
+    },
+    "cnn_production_override": {
+      "predicted_index": 7,
+      "predicted_class": "NormalVideos",
+      "confidence": 0.5252441763877869,
+      "is_correct": true
+    }
+  },
+  {
+    "stem": "RoadAccidents006_x264",
+    "video": "RoadAccidents006_x264.mp4",
+    "ground_truth_class": "RoadAccidents",
+    "ground_truth_index": 8,
+    "gru": {
+      "predicted_index": 12,
+      "predicted_class": "Stealing",
+      "confidence": 0.18188036978244781,
+      "fighting_prob": 0.03712379187345505,
+      "explosion_prob": 0.020552486181259155,
+      "normal_prob": 0.06470946967601776,
+      "is_correct": false
+    },
+    "cnn_raw": {
+      "predicted_index": 8,
+      "predicted_class": "RoadAccidents",
+      "confidence": 0.45228704810142517,
+      "fighting_prob": 0.0012853839434683323,
+      "explosion_prob": 0.4176766574382782,
+      "normal_prob": 0.002282168483361602,
+      "is_correct": true
+    },
+    "cnn_production_override": {
+      "predicted_index": 8,
+      "predicted_class": "RoadAccidents",
+      "confidence": 0.45228704810142517,
+      "is_correct": true
+    }
+  },
+  {
+    "stem": "RoadAccidents017_x264",
+    "video": "RoadAccidents017_x264.mp4",
+    "ground_truth_class": "RoadAccidents",
+    "ground_truth_index": 8,
+    "gru": {
+      "predicted_index": 8,
+      "predicted_class": "RoadAccidents",
+      "confidence": 0.4126996695995331,
+      "fighting_prob": 0.011533509939908981,
+      "explosion_prob": 0.06884564459323883,
+      "normal_prob": 0.019335757941007614,
+      "is_correct": true
+    },
+    "cnn_raw": {
+      "predicted_index": 10,
+      "predicted_class": "Shooting",
+      "confidence": 0.4336255192756653,
+      "fighting_prob": 0.006808680482208729,
+      "explosion_prob": 0.003541512181982398,
+      "normal_prob": 0.02720549702644348,
+      "is_correct": false
+    },
+    "cnn_production_override": {
+      "predicted_index": 10,
+      "predicted_class": "Shooting",
+      "confidence": 0.4336255192756653,
+      "is_correct": false
+    }
+  },
+  {
+    "stem": "RoadAccidents018_x264",
+    "video": "RoadAccidents018_x264.mp4",
+    "ground_truth_class": "RoadAccidents",
+    "ground_truth_index": 8,
+    "gru": {
+      "predicted_index": 10,
+      "predicted_class": "Shooting",
+      "confidence": 0.3076326251029968,
+      "fighting_prob": 0.08329079300165176,
+      "explosion_prob": 0.024911852553486824,
+      "normal_prob": 0.007357776165008545,
+      "is_correct": false
+    },
+    "cnn_raw": {
+      "predicted_index": 8,
+      "predicted_class": "RoadAccidents",
+      "confidence": 0.9433812499046326,
+      "fighting_prob": 0.01702490821480751,
+      "explosion_prob": 0.009040042757987976,
+      "normal_prob": 0.003952911589294672,
+      "is_correct": true
+    },
+    "cnn_production_override": {
+      "predicted_index": 8,
+      "predicted_class": "RoadAccidents",
+      "confidence": 0.9433812499046326,
+      "is_correct": true
+    }
+  },
+  {
+    "stem": "Robbery005_x264",
+    "video": "Robbery005_x264.mp4",
+    "ground_truth_class": "Robbery",
+    "ground_truth_index": 9,
+    "gru": {
+      "predicted_index": 3,
+      "predicted_class": "Assault",
+      "confidence": 0.21715737879276276,
+      "fighting_prob": 0.04060513898730278,
+      "explosion_prob": 0.07518316060304642,
+      "normal_prob": 0.07516977190971375,
+      "is_correct": false
+    },
+    "cnn_raw": {
+      "predicted_index": 13,
+      "predicted_class": "Vandalism",
+      "confidence": 0.2961426377296448,
+      "fighting_prob": 0.008457105606794357,
+      "explosion_prob": 0.06663154810667038,
+      "normal_prob": 0.10334420949220657,
+      "is_correct": false
+    },
+    "cnn_production_override": {
+      "predicted_index": 13,
+      "predicted_class": "Vandalism",
+      "confidence": 0.2961426377296448,
+      "is_correct": false
+    }
+  },
+  {
+    "stem": "Robbery016_x264",
+    "video": "Robbery016_x264.mp4",
+    "ground_truth_class": "Robbery",
+    "ground_truth_index": 9,
+    "gru": {
+      "predicted_index": 9,
+      "predicted_class": "Robbery",
+      "confidence": 0.46245765686035156,
+      "fighting_prob": 0.03417842090129852,
+      "explosion_prob": 0.005073081236332655,
+      "normal_prob": 0.02710406854748726,
+      "is_correct": true
+    },
+    "cnn_raw": {
+      "predicted_index": 9,
+      "predicted_class": "Robbery",
+      "confidence": 0.44720208644866943,
+      "fighting_prob": 0.009046665392816067,
+      "explosion_prob": 0.03203418850898743,
+      "normal_prob": 0.01866753026843071,
+      "is_correct": true
+    },
+    "cnn_production_override": {
+      "predicted_index": 9,
+      "predicted_class": "Robbery",
+      "confidence": 0.44720208644866943,
+      "is_correct": true
+    }
+  },
+  {
+    "stem": "Robbery018_x264",
+    "video": "Robbery018_x264.mp4",
+    "ground_truth_class": "Robbery",
+    "ground_truth_index": 9,
+    "gru": {
+      "predicted_index": 11,
+      "predicted_class": "Shoplifting",
+      "confidence": 0.6100622415542603,
+      "fighting_prob": 0.027599729597568512,
+      "explosion_prob": 0.002073416020721197,
+      "normal_prob": 0.032158173620700836,
+      "is_correct": false
+    },
+    "cnn_raw": {
+      "predicted_index": 9,
+      "predicted_class": "Robbery",
+      "confidence": 0.8365987539291382,
+      "fighting_prob": 0.00027042676811106503,
+      "explosion_prob": 2.6383460863144137e-05,
+      "normal_prob": 0.014247373677790165,
+      "is_correct": true
+    },
+    "cnn_production_override": {
+      "predicted_index": 9,
+      "predicted_class": "Robbery",
+      "confidence": 0.8365987539291382,
+      "is_correct": true
+    }
+  },
+  {
+    "stem": "Shooting004_x264",
+    "video": "Shooting004_x264.mp4",
+    "ground_truth_class": "Shooting",
+    "ground_truth_index": 10,
+    "gru": {
+      "predicted_index": 2,
+      "predicted_class": "Arson",
+      "confidence": 0.30496716499328613,
+      "fighting_prob": 0.0339619517326355,
+      "explosion_prob": 0.15944446623325348,
+      "normal_prob": 0.025548234581947327,
+      "is_correct": false
+    },
+    "cnn_raw": {
+      "predicted_index": 13,
+      "predicted_class": "Vandalism",
+      "confidence": 0.2512511610984802,
+      "fighting_prob": 0.11029808223247528,
+      "explosion_prob": 0.03333209827542305,
+      "normal_prob": 0.021251071244478226,
+      "is_correct": false
+    },
+    "cnn_production_override": {
+      "predicted_index": 13,
+      "predicted_class": "Vandalism",
+      "confidence": 0.2512511610984802,
+      "is_correct": false
+    }
+  },
+  {
+    "stem": "Shooting008_x264",
+    "video": "Shooting008_x264.mp4",
+    "ground_truth_class": "Shooting",
+    "ground_truth_index": 10,
+    "gru": {
+      "predicted_index": 11,
+      "predicted_class": "Shoplifting",
+      "confidence": 0.24976696074008942,
+      "fighting_prob": 0.07412514835596085,
+      "explosion_prob": 0.007853243499994278,
+      "normal_prob": 0.051459673792123795,
+      "is_correct": false
+    },
+    "cnn_raw": {
+      "predicted_index": 3,
+      "predicted_class": "Assault",
+      "confidence": 0.5967971086502075,
+      "fighting_prob": 0.0023844544775784016,
+      "explosion_prob": 0.004209093749523163,
+      "normal_prob": 0.14862032234668732,
+      "is_correct": false
+    },
+    "cnn_production_override": {
+      "predicted_index": 3,
+      "predicted_class": "Assault",
+      "confidence": 0.5967971086502075,
+      "is_correct": false
+    }
+  },
+  {
+    "stem": "Shooting020_x264",
+    "video": "Shooting020_x264.mp4",
+    "ground_truth_class": "Shooting",
+    "ground_truth_index": 10,
+    "gru": {
+      "predicted_index": 10,
+      "predicted_class": "Shooting",
+      "confidence": 0.17601174116134644,
+      "fighting_prob": 0.048085831105709076,
+      "explosion_prob": 0.02390471287071705,
+      "normal_prob": 0.07264986634254456,
+      "is_correct": true
+    },
+    "cnn_raw": {
+      "predicted_index": 10,
+      "predicted_class": "Shooting",
+      "confidence": 0.5585736036300659,
+      "fighting_prob": 0.021605322137475014,
+      "explosion_prob": 0.015272318385541439,
+      "normal_prob": 0.10708268731832504,
+      "is_correct": true
+    },
+    "cnn_production_override": {
+      "predicted_index": 10,
+      "predicted_class": "Shooting",
+      "confidence": 0.5585736036300659,
+      "is_correct": true
+    }
+  },
+  {
+    "stem": "Shoplifting004_x264",
+    "video": "Shoplifting004_x264.mp4",
+    "ground_truth_class": "Shoplifting",
+    "ground_truth_index": 11,
+    "gru": {
+      "predicted_index": 9,
+      "predicted_class": "Robbery",
+      "confidence": 0.3351559638977051,
+      "fighting_prob": 0.0466667003929615,
+      "explosion_prob": 0.005544029641896486,
+      "normal_prob": 0.0717637911438942,
+      "is_correct": false
+    },
+    "cnn_raw": {
+      "predicted_index": 9,
+      "predicted_class": "Robbery",
+      "confidence": 0.4783782660961151,
+      "fighting_prob": 0.0510452575981617,
+      "explosion_prob": 0.006947963032871485,
+      "normal_prob": 0.055089931935071945,
+      "is_correct": false
+    },
+    "cnn_production_override": {
+      "predicted_index": 9,
+      "predicted_class": "Robbery",
+      "confidence": 0.4783782660961151,
+      "is_correct": false
+    }
+  },
+  {
+    "stem": "Shoplifting013_x264",
+    "video": "Shoplifting013_x264.mp4",
+    "ground_truth_class": "Shoplifting",
+    "ground_truth_index": 11,
+    "gru": {
+      "predicted_index": 9,
+      "predicted_class": "Robbery",
+      "confidence": 0.5011295676231384,
+      "fighting_prob": 0.012900372967123985,
+      "explosion_prob": 0.004970313049852848,
+      "normal_prob": 0.04345083236694336,
+      "is_correct": false
+    },
+    "cnn_raw": {
+      "predicted_index": 9,
+      "predicted_class": "Robbery",
+      "confidence": 0.2862413823604584,
+      "fighting_prob": 0.07867009937763214,
+      "explosion_prob": 0.00015261760563589633,
+      "normal_prob": 0.045712657272815704,
+      "is_correct": false
+    },
+    "cnn_production_override": {
+      "predicted_index": 9,
+      "predicted_class": "Robbery",
+      "confidence": 0.2862413823604584,
+      "is_correct": false
+    }
+  },
+  {
+    "stem": "Shoplifting019_x264",
+    "video": "Shoplifting019_x264.mp4",
+    "ground_truth_class": "Shoplifting",
+    "ground_truth_index": 11,
+    "gru": {
+      "predicted_index": 13,
+      "predicted_class": "Vandalism",
+      "confidence": 0.2874254882335663,
+      "fighting_prob": 0.05105285346508026,
+      "explosion_prob": 0.06277903914451599,
+      "normal_prob": 0.020259032025933266,
+      "is_correct": false
+    },
+    "cnn_raw": {
+      "predicted_index": 2,
+      "predicted_class": "Arson",
+      "confidence": 0.3809162378311157,
+      "fighting_prob": 0.04379267245531082,
+      "explosion_prob": 0.023231880739331245,
+      "normal_prob": 0.06999875605106354,
+      "is_correct": false
+    },
+    "cnn_production_override": {
+      "predicted_index": 2,
+      "predicted_class": "Arson",
+      "confidence": 0.3809162378311157,
+      "is_correct": false
+    }
+  },
+  {
+    "stem": "Stealing014_x264",
+    "video": "Stealing014_x264.mp4",
+    "ground_truth_class": "Stealing",
+    "ground_truth_index": 12,
+    "gru": {
+      "predicted_index": 12,
+      "predicted_class": "Stealing",
+      "confidence": 0.5288131833076477,
+      "fighting_prob": 0.017110098153352737,
+      "explosion_prob": 0.014315029606223106,
+      "normal_prob": 0.09522315859794617,
+      "is_correct": true
+    },
+    "cnn_raw": {
+      "predicted_index": 12,
+      "predicted_class": "Stealing",
+      "confidence": 0.8077266812324524,
+      "fighting_prob": 0.001014485489577055,
+      "explosion_prob": 0.0019847205840051174,
+      "normal_prob": 0.03519867733120918,
+      "is_correct": true
+    },
+    "cnn_production_override": {
+      "predicted_index": 12,
+      "predicted_class": "Stealing",
+      "confidence": 0.8077266812324524,
+      "is_correct": true
+    }
+  },
+  {
+    "stem": "Stealing016_x264",
+    "video": "Stealing016_x264.mp4",
+    "ground_truth_class": "Stealing",
+    "ground_truth_index": 12,
+    "gru": {
+      "predicted_index": 8,
+      "predicted_class": "RoadAccidents",
+      "confidence": 0.3779672384262085,
+      "fighting_prob": 0.026862725615501404,
+      "explosion_prob": 0.06828752160072327,
+      "normal_prob": 0.13640546798706055,
+      "is_correct": false
+    },
+    "cnn_raw": {
+      "predicted_index": 12,
+      "predicted_class": "Stealing",
+      "confidence": 0.9774097204208374,
+      "fighting_prob": 0.0005869250162504613,
+      "explosion_prob": 6.142292113509029e-05,
+      "normal_prob": 0.015703700482845306,
+      "is_correct": true
+    },
+    "cnn_production_override": {
+      "predicted_index": 12,
+      "predicted_class": "Stealing",
+      "confidence": 0.9774097204208374,
+      "is_correct": true
+    }
+  },
+  {
+    "stem": "Stealing022_x264",
+    "video": "Stealing022_x264.mp4",
+    "ground_truth_class": "Stealing",
+    "ground_truth_index": 12,
+    "gru": {
+      "predicted_index": 3,
+      "predicted_class": "Assault",
+      "confidence": 0.3334844410419464,
+      "fighting_prob": 0.16413047909736633,
+      "explosion_prob": 0.047184184193611145,
+      "normal_prob": 0.009395481087267399,
+      "is_correct": false
+    },
+    "cnn_raw": {
+      "predicted_index": 12,
+      "predicted_class": "Stealing",
+      "confidence": 0.8534295558929443,
+      "fighting_prob": 0.010557214729487896,
+      "explosion_prob": 0.050305988639593124,
+      "normal_prob": 0.0014119583647698164,
+      "is_correct": true
+    },
+    "cnn_production_override": {
+      "predicted_index": 12,
+      "predicted_class": "Stealing",
+      "confidence": 0.8534295558929443,
+      "is_correct": true
+    }
+  },
+  {
+    "stem": "Vandalism005_x264",
+    "video": "Vandalism005_x264.mp4",
+    "ground_truth_class": "Vandalism",
+    "ground_truth_index": 13,
+    "gru": {
+      "predicted_index": 12,
+      "predicted_class": "Stealing",
+      "confidence": 0.3497145473957062,
+      "fighting_prob": 0.013437299989163876,
+      "explosion_prob": 0.021573537960648537,
+      "normal_prob": 0.015734754502773285,
+      "is_correct": false
+    },
+    "cnn_raw": {
+      "predicted_index": 13,
+      "predicted_class": "Vandalism",
+      "confidence": 0.9319361448287964,
+      "fighting_prob": 0.0036489395424723625,
+      "explosion_prob": 5.2219213102944195e-05,
+      "normal_prob": 0.002558192703872919,
+      "is_correct": true
+    },
+    "cnn_production_override": {
+      "predicted_index": 13,
+      "predicted_class": "Vandalism",
+      "confidence": 0.9319361448287964,
+      "is_correct": true
+    }
+  },
+  {
+    "stem": "Vandalism015_x264",
+    "video": "Vandalism015_x264.mp4",
+    "ground_truth_class": "Vandalism",
+    "ground_truth_index": 13,
+    "gru": {
+      "predicted_index": 10,
+      "predicted_class": "Shooting",
+      "confidence": 0.2603725492954254,
+      "fighting_prob": 0.017017347738146782,
+      "explosion_prob": 0.02054838091135025,
+      "normal_prob": 0.014368009753525257,
+      "is_correct": false
+    },
+    "cnn_raw": {
+      "predicted_index": 12,
+      "predicted_class": "Stealing",
+      "confidence": 0.19601450860500336,
+      "fighting_prob": 0.15485259890556335,
+      "explosion_prob": 0.007557410281151533,
+      "normal_prob": 0.14420846104621887,
+      "is_correct": false
+    },
+    "cnn_production_override": {
+      "predicted_index": 12,
+      "predicted_class": "Stealing",
+      "confidence": 0.19601450860500336,
+      "is_correct": false
+    }
+  },
+  {
+    "stem": "Vandalism018_x264",
+    "video": "Vandalism018_x264.mp4",
+    "ground_truth_class": "Vandalism",
+    "ground_truth_index": 13,
+    "gru": {
+      "predicted_index": 3,
+      "predicted_class": "Assault",
+      "confidence": 0.3100989758968353,
+      "fighting_prob": 0.03651389107108116,
+      "explosion_prob": 0.09471781551837921,
+      "normal_prob": 0.01547697838395834,
+      "is_correct": false
+    },
+    "cnn_raw": {
+      "predicted_index": 13,
+      "predicted_class": "Vandalism",
+      "confidence": 0.8372625708580017,
+      "fighting_prob": 0.007464924827218056,
+      "explosion_prob": 0.0067595224827528,
+      "normal_prob": 0.012224147096276283,
+      "is_correct": true
+    },
+    "cnn_production_override": {
+      "predicted_index": 13,
+      "predicted_class": "Vandalism",
+      "confidence": 0.8372625708580017,
+      "is_correct": true
+    }
+  }
+]

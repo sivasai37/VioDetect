@@ -1,0 +1,186 @@
+{
+  "total_videos": 611,
+  "train_videos": 569,
+  "val_videos": 42,
+  "test_videos": 0,
+  "total_images_checked": 6110,
+  "corrupted_images": 0,
+  "missing_images": 0,
+  "shape_mismatches": 0,
+  "videos_full_motion": 587,
+  "videos_with_fallbacks": 24,
+  "overall_fallback_pct": 3.93,
+  "avg_motion_frames": 6.93,
+  "avg_inter_dist": 406.3,
+  "median_inter_dist": 68.0,
+  "decile_bins": [
+    1031,
+    611,
+    440,
+    351,
+    434,
+    974,
+    372,
+    369,
+    428,
+    1100
+  ],
+  "per_class_summary": {
+    "Abuse": {
+      "total_videos": 45,
+      "videos_with_fallback": 1,
+      "fallback_pct": 2.22,
+      "avg_motion_frames": 7.0,
+      "avg_inter_distance": 414.6
+    },
+    "Arrest": {
+      "total_videos": 44,
+      "videos_with_fallback": 0,
+      "fallback_pct": 0.0,
+      "avg_motion_frames": 7.0,
+      "avg_inter_distance": 598.2
+    },
+    "Arson": {
+      "total_videos": 44,
+      "videos_with_fallback": 0,
+      "fallback_pct": 0.0,
+      "avg_motion_frames": 7.0,
+      "avg_inter_distance": 294.7
+    },
+    "Assault": {
+      "total_videos": 47,
+      "videos_with_fallback": 4,
+      "fallback_pct": 8.51,
+      "avg_motion_frames": 6.79,
+      "avg_inter_distance": 253.1
+    },
+    "Burglary": {
+      "total_videos": 47,
+      "videos_with_fallback": 2,
+      "fallback_pct": 4.26,
+      "avg_motion_frames": 6.96,
+      "avg_inter_distance": 356.0
+    },
+    "Explosion": {
+      "total_videos": 36,
+      "videos_with_fallback": 0,
+      "fallback_pct": 0.0,
+      "avg_motion_frames": 7.0,
+      "avg_inter_distance": 629.1
+    },
+    "Fighting": {
+      "total_videos": 44,
+      "videos_with_fallback": 0,
+      "fallback_pct": 0.0,
+      "avg_motion_frames": 7.0,
+      "avg_inter_distance": 567.8
+    },
+    "NormalVideos": {
+      "total_videos": 46,
+      "videos_with_fallback": 2,
+      "fallback_pct": 4.35,
+      "avg_motion_frames": 6.91,
+      "avg_inter_distance": 302.1
+    },
+    "RoadAccidents": {
+      "total_videos": 47,
+      "videos_with_fallback": 10,
+      "fallback_pct": 21.28,
+      "avg_motion_frames": 6.47,
+      "avg_inter_distance": 165.2
+    },
+    "Robbery": {
+      "total_videos": 47,
+      "videos_with_fallback": 0,
+      "fallback_pct": 0.0,
+      "avg_motion_frames": 7.0,
+      "avg_inter_distance": 296.3
+    },
+    "Shooting": {
+      "total_videos": 35,
+      "videos_with_fallback": 2,
+      "fallback_pct": 5.71,
+      "avg_motion_frames": 6.94,
+      "avg_inter_distance": 264.8
+    },
+    "Shoplifting": {
+      "total_videos": 37,
+      "videos_with_fallback": 0,
+      "fallback_pct": 0.0,
+      "avg_motion_frames": 7.0,
+      "avg_inter_distance": 823.0
+    },
+    "Stealing": {
+      "total_videos": 47,
+      "videos_with_fallback": 0,
+      "fallback_pct": 0.0,
+      "avg_motion_frames": 7.0,
+      "avg_inter_distance": 537.1
+    },
+    "Vandalism": {
+      "total_videos": 45,
+      "videos_with_fallback": 3,
+      "fallback_pct": 6.67,
+      "avg_motion_frames": 6.96,
+      "avg_inter_distance": 268.1
+    }
+  },
+  "investigation_results": [
+    {
+      "video": "Normal_Videos008_x264.mp4",
+      "class": "NormalVideos",
+      "frames_analyzed": 300,
+      "mean_raw_diff": 1.096,
+      "mean_spatial_std": 4.297,
+      "correlation": 0.978,
+      "cv_ratio": 4.609,
+      "max_raw_diff": 9.033,
+      "max_spatial_std": 25.938
+    },
+    {
+      "video": "Explosion016_x264.mp4",
+      "class": "Explosion",
+      "frames_analyzed": 300,
+      "mean_raw_diff": 0.49,
+      "mean_spatial_std": 1.217,
+      "correlation": 0.941,
+      "cv_ratio": 9.666,
+      "max_raw_diff": 65.55,
+      "max_spatial_std": 71.77
+    },
+    {
+      "video": "Fighting004_x264.mp4",
+      "class": "Fighting",
+      "frames_analyzed": 300,
+      "mean_raw_diff": 0.471,
+      "mean_spatial_std": 2.509,
+      "correlation": 0.95,
+      "cv_ratio": 6.385,
+      "max_raw_diff": 1.544,
+      "max_spatial_std": 4.763
+    },
+    {
+      "video": "RoadAccidents008_x264.mp4",
+      "class": "RoadAccidents",
+      "frames_analyzed": 300,
+      "mean_raw_diff": 0.784,
+      "mean_spatial_std": 2.195,
+      "correlation": 0.954,
+      "cv_ratio": 5.858,
+      "max_raw_diff": 8.282,
+      "max_spatial_std": 16.726
+    }
+  ],
+  "synthetic_results": {
+    "uniform_flash": {
+      "mean_diff": 50.0,
+      "spatial_std": 0.0,
+      "ratio_std_to_mean": 0.0
+    },
+    "localized_action": {
+      "mean_diff": 8.51,
+      "spatial_std": 35.32,
+      "ratio_std_to_mean": 4.1478
+    }
+  }
+}

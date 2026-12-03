@@ -1,0 +1,1941 @@
+{
+  "timestamp": "2026-10-27T01:21:00",
+  "validation_selected_k": 3,
+  "validation_selected_w": 3,
+  "validation_results": {
+    "mean_raw": {
+      "strategy": "Mean Aggregation (Raw)",
+      "accuracy": 0.7619047619047619,
+      "correct_count": 32,
+      "total_count": 42,
+      "macro_precision": 0.7857142857142857,
+      "macro_recall": 0.761904761904762,
+      "macro_f1": 0.75,
+      "weighted_f1": 0.75,
+      "normal_videos_fpr": 0.0,
+      "fighting_recall": 0.6666666666666666,
+      "explosion_recall": 0.3333333333333333,
+      "normal_recall": 1.0,
+      "classification_report": {
+        "Abuse": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 3.0
+        },
+        "Arrest": {
+          "precision": 0.75,
+          "recall": 1.0,
+          "f1-score": 0.8571428571428571,
+          "support": 3.0
+        },
+        "Arson": {
+          "precision": 1.0,
+          "recall": 0.6666666666666666,
+          "f1-score": 0.8,
+          "support": 3.0
+        },
+        "Assault": {
+          "precision": 0.6666666666666666,
+          "recall": 0.6666666666666666,
+          "f1-score": 0.6666666666666666,
+          "support": 3.0
+        },
+        "Burglary": {
+          "precision": 0.6666666666666666,
+          "recall": 0.6666666666666666,
+          "f1-score": 0.6666666666666666,
+          "support": 3.0
+        },
+        "Explosion": {
+          "precision": 1.0,
+          "recall": 0.3333333333333333,
+          "f1-score": 0.5,
+          "support": 3.0
+        },
+        "Fighting": {
+          "precision": 0.6666666666666666,
+          "recall": 0.6666666666666666,
+          "f1-score": 0.6666666666666666,
+          "support": 3.0
+        },
+        "NormalVideos": {
+          "precision": 0.75,
+          "recall": 1.0,
+          "f1-score": 0.8571428571428571,
+          "support": 3.0
+        },
+        "RoadAccidents": {
+          "precision": 0.75,
+          "recall": 1.0,
+          "f1-score": 0.8571428571428571,
+          "support": 3.0
+        },
+        "Robbery": {
+          "precision": 0.5,
+          "recall": 0.6666666666666666,
+          "f1-score": 0.5714285714285714,
+          "support": 3.0
+        },
+        "Shooting": {
+          "precision": 1.0,
+          "recall": 0.6666666666666666,
+          "f1-score": 0.8,
+          "support": 3.0
+        },
+        "Shoplifting": {
+          "precision": 0.5,
+          "recall": 0.3333333333333333,
+          "f1-score": 0.4,
+          "support": 3.0
+        },
+        "Stealing": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 3.0
+        },
+        "Vandalism": {
+          "precision": 0.75,
+          "recall": 1.0,
+          "f1-score": 0.8571428571428571,
+          "support": 3.0
+        },
+        "accuracy": 0.7619047619047619,
+        "macro avg": {
+          "precision": 0.7857142857142857,
+          "recall": 0.761904761904762,
+          "f1-score": 0.75,
+          "support": 42.0
+        },
+        "weighted avg": {
+          "precision": 0.7857142857142857,
+          "recall": 0.7619047619047619,
+          "f1-score": 0.75,
+          "support": 42.0
+        }
+      }
+    },
+    "mean_prod": {
+      "strategy": "Mean Aggregation (Prod 0.35)",
+      "accuracy": 0.7619047619047619,
+      "correct_count": 32,
+      "total_count": 42,
+      "macro_precision": 0.7857142857142857,
+      "macro_recall": 0.761904761904762,
+      "macro_f1": 0.75,
+      "weighted_f1": 0.75,
+      "normal_videos_fpr": 0.0,
+      "fighting_recall": 0.6666666666666666,
+      "explosion_recall": 0.3333333333333333,
+      "normal_recall": 1.0,
+      "classification_report": {
+        "Abuse": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 3.0
+        },
+        "Arrest": {
+          "precision": 0.75,
+          "recall": 1.0,
+          "f1-score": 0.8571428571428571,
+          "support": 3.0
+        },
+        "Arson": {
+          "precision": 1.0,
+          "recall": 0.6666666666666666,
+          "f1-score": 0.8,
+          "support": 3.0
+        },
+        "Assault": {
+          "precision": 0.6666666666666666,
+          "recall": 0.6666666666666666,
+          "f1-score": 0.6666666666666666,
+          "support": 3.0
+        },
+        "Burglary": {
+          "precision": 0.6666666666666666,
+          "recall": 0.6666666666666666,
+          "f1-score": 0.6666666666666666,
+          "support": 3.0
+        },
+        "Explosion": {
+          "precision": 1.0,
+          "recall": 0.3333333333333333,
+          "f1-score": 0.5,
+          "support": 3.0
+        },
+        "Fighting": {
+          "precision": 0.6666666666666666,
+          "recall": 0.6666666666666666,
+          "f1-score": 0.6666666666666666,
+          "support": 3.0
+        },
+        "NormalVideos": {
+          "precision": 0.75,
+          "recall": 1.0,
+          "f1-score": 0.8571428571428571,
+          "support": 3.0
+        },
+        "RoadAccidents": {
+          "precision": 0.75,
+          "recall": 1.0,
+          "f1-score": 0.8571428571428571,
+          "support": 3.0
+        },
+        "Robbery": {
+          "precision": 0.5,
+          "recall": 0.6666666666666666,
+          "f1-score": 0.5714285714285714,
+          "support": 3.0
+        },
+        "Shooting": {
+          "precision": 1.0,
+          "recall": 0.6666666666666666,
+          "f1-score": 0.8,
+          "support": 3.0
+        },
+        "Shoplifting": {
+          "precision": 0.5,
+          "recall": 0.3333333333333333,
+          "f1-score": 0.4,
+          "support": 3.0
+        },
+        "Stealing": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 3.0
+        },
+        "Vandalism": {
+          "precision": 0.75,
+          "recall": 1.0,
+          "f1-score": 0.8571428571428571,
+          "support": 3.0
+        },
+        "accuracy": 0.7619047619047619,
+        "macro avg": {
+          "precision": 0.7857142857142857,
+          "recall": 0.761904761904762,
+          "f1-score": 0.75,
+          "support": 42.0
+        },
+        "weighted avg": {
+          "precision": 0.7857142857142857,
+          "recall": 0.7619047619047619,
+          "f1-score": 0.75,
+          "support": 42.0
+        }
+      }
+    },
+    "top_k": {
+      "3": {
+        "strategy": "Top-3 Aggregation",
+        "accuracy": 0.7619047619047619,
+        "correct_count": 32,
+        "total_count": 42,
+        "macro_precision": 0.7857142857142857,
+        "macro_recall": 0.761904761904762,
+        "macro_f1": 0.75,
+        "weighted_f1": 0.75,
+        "normal_videos_fpr": 0.0,
+        "fighting_recall": 0.6666666666666666,
+        "explosion_recall": 0.3333333333333333,
+        "normal_recall": 1.0,
+        "classification_report": {
+          "Abuse": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 3.0
+          },
+          "Arrest": {
+            "precision": 0.75,
+            "recall": 1.0,
+            "f1-score": 0.8571428571428571,
+            "support": 3.0
+          },
+          "Arson": {
+            "precision": 0.6666666666666666,
+            "recall": 0.6666666666666666,
+            "f1-score": 0.6666666666666666,
+            "support": 3.0
+          },
+          "Assault": {
+            "precision": 0.6666666666666666,
+            "recall": 0.6666666666666666,
+            "f1-score": 0.6666666666666666,
+            "support": 3.0
+          },
+          "Burglary": {
+            "precision": 0.6666666666666666,
+            "recall": 0.6666666666666666,
+            "f1-score": 0.6666666666666666,
+            "support": 3.0
+          },
+          "Explosion": {
+            "precision": 1.0,
+            "recall": 0.3333333333333333,
+            "f1-score": 0.5,
+            "support": 3.0
+          },
+          "Fighting": {
+            "precision": 1.0,
+            "recall": 0.6666666666666666,
+            "f1-score": 0.8,
+            "support": 3.0
+          },
+          "NormalVideos": {
+            "precision": 0.75,
+            "recall": 1.0,
+            "f1-score": 0.8571428571428571,
+            "support": 3.0
+          },
+          "RoadAccidents": {
+            "precision": 0.75,
+            "recall": 1.0,
+            "f1-score": 0.8571428571428571,
+            "support": 3.0
+          },
+          "Robbery": {
+            "precision": 0.5,
+            "recall": 0.6666666666666666,
+            "f1-score": 0.5714285714285714,
+            "support": 3.0
+          },
+          "Shooting": {
+            "precision": 1.0,
+            "recall": 0.6666666666666666,
+            "f1-score": 0.8,
+            "support": 3.0
+          },
+          "Shoplifting": {
+            "precision": 0.5,
+            "recall": 0.3333333333333333,
+            "f1-score": 0.4,
+            "support": 3.0
+          },
+          "Stealing": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 3.0
+          },
+          "Vandalism": {
+            "precision": 0.75,
+            "recall": 1.0,
+            "f1-score": 0.8571428571428571,
+            "support": 3.0
+          },
+          "accuracy": 0.7619047619047619,
+          "macro avg": {
+            "precision": 0.7857142857142857,
+            "recall": 0.761904761904762,
+            "f1-score": 0.75,
+            "support": 42.0
+          },
+          "weighted avg": {
+            "precision": 0.7857142857142857,
+            "recall": 0.7619047619047619,
+            "f1-score": 0.75,
+            "support": 42.0
+          }
+        }
+      },
+      "5": {
+        "strategy": "Top-5 Aggregation",
+        "accuracy": 0.7619047619047619,
+        "correct_count": 32,
+        "total_count": 42,
+        "macro_precision": 0.7857142857142857,
+        "macro_recall": 0.761904761904762,
+        "macro_f1": 0.75,
+        "weighted_f1": 0.75,
+        "normal_videos_fpr": 0.0,
+        "fighting_recall": 0.6666666666666666,
+        "explosion_recall": 0.3333333333333333,
+        "normal_recall": 1.0,
+        "classification_report": {
+          "Abuse": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 3.0
+          },
+          "Arrest": {
+            "precision": 0.75,
+            "recall": 1.0,
+            "f1-score": 0.8571428571428571,
+            "support": 3.0
+          },
+          "Arson": {
+            "precision": 0.6666666666666666,
+            "recall": 0.6666666666666666,
+            "f1-score": 0.6666666666666666,
+            "support": 3.0
+          },
+          "Assault": {
+            "precision": 0.6666666666666666,
+            "recall": 0.6666666666666666,
+            "f1-score": 0.6666666666666666,
+            "support": 3.0
+          },
+          "Burglary": {
+            "precision": 0.6666666666666666,
+            "recall": 0.6666666666666666,
+            "f1-score": 0.6666666666666666,
+            "support": 3.0
+          },
+          "Explosion": {
+            "precision": 1.0,
+            "recall": 0.3333333333333333,
+            "f1-score": 0.5,
+            "support": 3.0
+          },
+          "Fighting": {
+            "precision": 1.0,
+            "recall": 0.6666666666666666,
+            "f1-score": 0.8,
+            "support": 3.0
+          },
+          "NormalVideos": {
+            "precision": 0.75,
+            "recall": 1.0,
+            "f1-score": 0.8571428571428571,
+            "support": 3.0
+          },
+          "RoadAccidents": {
+            "precision": 0.75,
+            "recall": 1.0,
+            "f1-score": 0.8571428571428571,
+            "support": 3.0
+          },
+          "Robbery": {
+            "precision": 0.5,
+            "recall": 0.6666666666666666,
+            "f1-score": 0.5714285714285714,
+            "support": 3.0
+          },
+          "Shooting": {
+            "precision": 1.0,
+            "recall": 0.6666666666666666,
+            "f1-score": 0.8,
+            "support": 3.0
+          },
+          "Shoplifting": {
+            "precision": 0.5,
+            "recall": 0.3333333333333333,
+            "f1-score": 0.4,
+            "support": 3.0
+          },
+          "Stealing": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 3.0
+          },
+          "Vandalism": {
+            "precision": 0.75,
+            "recall": 1.0,
+            "f1-score": 0.8571428571428571,
+            "support": 3.0
+          },
+          "accuracy": 0.7619047619047619,
+          "macro avg": {
+            "precision": 0.7857142857142857,
+            "recall": 0.761904761904762,
+            "f1-score": 0.75,
+            "support": 42.0
+          },
+          "weighted avg": {
+            "precision": 0.7857142857142857,
+            "recall": 0.7619047619047619,
+            "f1-score": 0.75,
+            "support": 42.0
+          }
+        }
+      },
+      "8": {
+        "strategy": "Top-8 Aggregation",
+        "accuracy": 0.7619047619047619,
+        "correct_count": 32,
+        "total_count": 42,
+        "macro_precision": 0.7857142857142857,
+        "macro_recall": 0.761904761904762,
+        "macro_f1": 0.75,
+        "weighted_f1": 0.75,
+        "normal_videos_fpr": 0.0,
+        "fighting_recall": 0.6666666666666666,
+        "explosion_recall": 0.3333333333333333,
+        "normal_recall": 1.0,
+        "classification_report": {
+          "Abuse": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 3.0
+          },
+          "Arrest": {
+            "precision": 0.75,
+            "recall": 1.0,
+            "f1-score": 0.8571428571428571,
+            "support": 3.0
+          },
+          "Arson": {
+            "precision": 0.6666666666666666,
+            "recall": 0.6666666666666666,
+            "f1-score": 0.6666666666666666,
+            "support": 3.0
+          },
+          "Assault": {
+            "precision": 0.6666666666666666,
+            "recall": 0.6666666666666666,
+            "f1-score": 0.6666666666666666,
+            "support": 3.0
+          },
+          "Burglary": {
+            "precision": 0.6666666666666666,
+            "recall": 0.6666666666666666,
+            "f1-score": 0.6666666666666666,
+            "support": 3.0
+          },
+          "Explosion": {
+            "precision": 1.0,
+            "recall": 0.3333333333333333,
+            "f1-score": 0.5,
+            "support": 3.0
+          },
+          "Fighting": {
+            "precision": 1.0,
+            "recall": 0.6666666666666666,
+            "f1-score": 0.8,
+            "support": 3.0
+          },
+          "NormalVideos": {
+            "precision": 0.75,
+            "recall": 1.0,
+            "f1-score": 0.8571428571428571,
+            "support": 3.0
+          },
+          "RoadAccidents": {
+            "precision": 0.75,
+            "recall": 1.0,
+            "f1-score": 0.8571428571428571,
+            "support": 3.0
+          },
+          "Robbery": {
+            "precision": 0.5,
+            "recall": 0.6666666666666666,
+            "f1-score": 0.5714285714285714,
+            "support": 3.0
+          },
+          "Shooting": {
+            "precision": 1.0,
+            "recall": 0.6666666666666666,
+            "f1-score": 0.8,
+            "support": 3.0
+          },
+          "Shoplifting": {
+            "precision": 0.5,
+            "recall": 0.3333333333333333,
+            "f1-score": 0.4,
+            "support": 3.0
+          },
+          "Stealing": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 3.0
+          },
+          "Vandalism": {
+            "precision": 0.75,
+            "recall": 1.0,
+            "f1-score": 0.8571428571428571,
+            "support": 3.0
+          },
+          "accuracy": 0.7619047619047619,
+          "macro avg": {
+            "precision": 0.7857142857142857,
+            "recall": 0.761904761904762,
+            "f1-score": 0.75,
+            "support": 42.0
+          },
+          "weighted avg": {
+            "precision": 0.7857142857142857,
+            "recall": 0.7619047619047619,
+            "f1-score": 0.75,
+            "support": 42.0
+          }
+        }
+      },
+      "10": {
+        "strategy": "Top-10 Aggregation",
+        "accuracy": 0.7619047619047619,
+        "correct_count": 32,
+        "total_count": 42,
+        "macro_precision": 0.7857142857142857,
+        "macro_recall": 0.761904761904762,
+        "macro_f1": 0.75,
+        "weighted_f1": 0.75,
+        "normal_videos_fpr": 0.0,
+        "fighting_recall": 0.6666666666666666,
+        "explosion_recall": 0.3333333333333333,
+        "normal_recall": 1.0,
+        "classification_report": {
+          "Abuse": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 3.0
+          },
+          "Arrest": {
+            "precision": 0.75,
+            "recall": 1.0,
+            "f1-score": 0.8571428571428571,
+            "support": 3.0
+          },
+          "Arson": {
+            "precision": 0.6666666666666666,
+            "recall": 0.6666666666666666,
+            "f1-score": 0.6666666666666666,
+            "support": 3.0
+          },
+          "Assault": {
+            "precision": 0.6666666666666666,
+            "recall": 0.6666666666666666,
+            "f1-score": 0.6666666666666666,
+            "support": 3.0
+          },
+          "Burglary": {
+            "precision": 0.6666666666666666,
+            "recall": 0.6666666666666666,
+            "f1-score": 0.6666666666666666,
+            "support": 3.0
+          },
+          "Explosion": {
+            "precision": 1.0,
+            "recall": 0.3333333333333333,
+            "f1-score": 0.5,
+            "support": 3.0
+          },
+          "Fighting": {
+            "precision": 1.0,
+            "recall": 0.6666666666666666,
+            "f1-score": 0.8,
+            "support": 3.0
+          },
+          "NormalVideos": {
+            "precision": 0.75,
+            "recall": 1.0,
+            "f1-score": 0.8571428571428571,
+            "support": 3.0
+          },
+          "RoadAccidents": {
+            "precision": 0.75,
+            "recall": 1.0,
+            "f1-score": 0.8571428571428571,
+            "support": 3.0
+          },
+          "Robbery": {
+            "precision": 0.5,
+            "recall": 0.6666666666666666,
+            "f1-score": 0.5714285714285714,
+            "support": 3.0
+          },
+          "Shooting": {
+            "precision": 1.0,
+            "recall": 0.6666666666666666,
+            "f1-score": 0.8,
+            "support": 3.0
+          },
+          "Shoplifting": {
+            "precision": 0.5,
+            "recall": 0.3333333333333333,
+            "f1-score": 0.4,
+            "support": 3.0
+          },
+          "Stealing": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 3.0
+          },
+          "Vandalism": {
+            "precision": 0.75,
+            "recall": 1.0,
+            "f1-score": 0.8571428571428571,
+            "support": 3.0
+          },
+          "accuracy": 0.7619047619047619,
+          "macro avg": {
+            "precision": 0.7857142857142857,
+            "recall": 0.761904761904762,
+            "f1-score": 0.75,
+            "support": 42.0
+          },
+          "weighted avg": {
+            "precision": 0.7857142857142857,
+            "recall": 0.7619047619047619,
+            "f1-score": 0.75,
+            "support": 42.0
+          }
+        }
+      }
+    },
+    "window": {
+      "3": {
+        "strategy": "Window-3 Aggregation",
+        "accuracy": 0.7619047619047619,
+        "correct_count": 32,
+        "total_count": 42,
+        "macro_precision": 0.7857142857142857,
+        "macro_recall": 0.761904761904762,
+        "macro_f1": 0.75,
+        "weighted_f1": 0.75,
+        "normal_videos_fpr": 0.0,
+        "fighting_recall": 0.6666666666666666,
+        "explosion_recall": 0.3333333333333333,
+        "normal_recall": 1.0,
+        "classification_report": {
+          "Abuse": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 3.0
+          },
+          "Arrest": {
+            "precision": 0.75,
+            "recall": 1.0,
+            "f1-score": 0.8571428571428571,
+            "support": 3.0
+          },
+          "Arson": {
+            "precision": 0.6666666666666666,
+            "recall": 0.6666666666666666,
+            "f1-score": 0.6666666666666666,
+            "support": 3.0
+          },
+          "Assault": {
+            "precision": 0.6666666666666666,
+            "recall": 0.6666666666666666,
+            "f1-score": 0.6666666666666666,
+            "support": 3.0
+          },
+          "Burglary": {
+            "precision": 0.6666666666666666,
+            "recall": 0.6666666666666666,
+            "f1-score": 0.6666666666666666,
+            "support": 3.0
+          },
+          "Explosion": {
+            "precision": 1.0,
+            "recall": 0.3333333333333333,
+            "f1-score": 0.5,
+            "support": 3.0
+          },
+          "Fighting": {
+            "precision": 1.0,
+            "recall": 0.6666666666666666,
+            "f1-score": 0.8,
+            "support": 3.0
+          },
+          "NormalVideos": {
+            "precision": 0.75,
+            "recall": 1.0,
+            "f1-score": 0.8571428571428571,
+            "support": 3.0
+          },
+          "RoadAccidents": {
+            "precision": 0.75,
+            "recall": 1.0,
+            "f1-score": 0.8571428571428571,
+            "support": 3.0
+          },
+          "Robbery": {
+            "precision": 0.5,
+            "recall": 0.6666666666666666,
+            "f1-score": 0.5714285714285714,
+            "support": 3.0
+          },
+          "Shooting": {
+            "precision": 1.0,
+            "recall": 0.6666666666666666,
+            "f1-score": 0.8,
+            "support": 3.0
+          },
+          "Shoplifting": {
+            "precision": 0.5,
+            "recall": 0.3333333333333333,
+            "f1-score": 0.4,
+            "support": 3.0
+          },
+          "Stealing": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 3.0
+          },
+          "Vandalism": {
+            "precision": 0.75,
+            "recall": 1.0,
+            "f1-score": 0.8571428571428571,
+            "support": 3.0
+          },
+          "accuracy": 0.7619047619047619,
+          "macro avg": {
+            "precision": 0.7857142857142857,
+            "recall": 0.761904761904762,
+            "f1-score": 0.75,
+            "support": 42.0
+          },
+          "weighted avg": {
+            "precision": 0.7857142857142857,
+            "recall": 0.7619047619047619,
+            "f1-score": 0.75,
+            "support": 42.0
+          }
+        }
+      },
+      "4": {
+        "strategy": "Window-4 Aggregation",
+        "accuracy": 0.7619047619047619,
+        "correct_count": 32,
+        "total_count": 42,
+        "macro_precision": 0.7857142857142857,
+        "macro_recall": 0.761904761904762,
+        "macro_f1": 0.75,
+        "weighted_f1": 0.75,
+        "normal_videos_fpr": 0.0,
+        "fighting_recall": 0.6666666666666666,
+        "explosion_recall": 0.3333333333333333,
+        "normal_recall": 1.0,
+        "classification_report": {
+          "Abuse": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 3.0
+          },
+          "Arrest": {
+            "precision": 0.75,
+            "recall": 1.0,
+            "f1-score": 0.8571428571428571,
+            "support": 3.0
+          },
+          "Arson": {
+            "precision": 0.6666666666666666,
+            "recall": 0.6666666666666666,
+            "f1-score": 0.6666666666666666,
+            "support": 3.0
+          },
+          "Assault": {
+            "precision": 0.6666666666666666,
+            "recall": 0.6666666666666666,
+            "f1-score": 0.6666666666666666,
+            "support": 3.0
+          },
+          "Burglary": {
+            "precision": 0.6666666666666666,
+            "recall": 0.6666666666666666,
+            "f1-score": 0.6666666666666666,
+            "support": 3.0
+          },
+          "Explosion": {
+            "precision": 1.0,
+            "recall": 0.3333333333333333,
+            "f1-score": 0.5,
+            "support": 3.0
+          },
+          "Fighting": {
+            "precision": 1.0,
+            "recall": 0.6666666666666666,
+            "f1-score": 0.8,
+            "support": 3.0
+          },
+          "NormalVideos": {
+            "precision": 0.75,
+            "recall": 1.0,
+            "f1-score": 0.8571428571428571,
+            "support": 3.0
+          },
+          "RoadAccidents": {
+            "precision": 0.75,
+            "recall": 1.0,
+            "f1-score": 0.8571428571428571,
+            "support": 3.0
+          },
+          "Robbery": {
+            "precision": 0.5,
+            "recall": 0.6666666666666666,
+            "f1-score": 0.5714285714285714,
+            "support": 3.0
+          },
+          "Shooting": {
+            "precision": 1.0,
+            "recall": 0.6666666666666666,
+            "f1-score": 0.8,
+            "support": 3.0
+          },
+          "Shoplifting": {
+            "precision": 0.5,
+            "recall": 0.3333333333333333,
+            "f1-score": 0.4,
+            "support": 3.0
+          },
+          "Stealing": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 3.0
+          },
+          "Vandalism": {
+            "precision": 0.75,
+            "recall": 1.0,
+            "f1-score": 0.8571428571428571,
+            "support": 3.0
+          },
+          "accuracy": 0.7619047619047619,
+          "macro avg": {
+            "precision": 0.7857142857142857,
+            "recall": 0.761904761904762,
+            "f1-score": 0.75,
+            "support": 42.0
+          },
+          "weighted avg": {
+            "precision": 0.7857142857142857,
+            "recall": 0.7619047619047619,
+            "f1-score": 0.75,
+            "support": 42.0
+          }
+        }
+      },
+      "5": {
+        "strategy": "Window-5 Aggregation",
+        "accuracy": 0.7619047619047619,
+        "correct_count": 32,
+        "total_count": 42,
+        "macro_precision": 0.7857142857142857,
+        "macro_recall": 0.761904761904762,
+        "macro_f1": 0.75,
+        "weighted_f1": 0.75,
+        "normal_videos_fpr": 0.0,
+        "fighting_recall": 0.6666666666666666,
+        "explosion_recall": 0.3333333333333333,
+        "normal_recall": 1.0,
+        "classification_report": {
+          "Abuse": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 3.0
+          },
+          "Arrest": {
+            "precision": 0.75,
+            "recall": 1.0,
+            "f1-score": 0.8571428571428571,
+            "support": 3.0
+          },
+          "Arson": {
+            "precision": 0.6666666666666666,
+            "recall": 0.6666666666666666,
+            "f1-score": 0.6666666666666666,
+            "support": 3.0
+          },
+          "Assault": {
+            "precision": 0.6666666666666666,
+            "recall": 0.6666666666666666,
+            "f1-score": 0.6666666666666666,
+            "support": 3.0
+          },
+          "Burglary": {
+            "precision": 0.6666666666666666,
+            "recall": 0.6666666666666666,
+            "f1-score": 0.6666666666666666,
+            "support": 3.0
+          },
+          "Explosion": {
+            "precision": 1.0,
+            "recall": 0.3333333333333333,
+            "f1-score": 0.5,
+            "support": 3.0
+          },
+          "Fighting": {
+            "precision": 1.0,
+            "recall": 0.6666666666666666,
+            "f1-score": 0.8,
+            "support": 3.0
+          },
+          "NormalVideos": {
+            "precision": 0.75,
+            "recall": 1.0,
+            "f1-score": 0.8571428571428571,
+            "support": 3.0
+          },
+          "RoadAccidents": {
+            "precision": 0.75,
+            "recall": 1.0,
+            "f1-score": 0.8571428571428571,
+            "support": 3.0
+          },
+          "Robbery": {
+            "precision": 0.5,
+            "recall": 0.6666666666666666,
+            "f1-score": 0.5714285714285714,
+            "support": 3.0
+          },
+          "Shooting": {
+            "precision": 1.0,
+            "recall": 0.6666666666666666,
+            "f1-score": 0.8,
+            "support": 3.0
+          },
+          "Shoplifting": {
+            "precision": 0.5,
+            "recall": 0.3333333333333333,
+            "f1-score": 0.4,
+            "support": 3.0
+          },
+          "Stealing": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 3.0
+          },
+          "Vandalism": {
+            "precision": 0.75,
+            "recall": 1.0,
+            "f1-score": 0.8571428571428571,
+            "support": 3.0
+          },
+          "accuracy": 0.7619047619047619,
+          "macro avg": {
+            "precision": 0.7857142857142857,
+            "recall": 0.761904761904762,
+            "f1-score": 0.75,
+            "support": 42.0
+          },
+          "weighted avg": {
+            "precision": 0.7857142857142857,
+            "recall": 0.7619047619047619,
+            "f1-score": 0.75,
+            "support": 42.0
+          }
+        }
+      }
+    }
+  },
+  "test_results": {
+    "mean_raw": {
+      "strategy": "Mean Aggregation (Raw)",
+      "accuracy": 0.6511627906976745,
+      "correct_count": 28,
+      "total_count": 43,
+      "macro_precision": 0.5916666666666667,
+      "macro_recall": 0.6488095238095238,
+      "macro_f1": 0.6023809523809524,
+      "weighted_f1": 0.6023255813953489,
+      "normal_videos_fpr": 0.25,
+      "fighting_recall": 0.6666666666666666,
+      "explosion_recall": 0.0,
+      "normal_recall": 0.75,
+      "classification_report": {
+        "Abuse": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 3.0
+        },
+        "Arrest": {
+          "precision": 1.0,
+          "recall": 0.6666666666666666,
+          "f1-score": 0.8,
+          "support": 3.0
+        },
+        "Arson": {
+          "precision": 0.6,
+          "recall": 1.0,
+          "f1-score": 0.75,
+          "support": 3.0
+        },
+        "Assault": {
+          "precision": 0.75,
+          "recall": 1.0,
+          "f1-score": 0.8571428571428571,
+          "support": 3.0
+        },
+        "Burglary": {
+          "precision": 0.6666666666666666,
+          "recall": 0.6666666666666666,
+          "f1-score": 0.6666666666666666,
+          "support": 3.0
+        },
+        "Explosion": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 3.0
+        },
+        "Fighting": {
+          "precision": 1.0,
+          "recall": 0.6666666666666666,
+          "f1-score": 0.8,
+          "support": 3.0
+        },
+        "NormalVideos": {
+          "precision": 0.5,
+          "recall": 0.75,
+          "f1-score": 0.6,
+          "support": 4.0
+        },
+        "RoadAccidents": {
+          "precision": 0.6666666666666666,
+          "recall": 0.6666666666666666,
+          "f1-score": 0.6666666666666666,
+          "support": 3.0
+        },
+        "Robbery": {
+          "precision": 0.5,
+          "recall": 0.6666666666666666,
+          "f1-score": 0.5714285714285714,
+          "support": 3.0
+        },
+        "Shooting": {
+          "precision": 0.5,
+          "recall": 0.3333333333333333,
+          "f1-score": 0.4,
+          "support": 3.0
+        },
+        "Shoplifting": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 3.0
+        },
+        "Stealing": {
+          "precision": 0.6,
+          "recall": 1.0,
+          "f1-score": 0.75,
+          "support": 3.0
+        },
+        "Vandalism": {
+          "precision": 0.5,
+          "recall": 0.6666666666666666,
+          "f1-score": 0.5714285714285714,
+          "support": 3.0
+        },
+        "accuracy": 0.6511627906976745,
+        "macro avg": {
+          "precision": 0.5916666666666667,
+          "recall": 0.6488095238095238,
+          "f1-score": 0.6023809523809524,
+          "support": 43.0
+        },
+        "weighted avg": {
+          "precision": 0.5895348837209302,
+          "recall": 0.6511627906976745,
+          "f1-score": 0.6023255813953489,
+          "support": 43.0
+        }
+      }
+    },
+    "mean_prod": {
+      "strategy": "Mean Aggregation (Prod 0.35)",
+      "accuracy": 0.6511627906976745,
+      "correct_count": 28,
+      "total_count": 43,
+      "macro_precision": 0.5916666666666667,
+      "macro_recall": 0.6488095238095238,
+      "macro_f1": 0.6023809523809524,
+      "weighted_f1": 0.6023255813953489,
+      "normal_videos_fpr": 0.25,
+      "fighting_recall": 0.6666666666666666,
+      "explosion_recall": 0.0,
+      "normal_recall": 0.75,
+      "classification_report": {
+        "Abuse": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 3.0
+        },
+        "Arrest": {
+          "precision": 1.0,
+          "recall": 0.6666666666666666,
+          "f1-score": 0.8,
+          "support": 3.0
+        },
+        "Arson": {
+          "precision": 0.6,
+          "recall": 1.0,
+          "f1-score": 0.75,
+          "support": 3.0
+        },
+        "Assault": {
+          "precision": 0.75,
+          "recall": 1.0,
+          "f1-score": 0.8571428571428571,
+          "support": 3.0
+        },
+        "Burglary": {
+          "precision": 0.6666666666666666,
+          "recall": 0.6666666666666666,
+          "f1-score": 0.6666666666666666,
+          "support": 3.0
+        },
+        "Explosion": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 3.0
+        },
+        "Fighting": {
+          "precision": 1.0,
+          "recall": 0.6666666666666666,
+          "f1-score": 0.8,
+          "support": 3.0
+        },
+        "NormalVideos": {
+          "precision": 0.5,
+          "recall": 0.75,
+          "f1-score": 0.6,
+          "support": 4.0
+        },
+        "RoadAccidents": {
+          "precision": 0.6666666666666666,
+          "recall": 0.6666666666666666,
+          "f1-score": 0.6666666666666666,
+          "support": 3.0
+        },
+        "Robbery": {
+          "precision": 0.5,
+          "recall": 0.6666666666666666,
+          "f1-score": 0.5714285714285714,
+          "support": 3.0
+        },
+        "Shooting": {
+          "precision": 0.5,
+          "recall": 0.3333333333333333,
+          "f1-score": 0.4,
+          "support": 3.0
+        },
+        "Shoplifting": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 3.0
+        },
+        "Stealing": {
+          "precision": 0.6,
+          "recall": 1.0,
+          "f1-score": 0.75,
+          "support": 3.0
+        },
+        "Vandalism": {
+          "precision": 0.5,
+          "recall": 0.6666666666666666,
+          "f1-score": 0.5714285714285714,
+          "support": 3.0
+        },
+        "accuracy": 0.6511627906976745,
+        "macro avg": {
+          "precision": 0.5916666666666667,
+          "recall": 0.6488095238095238,
+          "f1-score": 0.6023809523809524,
+          "support": 43.0
+        },
+        "weighted avg": {
+          "precision": 0.5895348837209302,
+          "recall": 0.6511627906976745,
+          "f1-score": 0.6023255813953489,
+          "support": 43.0
+        }
+      }
+    },
+    "top_k": {
+      "strategy": "Top-3 Frame Aggregation",
+      "accuracy": 0.6976744186046512,
+      "correct_count": 30,
+      "total_count": 43,
+      "macro_precision": 0.7214285714285714,
+      "macro_recall": 0.6964285714285714,
+      "macro_f1": 0.6715986394557822,
+      "weighted_f1": 0.6699335548172758,
+      "normal_videos_fpr": 0.25,
+      "fighting_recall": 0.6666666666666666,
+      "explosion_recall": 0.0,
+      "normal_recall": 0.75,
+      "classification_report": {
+        "Abuse": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 3.0
+        },
+        "Arrest": {
+          "precision": 1.0,
+          "recall": 0.6666666666666666,
+          "f1-score": 0.8,
+          "support": 3.0
+        },
+        "Arson": {
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1-score": 0.6666666666666666,
+          "support": 3.0
+        },
+        "Assault": {
+          "precision": 0.75,
+          "recall": 1.0,
+          "f1-score": 0.8571428571428571,
+          "support": 3.0
+        },
+        "Burglary": {
+          "precision": 1.0,
+          "recall": 0.6666666666666666,
+          "f1-score": 0.8,
+          "support": 3.0
+        },
+        "Explosion": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 3.0
+        },
+        "Fighting": {
+          "precision": 1.0,
+          "recall": 0.6666666666666666,
+          "f1-score": 0.8,
+          "support": 3.0
+        },
+        "NormalVideos": {
+          "precision": 0.5,
+          "recall": 0.75,
+          "f1-score": 0.6,
+          "support": 4.0
+        },
+        "RoadAccidents": {
+          "precision": 0.5,
+          "recall": 0.6666666666666666,
+          "f1-score": 0.5714285714285714,
+          "support": 3.0
+        },
+        "Robbery": {
+          "precision": 0.75,
+          "recall": 1.0,
+          "f1-score": 0.8571428571428571,
+          "support": 3.0
+        },
+        "Shooting": {
+          "precision": 0.5,
+          "recall": 0.3333333333333333,
+          "f1-score": 0.4,
+          "support": 3.0
+        },
+        "Shoplifting": {
+          "precision": 1.0,
+          "recall": 0.3333333333333333,
+          "f1-score": 0.5,
+          "support": 3.0
+        },
+        "Stealing": {
+          "precision": 0.6,
+          "recall": 1.0,
+          "f1-score": 0.75,
+          "support": 3.0
+        },
+        "Vandalism": {
+          "precision": 1.0,
+          "recall": 0.6666666666666666,
+          "f1-score": 0.8,
+          "support": 3.0
+        },
+        "accuracy": 0.6976744186046512,
+        "macro avg": {
+          "precision": 0.7214285714285714,
+          "recall": 0.6964285714285714,
+          "f1-score": 0.6715986394557822,
+          "support": 43.0
+        },
+        "weighted avg": {
+          "precision": 0.7162790697674418,
+          "recall": 0.6976744186046512,
+          "f1-score": 0.6699335548172758,
+          "support": 43.0
+        }
+      }
+    },
+    "window": {
+      "strategy": "Temporal Window (W=3) Aggregation",
+      "accuracy": 0.6744186046511628,
+      "correct_count": 29,
+      "total_count": 43,
+      "macro_precision": 0.6142857142857142,
+      "macro_recall": 0.6726190476190476,
+      "macro_f1": 0.623639455782313,
+      "weighted_f1": 0.6230897009966778,
+      "normal_videos_fpr": 0.25,
+      "fighting_recall": 0.6666666666666666,
+      "explosion_recall": 0.0,
+      "normal_recall": 0.75,
+      "classification_report": {
+        "Abuse": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 3.0
+        },
+        "Arrest": {
+          "precision": 1.0,
+          "recall": 0.6666666666666666,
+          "f1-score": 0.8,
+          "support": 3.0
+        },
+        "Arson": {
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1-score": 0.6666666666666666,
+          "support": 3.0
+        },
+        "Assault": {
+          "precision": 0.75,
+          "recall": 1.0,
+          "f1-score": 0.8571428571428571,
+          "support": 3.0
+        },
+        "Burglary": {
+          "precision": 1.0,
+          "recall": 0.6666666666666666,
+          "f1-score": 0.8,
+          "support": 3.0
+        },
+        "Explosion": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 3.0
+        },
+        "Fighting": {
+          "precision": 0.6666666666666666,
+          "recall": 0.6666666666666666,
+          "f1-score": 0.6666666666666666,
+          "support": 3.0
+        },
+        "NormalVideos": {
+          "precision": 0.5,
+          "recall": 0.75,
+          "f1-score": 0.6,
+          "support": 4.0
+        },
+        "RoadAccidents": {
+          "precision": 0.6666666666666666,
+          "recall": 0.6666666666666666,
+          "f1-score": 0.6666666666666666,
+          "support": 3.0
+        },
+        "Robbery": {
+          "precision": 0.6,
+          "recall": 1.0,
+          "f1-score": 0.75,
+          "support": 3.0
+        },
+        "Shooting": {
+          "precision": 0.5,
+          "recall": 0.3333333333333333,
+          "f1-score": 0.4,
+          "support": 3.0
+        },
+        "Shoplifting": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 3.0
+        },
+        "Stealing": {
+          "precision": 0.75,
+          "recall": 1.0,
+          "f1-score": 0.8571428571428571,
+          "support": 3.0
+        },
+        "Vandalism": {
+          "precision": 0.6666666666666666,
+          "recall": 0.6666666666666666,
+          "f1-score": 0.6666666666666666,
+          "support": 3.0
+        },
+        "accuracy": 0.6744186046511628,
+        "macro avg": {
+          "precision": 0.6142857142857142,
+          "recall": 0.6726190476190476,
+          "f1-score": 0.623639455782313,
+          "support": 43.0
+        },
+        "weighted avg": {
+          "precision": 0.6116279069767442,
+          "recall": 0.6744186046511628,
+          "f1-score": 0.6230897009966778,
+          "support": 43.0
+        }
+      }
+    },
+    "hybrid": {
+      "strategy": "Top-3 + Motion Review Signal",
+      "accuracy": 0.6976744186046512,
+      "correct_count": 30,
+      "total_count": 43,
+      "macro_precision": 0.7214285714285714,
+      "macro_recall": 0.6964285714285714,
+      "macro_f1": 0.6715986394557822,
+      "weighted_f1": 0.6699335548172758,
+      "normal_videos_fpr": 0.25,
+      "fighting_recall": 0.6666666666666666,
+      "explosion_recall": 0.0,
+      "normal_recall": 0.75,
+      "classification_report": {
+        "Abuse": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 3.0
+        },
+        "Arrest": {
+          "precision": 1.0,
+          "recall": 0.6666666666666666,
+          "f1-score": 0.8,
+          "support": 3.0
+        },
+        "Arson": {
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1-score": 0.6666666666666666,
+          "support": 3.0
+        },
+        "Assault": {
+          "precision": 0.75,
+          "recall": 1.0,
+          "f1-score": 0.8571428571428571,
+          "support": 3.0
+        },
+        "Burglary": {
+          "precision": 1.0,
+          "recall": 0.6666666666666666,
+          "f1-score": 0.8,
+          "support": 3.0
+        },
+        "Explosion": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 3.0
+        },
+        "Fighting": {
+          "precision": 1.0,
+          "recall": 0.6666666666666666,
+          "f1-score": 0.8,
+          "support": 3.0
+        },
+        "NormalVideos": {
+          "precision": 0.5,
+          "recall": 0.75,
+          "f1-score": 0.6,
+          "support": 4.0
+        },
+        "RoadAccidents": {
+          "precision": 0.5,
+          "recall": 0.6666666666666666,
+          "f1-score": 0.5714285714285714,
+          "support": 3.0
+        },
+        "Robbery": {
+          "precision": 0.75,
+          "recall": 1.0,
+          "f1-score": 0.8571428571428571,
+          "support": 3.0
+        },
+        "Shooting": {
+          "precision": 0.5,
+          "recall": 0.3333333333333333,
+          "f1-score": 0.4,
+          "support": 3.0
+        },
+        "Shoplifting": {
+          "precision": 1.0,
+          "recall": 0.3333333333333333,
+          "f1-score": 0.5,
+          "support": 3.0
+        },
+        "Stealing": {
+          "precision": 0.6,
+          "recall": 1.0,
+          "f1-score": 0.75,
+          "support": 3.0
+        },
+        "Vandalism": {
+          "precision": 1.0,
+          "recall": 0.6666666666666666,
+          "f1-score": 0.8,
+          "support": 3.0
+        },
+        "accuracy": 0.6976744186046512,
+        "macro avg": {
+          "precision": 0.7214285714285714,
+          "recall": 0.6964285714285714,
+          "f1-score": 0.6715986394557822,
+          "support": 43.0
+        },
+        "weighted avg": {
+          "precision": 0.7162790697674418,
+          "recall": 0.6976744186046512,
+          "f1-score": 0.6699335548172758,
+          "support": 43.0
+        }
+      }
+    }
+  },
+  "review_flags": [
+    {
+      "video": "Abuse001_x264.mp4",
+      "true_class": "Abuse",
+      "predicted_class": "Abuse",
+      "flagged": false,
+      "reason": "CONFIDENT",
+      "suggested": "Abuse"
+    },
+    {
+      "video": "Abuse004_x264.mp4",
+      "true_class": "Abuse",
+      "predicted_class": "Abuse",
+      "flagged": false,
+      "reason": "CONFIDENT",
+      "suggested": "Abuse"
+    },
+    {
+      "video": "Abuse009_x264.mp4",
+      "true_class": "Abuse",
+      "predicted_class": "Abuse",
+      "flagged": false,
+      "reason": "CONFIDENT",
+      "suggested": "Abuse"
+    },
+    {
+      "video": "Arrest007_x264.mp4",
+      "true_class": "Arrest",
+      "predicted_class": "Arson",
+      "flagged": false,
+      "reason": "CONFIDENT",
+      "suggested": "Arson"
+    },
+    {
+      "video": "Arrest018_x264.mp4",
+      "true_class": "Arrest",
+      "predicted_class": "Arrest",
+      "flagged": false,
+      "reason": "CONFIDENT",
+      "suggested": "Arrest"
+    },
+    {
+      "video": "Arrest020_x264.mp4",
+      "true_class": "Arrest",
+      "predicted_class": "Arrest",
+      "flagged": false,
+      "reason": "CONFIDENT",
+      "suggested": "Arrest"
+    },
+    {
+      "video": "Arson005_x264.mp4",
+      "true_class": "Arson",
+      "predicted_class": "Arson",
+      "flagged": false,
+      "reason": "CONFIDENT",
+      "suggested": "Arson"
+    },
+    {
+      "video": "Arson013_x264.mp4",
+      "true_class": "Arson",
+      "predicted_class": "Arson",
+      "flagged": false,
+      "reason": "CONFIDENT",
+      "suggested": "Arson"
+    },
+    {
+      "video": "Arson020_x264.mp4",
+      "true_class": "Arson",
+      "predicted_class": "Arson",
+      "flagged": false,
+      "reason": "CONFIDENT",
+      "suggested": "Arson"
+    },
+    {
+      "video": "Assault002_x264.mp4",
+      "true_class": "Assault",
+      "predicted_class": "Assault",
+      "flagged": false,
+      "reason": "CONFIDENT",
+      "suggested": "Assault"
+    },
+    {
+      "video": "Assault003_x264.mp4",
+      "true_class": "Assault",
+      "predicted_class": "Assault",
+      "flagged": false,
+      "reason": "CONFIDENT",
+      "suggested": "Assault"
+    },
+    {
+      "video": "Assault008_x264.mp4",
+      "true_class": "Assault",
+      "predicted_class": "Assault",
+      "flagged": false,
+      "reason": "CONFIDENT",
+      "suggested": "Assault"
+    },
+    {
+      "video": "Burglary006_x264.mp4",
+      "true_class": "Burglary",
+      "predicted_class": "Burglary",
+      "flagged": false,
+      "reason": "CONFIDENT",
+      "suggested": "Burglary"
+    },
+    {
+      "video": "Burglary018_x264.mp4",
+      "true_class": "Burglary",
+      "predicted_class": "Stealing",
+      "flagged": false,
+      "reason": "CONFIDENT",
+      "suggested": "Stealing"
+    },
+    {
+      "video": "Burglary020_x264.mp4",
+      "true_class": "Burglary",
+      "predicted_class": "Burglary",
+      "flagged": false,
+      "reason": "CONFIDENT",
+      "suggested": "Burglary"
+    },
+    {
+      "video": "Explosion007_x264.mp4",
+      "true_class": "Explosion",
+      "predicted_class": "Arson",
+      "flagged": false,
+      "reason": "CONFIDENT",
+      "suggested": "Arson"
+    },
+    {
+      "video": "Explosion011_x264.mp4",
+      "true_class": "Explosion",
+      "predicted_class": "NormalVideos",
+      "flagged": false,
+      "reason": "CONFIDENT",
+      "suggested": "NormalVideos"
+    },
+    {
+      "video": "Explosion019_x264.mp4",
+      "true_class": "Explosion",
+      "predicted_class": "NormalVideos",
+      "flagged": false,
+      "reason": "CONFIDENT",
+      "suggested": "NormalVideos"
+    },
+    {
+      "video": "Fighting006_x264.mp4",
+      "true_class": "Fighting",
+      "predicted_class": "Fighting",
+      "flagged": false,
+      "reason": "CONFIDENT",
+      "suggested": "Fighting"
+    },
+    {
+      "video": "Fighting017_x264.mp4",
+      "true_class": "Fighting",
+      "predicted_class": "Fighting",
+      "flagged": false,
+      "reason": "CONFIDENT",
+      "suggested": "Fighting"
+    },
+    {
+      "video": "Fighting018_x264.mp4",
+      "true_class": "Fighting",
+      "predicted_class": "NormalVideos",
+      "flagged": false,
+      "reason": "CONFIDENT",
+      "suggested": "NormalVideos"
+    },
+    {
+      "video": "Normal_Videos004_x264.mp4",
+      "true_class": "NormalVideos",
+      "predicted_class": "NormalVideos",
+      "flagged": false,
+      "reason": "CONFIDENT",
+      "suggested": "NormalVideos"
+    },
+    {
+      "video": "Normal_Videos011_x264.mp4",
+      "true_class": "NormalVideos",
+      "predicted_class": "NormalVideos",
+      "flagged": false,
+      "reason": "CONFIDENT",
+      "suggested": "NormalVideos"
+    },
+    {
+      "video": "Normal_Videos013_x264.mp4",
+      "true_class": "NormalVideos",
+      "predicted_class": "RoadAccidents",
+      "flagged": false,
+      "reason": "CONFIDENT",
+      "suggested": "RoadAccidents"
+    },
+    {
+      "video": "Normal_Videos026_x264.mp4",
+      "true_class": "NormalVideos",
+      "predicted_class": "NormalVideos",
+      "flagged": false,
+      "reason": "CONFIDENT",
+      "suggested": "NormalVideos"
+    },
+    {
+      "video": "RoadAccidents006_x264.mp4",
+      "true_class": "RoadAccidents",
+      "predicted_class": "RoadAccidents",
+      "flagged": false,
+      "reason": "CONFIDENT",
+      "suggested": "RoadAccidents"
+    },
+    {
+      "video": "RoadAccidents017_x264.mp4",
+      "true_class": "RoadAccidents",
+      "predicted_class": "Shooting",
+      "flagged": false,
+      "reason": "CONFIDENT",
+      "suggested": "Shooting"
+    },
+    {
+      "video": "RoadAccidents018_x264.mp4",
+      "true_class": "RoadAccidents",
+      "predicted_class": "RoadAccidents",
+      "flagged": false,
+      "reason": "CONFIDENT",
+      "suggested": "RoadAccidents"
+    },
+    {
+      "video": "Robbery005_x264.mp4",
+      "true_class": "Robbery",
+      "predicted_class": "Robbery",
+      "flagged": false,
+      "reason": "CONFIDENT",
+      "suggested": "Robbery"
+    },
+    {
+      "video": "Robbery016_x264.mp4",
+      "true_class": "Robbery",
+      "predicted_class": "Robbery",
+      "flagged": false,
+      "reason": "CONFIDENT",
+      "suggested": "Robbery"
+    },
+    {
+      "video": "Robbery018_x264.mp4",
+      "true_class": "Robbery",
+      "predicted_class": "Robbery",
+      "flagged": false,
+      "reason": "CONFIDENT",
+      "suggested": "Robbery"
+    },
+    {
+      "video": "Shooting004_x264.mp4",
+      "true_class": "Shooting",
+      "predicted_class": "RoadAccidents",
+      "flagged": false,
+      "reason": "CONFIDENT",
+      "suggested": "RoadAccidents"
+    },
+    {
+      "video": "Shooting008_x264.mp4",
+      "true_class": "Shooting",
+      "predicted_class": "Assault",
+      "flagged": false,
+      "reason": "CONFIDENT",
+      "suggested": "Assault"
+    },
+    {
+      "video": "Shooting020_x264.mp4",
+      "true_class": "Shooting",
+      "predicted_class": "Shooting",
+      "flagged": false,
+      "reason": "CONFIDENT",
+      "suggested": "Shooting"
+    },
+    {
+      "video": "Shoplifting004_x264.mp4",
+      "true_class": "Shoplifting",
+      "predicted_class": "Robbery",
+      "flagged": false,
+      "reason": "CONFIDENT",
+      "suggested": "Robbery"
+    },
+    {
+      "video": "Shoplifting013_x264.mp4",
+      "true_class": "Shoplifting",
+      "predicted_class": "Shoplifting",
+      "flagged": false,
+      "reason": "CONFIDENT",
+      "suggested": "Shoplifting"
+    },
+    {
+      "video": "Shoplifting019_x264.mp4",
+      "true_class": "Shoplifting",
+      "predicted_class": "Arson",
+      "flagged": false,
+      "reason": "CONFIDENT",
+      "suggested": "Arson"
+    },
+    {
+      "video": "Stealing014_x264.mp4",
+      "true_class": "Stealing",
+      "predicted_class": "Stealing",
+      "flagged": false,
+      "reason": "CONFIDENT",
+      "suggested": "Stealing"
+    },
+    {
+      "video": "Stealing016_x264.mp4",
+      "true_class": "Stealing",
+      "predicted_class": "Stealing",
+      "flagged": false,
+      "reason": "CONFIDENT",
+      "suggested": "Stealing"
+    },
+    {
+      "video": "Stealing022_x264.mp4",
+      "true_class": "Stealing",
+      "predicted_class": "Stealing",
+      "flagged": false,
+      "reason": "CONFIDENT",
+      "suggested": "Stealing"
+    },
+    {
+      "video": "Vandalism005_x264.mp4",
+      "true_class": "Vandalism",
+      "predicted_class": "Vandalism",
+      "flagged": false,
+      "reason": "CONFIDENT",
+      "suggested": "Vandalism"
+    },
+    {
+      "video": "Vandalism015_x264.mp4",
+      "true_class": "Vandalism",
+      "predicted_class": "Stealing",
+      "flagged": false,
+      "reason": "CONFIDENT",
+      "suggested": "Stealing"
+    },
+    {
+      "video": "Vandalism018_x264.mp4",
+      "true_class": "Vandalism",
+      "predicted_class": "Vandalism",
+      "flagged": false,
+      "reason": "CONFIDENT",
+      "suggested": "Vandalism"
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "dataset_root": "backend\\training\\experiments\\focused_v1\\dataset",
+  "class_names": [
+    "Explosion",
+    "Fighting",
+    "NormalVideos",
+    "RoadAccidents",
+    "Shooting"
+  ],
+  "n_classes": 5,
+  "splits": {
+    "train": {
+      "Explosion": {
+        "total": 140,
+        "valid": 140,
+        "corrupted": 0
+      },
+      "Fighting": {
+        "total": 140,
+        "valid": 140,
+        "corrupted": 0
+      },
+      "NormalVideos": {
+        "total": 140,
+        "valid": 140,
+        "corrupted": 0
+      },
+      "RoadAccidents": {
+        "total": 140,
+        "valid": 140,
+        "corrupted": 0
+      },
+      "Shooting": {
+        "total": 140,
+        "valid": 140,
+        "corrupted": 0
+      }
+    },
+    "validation": {
+      "Explosion": {
+        "total": 30,
+        "valid": 30,
+        "corrupted": 0
+      },
+      "Fighting": {
+        "total": 30,
+        "valid": 30,
+        "corrupted": 0
+      },
+      "NormalVideos": {
+        "total": 30,
+        "valid": 30,
+        "corrupted": 0
+      },
+      "RoadAccidents": {
+        "total": 30,
+        "valid": 30,
+        "corrupted": 0
+      },
+      "Shooting": {
+        "total": 30,
+        "valid": 30,
+        "corrupted": 0
+      }
+    },
+    "test": {
+      "Explosion": {
+        "total": 30,
+        "valid": 30,
+        "corrupted": 0
+      },
+      "Fighting": {
+        "total": 30,
+        "valid": 30,
+        "corrupted": 0
+      },
+      "NormalVideos": {
+        "total": 40,
+        "valid": 40,
+        "corrupted": 0
+      },
+      "RoadAccidents": {
+        "total": 30,
+        "valid": 30,
+        "corrupted": 0
+      },
+      "Shooting": {
+        "total": 30,
+        "valid": 30,
+        "corrupted": 0
+      }
+    }
+  },
+  "totals_per_class": {
+    "Explosion": 200,
+    "Fighting": 200,
+    "NormalVideos": 210,
+    "RoadAccidents": 200,
+    "Shooting": 200
+  },
+  "grand_total": 1010,
+  "total_train": 700,
+  "total_val": 150,
+  "total_test": 160,
+  "missing_classes": [],
+  "available_classes": [
+    "Explosion",
+    "Fighting",
+    "NormalVideos",
+    "RoadAccidents",
+    "Shooting"
+  ],
+  "computed_class_weights": {
+    "0": 1.0,
+    "1": 1.0,
+    "2": 1.0,
+    "3": 1.0,
+    "4": 1.0
+  },
+  "is_dataset_complete": true
+}

@@ -1,0 +1,102 @@
+[
+  {
+    "video": "Normal_Videos001_x264.mp4",
+    "actual": "NormalVideos",
+    "baseline_pred": "NormalVideos",
+    "baseline_conf": 0.935880720615387,
+    "baseline_correct": true,
+    "candidate_pred": "NormalVideos",
+    "candidate_conf": 0.933323323726654,
+    "candidate_correct": true
+  },
+  {
+    "video": "Normal_Videos002_x264.mp4",
+    "actual": "NormalVideos",
+    "baseline_pred": "NormalVideos",
+    "baseline_conf": 0.9964701533317566,
+    "baseline_correct": true,
+    "candidate_pred": "NormalVideos",
+    "candidate_conf": 0.9909734129905701,
+    "candidate_correct": true
+  },
+  {
+    "video": "Normal_Videos004_x264.mp4",
+    "actual": "NormalVideos",
+    "baseline_pred": "NormalVideos",
+    "baseline_conf": 0.9806665182113647,
+    "baseline_correct": true,
+    "candidate_pred": "NormalVideos",
+    "candidate_conf": 0.9497260451316833,
+    "candidate_correct": true
+  },
+  {
+    "video": "Normal_Videos005_x264.mp4",
+    "actual": "NormalVideos",
+    "baseline_pred": "RoadAccidents",
+    "baseline_conf": 0.6352562308311462,
+    "baseline_correct": false,
+    "candidate_pred": "NormalVideos",
+    "candidate_conf": 0.8563386797904968,
+    "candidate_correct": true
+  },
+  {
+    "video": "Normal_Videos007_x264.mp4",
+    "actual": "NormalVideos",
+    "baseline_pred": "NormalVideos",
+    "baseline_conf": 0.9917305707931519,
+    "baseline_correct": true,
+    "candidate_pred": "NormalVideos",
+    "candidate_conf": 0.9940356016159058,
+    "candidate_correct": true
+  },
+  {
+    "video": "RoadAccidents001_x264.mp4",
+    "actual": "RoadAccidents",
+    "baseline_pred": "RoadAccidents",
+    "baseline_conf": 0.7676153779029846,
+    "baseline_correct": true,
+    "candidate_pred": "RoadAccidents",
+    "candidate_conf": 0.6556070446968079,
+    "candidate_correct": true
+  },
+  {
+    "video": "Shooting001_x264.mp4",
+    "actual": "Shooting",
+    "baseline_pred": "Robbery",
+    "baseline_conf": 0.3946940302848816,
+    "baseline_correct": false,
+    "candidate_pred": "Shooting",
+    "candidate_conf": 0.5542808175086975,
+    "candidate_correct": true
+  },
+  {
+    "video": "Fighting002_x264.mp4",
+    "actual": "Fighting",
+    "baseline_pred": "Fighting",
+    "baseline_conf": 0.22968801856040955,
+    "baseline_correct": true,
+    "candidate_pred": "Fighting",
+    "candidate_conf": 0.680689811706543,
+    "candidate_correct": true
+  },
+  {
+    "video": "Explosion001_x264.mp4",
+    "actual": "Explosion",
+    "baseline_pred": "Explosion",
+    "baseline_conf": 0.503717839717865,
+    "baseline_correct": true,
+    "candidate_pred": "Explosion",
+    "candidate_conf": 0.6534573435783386,
+    "candidate_correct": true
+  },
+  {
+    "video": "Arson001_x264.mp4",
+    "actual": "Arson",
+    "baseline_pred": "Arson",
+    "baseline_conf": 0.5699955224990845,
+    "baseline_correct": true,
+    "candidate_pred": "Arson",
+    "candidate_conf": 0.7165342569351196,
+    "candidate_correct": true
+  }
+]

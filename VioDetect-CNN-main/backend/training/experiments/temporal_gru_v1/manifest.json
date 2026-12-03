@@ -1,0 +1,3932 @@
+{
+  "generated_at": "2026-10-27T00:49:37.740768",
+  "total_videos": 280,
+  "successful": 280,
+  "failed": 0,
+  "feature_shape": [
+    30,
+    2048
+  ],
+  "records": [
+    {
+      "video": "Abuse001_x264.mp4",
+      "stem": "Abuse001_x264",
+      "class": "Abuse",
+      "class_index": 0,
+      "split": "test",
+      "output_path": "cached_features\\test\\Abuse\\Abuse001_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Abuse002_x264.mp4",
+      "stem": "Abuse002_x264",
+      "class": "Abuse",
+      "class_index": 0,
+      "split": "train",
+      "output_path": "cached_features\\train\\Abuse\\Abuse002_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Abuse003_x264.mp4",
+      "stem": "Abuse003_x264",
+      "class": "Abuse",
+      "class_index": 0,
+      "split": "validation",
+      "output_path": "cached_features\\validation\\Abuse\\Abuse003_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Abuse004_x264.mp4",
+      "stem": "Abuse004_x264",
+      "class": "Abuse",
+      "class_index": 0,
+      "split": "test",
+      "output_path": "cached_features\\test\\Abuse\\Abuse004_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Abuse005_x264.mp4",
+      "stem": "Abuse005_x264",
+      "class": "Abuse",
+      "class_index": 0,
+      "split": "train",
+      "output_path": "cached_features\\train\\Abuse\\Abuse005_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Abuse006_x264.mp4",
+      "stem": "Abuse006_x264",
+      "class": "Abuse",
+      "class_index": 0,
+      "split": "train",
+      "output_path": "cached_features\\train\\Abuse\\Abuse006_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Abuse007_x264.mp4",
+      "stem": "Abuse007_x264",
+      "class": "Abuse",
+      "class_index": 0,
+      "split": "train",
+      "output_path": "cached_features\\train\\Abuse\\Abuse007_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Abuse008_x264.mp4",
+      "stem": "Abuse008_x264",
+      "class": "Abuse",
+      "class_index": 0,
+      "split": "validation",
+      "output_path": "cached_features\\validation\\Abuse\\Abuse008_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Abuse009_x264.mp4",
+      "stem": "Abuse009_x264",
+      "class": "Abuse",
+      "class_index": 0,
+      "split": "test",
+      "output_path": "cached_features\\test\\Abuse\\Abuse009_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Abuse010_x264.mp4",
+      "stem": "Abuse010_x264",
+      "class": "Abuse",
+      "class_index": 0,
+      "split": "train",
+      "output_path": "cached_features\\train\\Abuse\\Abuse010_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Abuse011_x264.mp4",
+      "stem": "Abuse011_x264",
+      "class": "Abuse",
+      "class_index": 0,
+      "split": "train",
+      "output_path": "cached_features\\train\\Abuse\\Abuse011_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Abuse012_x264.mp4",
+      "stem": "Abuse012_x264",
+      "class": "Abuse",
+      "class_index": 0,
+      "split": "train",
+      "output_path": "cached_features\\train\\Abuse\\Abuse012_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Abuse013_x264.mp4",
+      "stem": "Abuse013_x264",
+      "class": "Abuse",
+      "class_index": 0,
+      "split": "train",
+      "output_path": "cached_features\\train\\Abuse\\Abuse013_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Abuse014_x264.mp4",
+      "stem": "Abuse014_x264",
+      "class": "Abuse",
+      "class_index": 0,
+      "split": "train",
+      "output_path": "cached_features\\train\\Abuse\\Abuse014_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Abuse015_x264.mp4",
+      "stem": "Abuse015_x264",
+      "class": "Abuse",
+      "class_index": 0,
+      "split": "train",
+      "output_path": "cached_features\\train\\Abuse\\Abuse015_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Abuse016_x264.mp4",
+      "stem": "Abuse016_x264",
+      "class": "Abuse",
+      "class_index": 0,
+      "split": "train",
+      "output_path": "cached_features\\train\\Abuse\\Abuse016_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Abuse017_x264.mp4",
+      "stem": "Abuse017_x264",
+      "class": "Abuse",
+      "class_index": 0,
+      "split": "validation",
+      "output_path": "cached_features\\validation\\Abuse\\Abuse017_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Abuse018_x264.mp4",
+      "stem": "Abuse018_x264",
+      "class": "Abuse",
+      "class_index": 0,
+      "split": "train",
+      "output_path": "cached_features\\train\\Abuse\\Abuse018_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Abuse019_x264.mp4",
+      "stem": "Abuse019_x264",
+      "class": "Abuse",
+      "class_index": 0,
+      "split": "train",
+      "output_path": "cached_features\\train\\Abuse\\Abuse019_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Abuse020_x264.mp4",
+      "stem": "Abuse020_x264",
+      "class": "Abuse",
+      "class_index": 0,
+      "split": "train",
+      "output_path": "cached_features\\train\\Abuse\\Abuse020_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Arrest001_x264.mp4",
+      "stem": "Arrest001_x264",
+      "class": "Arrest",
+      "class_index": 1,
+      "split": "train",
+      "output_path": "cached_features\\train\\Arrest\\Arrest001_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Arrest002_x264.mp4",
+      "stem": "Arrest002_x264",
+      "class": "Arrest",
+      "class_index": 1,
+      "split": "train",
+      "output_path": "cached_features\\train\\Arrest\\Arrest002_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Arrest003_x264.mp4",
+      "stem": "Arrest003_x264",
+      "class": "Arrest",
+      "class_index": 1,
+      "split": "train",
+      "output_path": "cached_features\\train\\Arrest\\Arrest003_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Arrest004_x264.mp4",
+      "stem": "Arrest004_x264",
+      "class": "Arrest",
+      "class_index": 1,
+      "split": "train",
+      "output_path": "cached_features\\train\\Arrest\\Arrest004_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Arrest005_x264.mp4",
+      "stem": "Arrest005_x264",
+      "class": "Arrest",
+      "class_index": 1,
+      "split": "train",
+      "output_path": "cached_features\\train\\Arrest\\Arrest005_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Arrest006_x264.mp4",
+      "stem": "Arrest006_x264",
+      "class": "Arrest",
+      "class_index": 1,
+      "split": "train",
+      "output_path": "cached_features\\train\\Arrest\\Arrest006_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Arrest007_x264.mp4",
+      "stem": "Arrest007_x264",
+      "class": "Arrest",
+      "class_index": 1,
+      "split": "test",
+      "output_path": "cached_features\\test\\Arrest\\Arrest007_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Arrest008_x264.mp4",
+      "stem": "Arrest008_x264",
+      "class": "Arrest",
+      "class_index": 1,
+      "split": "validation",
+      "output_path": "cached_features\\validation\\Arrest\\Arrest008_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Arrest009_x264.mp4",
+      "stem": "Arrest009_x264",
+      "class": "Arrest",
+      "class_index": 1,
+      "split": "train",
+      "output_path": "cached_features\\train\\Arrest\\Arrest009_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Arrest010_x264.mp4",
+      "stem": "Arrest010_x264",
+      "class": "Arrest",
+      "class_index": 1,
+      "split": "train",
+      "output_path": "cached_features\\train\\Arrest\\Arrest010_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Arrest011_x264.mp4",
+      "stem": "Arrest011_x264",
+      "class": "Arrest",
+      "class_index": 1,
+      "split": "train",
+      "output_path": "cached_features\\train\\Arrest\\Arrest011_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Arrest012_x264.mp4",
+      "stem": "Arrest012_x264",
+      "class": "Arrest",
+      "class_index": 1,
+      "split": "train",
+      "output_path": "cached_features\\train\\Arrest\\Arrest012_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Arrest013_x264.mp4",
+      "stem": "Arrest013_x264",
+      "class": "Arrest",
+      "class_index": 1,
+      "split": "train",
+      "output_path": "cached_features\\train\\Arrest\\Arrest013_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Arrest014_x264.mp4",
+      "stem": "Arrest014_x264",
+      "class": "Arrest",
+      "class_index": 1,
+      "split": "validation",
+      "output_path": "cached_features\\validation\\Arrest\\Arrest014_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Arrest015_x264.mp4",
+      "stem": "Arrest015_x264",
+      "class": "Arrest",
+      "class_index": 1,
+      "split": "train",
+      "output_path": "cached_features\\train\\Arrest\\Arrest015_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Arrest016_x264.mp4",
+      "stem": "Arrest016_x264",
+      "class": "Arrest",
+      "class_index": 1,
+      "split": "validation",
+      "output_path": "cached_features\\validation\\Arrest\\Arrest016_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Arrest017_x264.mp4",
+      "stem": "Arrest017_x264",
+      "class": "Arrest",
+      "class_index": 1,
+      "split": "train",
+      "output_path": "cached_features\\train\\Arrest\\Arrest017_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Arrest018_x264.mp4",
+      "stem": "Arrest018_x264",
+      "class": "Arrest",
+      "class_index": 1,
+      "split": "test",
+      "output_path": "cached_features\\test\\Arrest\\Arrest018_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Arrest019_x264.mp4",
+      "stem": "Arrest019_x264",
+      "class": "Arrest",
+      "class_index": 1,
+      "split": "train",
+      "output_path": "cached_features\\train\\Arrest\\Arrest019_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Arrest020_x264.mp4",
+      "stem": "Arrest020_x264",
+      "class": "Arrest",
+      "class_index": 1,
+      "split": "test",
+      "output_path": "cached_features\\test\\Arrest\\Arrest020_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Arson001_x264.mp4",
+      "stem": "Arson001_x264",
+      "class": "Arson",
+      "class_index": 2,
+      "split": "train",
+      "output_path": "cached_features\\train\\Arson\\Arson001_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Arson002_x264.mp4",
+      "stem": "Arson002_x264",
+      "class": "Arson",
+      "class_index": 2,
+      "split": "validation",
+      "output_path": "cached_features\\validation\\Arson\\Arson002_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Arson003_x264.mp4",
+      "stem": "Arson003_x264",
+      "class": "Arson",
+      "class_index": 2,
+      "split": "train",
+      "output_path": "cached_features\\train\\Arson\\Arson003_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Arson005_x264.mp4",
+      "stem": "Arson005_x264",
+      "class": "Arson",
+      "class_index": 2,
+      "split": "test",
+      "output_path": "cached_features\\test\\Arson\\Arson005_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Arson006_x264.mp4",
+      "stem": "Arson006_x264",
+      "class": "Arson",
+      "class_index": 2,
+      "split": "train",
+      "output_path": "cached_features\\train\\Arson\\Arson006_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Arson007_x264.mp4",
+      "stem": "Arson007_x264",
+      "class": "Arson",
+      "class_index": 2,
+      "split": "train",
+      "output_path": "cached_features\\train\\Arson\\Arson007_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Arson008_x264.mp4",
+      "stem": "Arson008_x264",
+      "class": "Arson",
+      "class_index": 2,
+      "split": "train",
+      "output_path": "cached_features\\train\\Arson\\Arson008_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Arson009_x264.mp4",
+      "stem": "Arson009_x264",
+      "class": "Arson",
+      "class_index": 2,
+      "split": "train",
+      "output_path": "cached_features\\train\\Arson\\Arson009_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Arson010_x264.mp4",
+      "stem": "Arson010_x264",
+      "class": "Arson",
+      "class_index": 2,
+      "split": "validation",
+      "output_path": "cached_features\\validation\\Arson\\Arson010_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Arson011_x264.mp4",
+      "stem": "Arson011_x264",
+      "class": "Arson",
+      "class_index": 2,
+      "split": "train",
+      "output_path": "cached_features\\train\\Arson\\Arson011_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Arson012_x264.mp4",
+      "stem": "Arson012_x264",
+      "class": "Arson",
+      "class_index": 2,
+      "split": "train",
+      "output_path": "cached_features\\train\\Arson\\Arson012_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Arson013_x264.mp4",
+      "stem": "Arson013_x264",
+      "class": "Arson",
+      "class_index": 2,
+      "split": "test",
+      "output_path": "cached_features\\test\\Arson\\Arson013_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Arson014_x264.mp4",
+      "stem": "Arson014_x264",
+      "class": "Arson",
+      "class_index": 2,
+      "split": "train",
+      "output_path": "cached_features\\train\\Arson\\Arson014_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Arson015_x264.mp4",
+      "stem": "Arson015_x264",
+      "class": "Arson",
+      "class_index": 2,
+      "split": "train",
+      "output_path": "cached_features\\train\\Arson\\Arson015_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Arson016_x264.mp4",
+      "stem": "Arson016_x264",
+      "class": "Arson",
+      "class_index": 2,
+      "split": "train",
+      "output_path": "cached_features\\train\\Arson\\Arson016_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Arson017_x264.mp4",
+      "stem": "Arson017_x264",
+      "class": "Arson",
+      "class_index": 2,
+      "split": "train",
+      "output_path": "cached_features\\train\\Arson\\Arson017_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Arson018_x264.mp4",
+      "stem": "Arson018_x264",
+      "class": "Arson",
+      "class_index": 2,
+      "split": "train",
+      "output_path": "cached_features\\train\\Arson\\Arson018_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Arson019_x264.mp4",
+      "stem": "Arson019_x264",
+      "class": "Arson",
+      "class_index": 2,
+      "split": "validation",
+      "output_path": "cached_features\\validation\\Arson\\Arson019_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Arson020_x264.mp4",
+      "stem": "Arson020_x264",
+      "class": "Arson",
+      "class_index": 2,
+      "split": "test",
+      "output_path": "cached_features\\test\\Arson\\Arson020_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Arson021_x264.mp4",
+      "stem": "Arson021_x264",
+      "class": "Arson",
+      "class_index": 2,
+      "split": "train",
+      "output_path": "cached_features\\train\\Arson\\Arson021_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Assault001_x264.mp4",
+      "stem": "Assault001_x264",
+      "class": "Assault",
+      "class_index": 3,
+      "split": "train",
+      "output_path": "cached_features\\train\\Assault\\Assault001_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Assault002_x264.mp4",
+      "stem": "Assault002_x264",
+      "class": "Assault",
+      "class_index": 3,
+      "split": "test",
+      "output_path": "cached_features\\test\\Assault\\Assault002_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Assault003_x264.mp4",
+      "stem": "Assault003_x264",
+      "class": "Assault",
+      "class_index": 3,
+      "split": "test",
+      "output_path": "cached_features\\test\\Assault\\Assault003_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Assault004_x264.mp4",
+      "stem": "Assault004_x264",
+      "class": "Assault",
+      "class_index": 3,
+      "split": "train",
+      "output_path": "cached_features\\train\\Assault\\Assault004_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Assault005_x264.mp4",
+      "stem": "Assault005_x264",
+      "class": "Assault",
+      "class_index": 3,
+      "split": "train",
+      "output_path": "cached_features\\train\\Assault\\Assault005_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Assault006_x264.mp4",
+      "stem": "Assault006_x264",
+      "class": "Assault",
+      "class_index": 3,
+      "split": "train",
+      "output_path": "cached_features\\train\\Assault\\Assault006_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Assault007_x264.mp4",
+      "stem": "Assault007_x264",
+      "class": "Assault",
+      "class_index": 3,
+      "split": "train",
+      "output_path": "cached_features\\train\\Assault\\Assault007_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Assault008_x264.mp4",
+      "stem": "Assault008_x264",
+      "class": "Assault",
+      "class_index": 3,
+      "split": "test",
+      "output_path": "cached_features\\test\\Assault\\Assault008_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Assault009_x264.mp4",
+      "stem": "Assault009_x264",
+      "class": "Assault",
+      "class_index": 3,
+      "split": "train",
+      "output_path": "cached_features\\train\\Assault\\Assault009_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Assault010_x264.mp4",
+      "stem": "Assault010_x264",
+      "class": "Assault",
+      "class_index": 3,
+      "split": "validation",
+      "output_path": "cached_features\\validation\\Assault\\Assault010_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Assault011_x264.mp4",
+      "stem": "Assault011_x264",
+      "class": "Assault",
+      "class_index": 3,
+      "split": "train",
+      "output_path": "cached_features\\train\\Assault\\Assault011_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Assault012_x264.mp4",
+      "stem": "Assault012_x264",
+      "class": "Assault",
+      "class_index": 3,
+      "split": "train",
+      "output_path": "cached_features\\train\\Assault\\Assault012_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Assault013_x264.mp4",
+      "stem": "Assault013_x264",
+      "class": "Assault",
+      "class_index": 3,
+      "split": "train",
+      "output_path": "cached_features\\train\\Assault\\Assault013_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Assault014_x264.mp4",
+      "stem": "Assault014_x264",
+      "class": "Assault",
+      "class_index": 3,
+      "split": "validation",
+      "output_path": "cached_features\\validation\\Assault\\Assault014_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Assault015_x264.mp4",
+      "stem": "Assault015_x264",
+      "class": "Assault",
+      "class_index": 3,
+      "split": "train",
+      "output_path": "cached_features\\train\\Assault\\Assault015_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Assault016_x264.mp4",
+      "stem": "Assault016_x264",
+      "class": "Assault",
+      "class_index": 3,
+      "split": "train",
+      "output_path": "cached_features\\train\\Assault\\Assault016_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Assault017_x264.mp4",
+      "stem": "Assault017_x264",
+      "class": "Assault",
+      "class_index": 3,
+      "split": "train",
+      "output_path": "cached_features\\train\\Assault\\Assault017_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Assault018_x264.mp4",
+      "stem": "Assault018_x264",
+      "class": "Assault",
+      "class_index": 3,
+      "split": "train",
+      "output_path": "cached_features\\train\\Assault\\Assault018_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Assault019_x264.mp4",
+      "stem": "Assault019_x264",
+      "class": "Assault",
+      "class_index": 3,
+      "split": "train",
+      "output_path": "cached_features\\train\\Assault\\Assault019_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Assault020_x264.mp4",
+      "stem": "Assault020_x264",
+      "class": "Assault",
+      "class_index": 3,
+      "split": "validation",
+      "output_path": "cached_features\\validation\\Assault\\Assault020_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Burglary001_x264.mp4",
+      "stem": "Burglary001_x264",
+      "class": "Burglary",
+      "class_index": 4,
+      "split": "train",
+      "output_path": "cached_features\\train\\Burglary\\Burglary001_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Burglary002_x264.mp4",
+      "stem": "Burglary002_x264",
+      "class": "Burglary",
+      "class_index": 4,
+      "split": "train",
+      "output_path": "cached_features\\train\\Burglary\\Burglary002_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Burglary003_x264.mp4",
+      "stem": "Burglary003_x264",
+      "class": "Burglary",
+      "class_index": 4,
+      "split": "train",
+      "output_path": "cached_features\\train\\Burglary\\Burglary003_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Burglary004_x264.mp4",
+      "stem": "Burglary004_x264",
+      "class": "Burglary",
+      "class_index": 4,
+      "split": "train",
+      "output_path": "cached_features\\train\\Burglary\\Burglary004_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Burglary005_x264.mp4",
+      "stem": "Burglary005_x264",
+      "class": "Burglary",
+      "class_index": 4,
+      "split": "train",
+      "output_path": "cached_features\\train\\Burglary\\Burglary005_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Burglary006_x264.mp4",
+      "stem": "Burglary006_x264",
+      "class": "Burglary",
+      "class_index": 4,
+      "split": "test",
+      "output_path": "cached_features\\test\\Burglary\\Burglary006_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Burglary007_x264.mp4",
+      "stem": "Burglary007_x264",
+      "class": "Burglary",
+      "class_index": 4,
+      "split": "train",
+      "output_path": "cached_features\\train\\Burglary\\Burglary007_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Burglary008_x264.mp4",
+      "stem": "Burglary008_x264",
+      "class": "Burglary",
+      "class_index": 4,
+      "split": "validation",
+      "output_path": "cached_features\\validation\\Burglary\\Burglary008_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Burglary009_x264.mp4",
+      "stem": "Burglary009_x264",
+      "class": "Burglary",
+      "class_index": 4,
+      "split": "train",
+      "output_path": "cached_features\\train\\Burglary\\Burglary009_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Burglary010_x264.mp4",
+      "stem": "Burglary010_x264",
+      "class": "Burglary",
+      "class_index": 4,
+      "split": "train",
+      "output_path": "cached_features\\train\\Burglary\\Burglary010_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Burglary011_x264.mp4",
+      "stem": "Burglary011_x264",
+      "class": "Burglary",
+      "class_index": 4,
+      "split": "train",
+      "output_path": "cached_features\\train\\Burglary\\Burglary011_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Burglary012_x264.mp4",
+      "stem": "Burglary012_x264",
+      "class": "Burglary",
+      "class_index": 4,
+      "split": "train",
+      "output_path": "cached_features\\train\\Burglary\\Burglary012_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Burglary013_x264.mp4",
+      "stem": "Burglary013_x264",
+      "class": "Burglary",
+      "class_index": 4,
+      "split": "train",
+      "output_path": "cached_features\\train\\Burglary\\Burglary013_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Burglary014_x264.mp4",
+      "stem": "Burglary014_x264",
+      "class": "Burglary",
+      "class_index": 4,
+      "split": "train",
+      "output_path": "cached_features\\train\\Burglary\\Burglary014_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Burglary015_x264.mp4",
+      "stem": "Burglary015_x264",
+      "class": "Burglary",
+      "class_index": 4,
+      "split": "train",
+      "output_path": "cached_features\\train\\Burglary\\Burglary015_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Burglary016_x264.mp4",
+      "stem": "Burglary016_x264",
+      "class": "Burglary",
+      "class_index": 4,
+      "split": "train",
+      "output_path": "cached_features\\train\\Burglary\\Burglary016_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Burglary017_x264.mp4",
+      "stem": "Burglary017_x264",
+      "class": "Burglary",
+      "class_index": 4,
+      "split": "validation",
+      "output_path": "cached_features\\validation\\Burglary\\Burglary017_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Burglary018_x264.mp4",
+      "stem": "Burglary018_x264",
+      "class": "Burglary",
+      "class_index": 4,
+      "split": "test",
+      "output_path": "cached_features\\test\\Burglary\\Burglary018_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Burglary019_x264.mp4",
+      "stem": "Burglary019_x264",
+      "class": "Burglary",
+      "class_index": 4,
+      "split": "validation",
+      "output_path": "cached_features\\validation\\Burglary\\Burglary019_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Burglary020_x264.mp4",
+      "stem": "Burglary020_x264",
+      "class": "Burglary",
+      "class_index": 4,
+      "split": "test",
+      "output_path": "cached_features\\test\\Burglary\\Burglary020_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Explosion001_x264.mp4",
+      "stem": "Explosion001_x264",
+      "class": "Explosion",
+      "class_index": 5,
+      "split": "train",
+      "output_path": "cached_features\\train\\Explosion\\Explosion001_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Explosion002_x264.mp4",
+      "stem": "Explosion002_x264",
+      "class": "Explosion",
+      "class_index": 5,
+      "split": "train",
+      "output_path": "cached_features\\train\\Explosion\\Explosion002_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Explosion003_x264.mp4",
+      "stem": "Explosion003_x264",
+      "class": "Explosion",
+      "class_index": 5,
+      "split": "train",
+      "output_path": "cached_features\\train\\Explosion\\Explosion003_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Explosion004_x264.mp4",
+      "stem": "Explosion004_x264",
+      "class": "Explosion",
+      "class_index": 5,
+      "split": "train",
+      "output_path": "cached_features\\train\\Explosion\\Explosion004_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Explosion005_x264.mp4",
+      "stem": "Explosion005_x264",
+      "class": "Explosion",
+      "class_index": 5,
+      "split": "train",
+      "output_path": "cached_features\\train\\Explosion\\Explosion005_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Explosion006_x264.mp4",
+      "stem": "Explosion006_x264",
+      "class": "Explosion",
+      "class_index": 5,
+      "split": "train",
+      "output_path": "cached_features\\train\\Explosion\\Explosion006_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Explosion007_x264.mp4",
+      "stem": "Explosion007_x264",
+      "class": "Explosion",
+      "class_index": 5,
+      "split": "test",
+      "output_path": "cached_features\\test\\Explosion\\Explosion007_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Explosion008_x264.mp4",
+      "stem": "Explosion008_x264",
+      "class": "Explosion",
+      "class_index": 5,
+      "split": "train",
+      "output_path": "cached_features\\train\\Explosion\\Explosion008_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Explosion009_x264.mp4",
+      "stem": "Explosion009_x264",
+      "class": "Explosion",
+      "class_index": 5,
+      "split": "train",
+      "output_path": "cached_features\\train\\Explosion\\Explosion009_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Explosion010_x264.mp4",
+      "stem": "Explosion010_x264",
+      "class": "Explosion",
+      "class_index": 5,
+      "split": "train",
+      "output_path": "cached_features\\train\\Explosion\\Explosion010_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Explosion011_x264.mp4",
+      "stem": "Explosion011_x264",
+      "class": "Explosion",
+      "class_index": 5,
+      "split": "test",
+      "output_path": "cached_features\\test\\Explosion\\Explosion011_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Explosion012_x264.mp4",
+      "stem": "Explosion012_x264",
+      "class": "Explosion",
+      "class_index": 5,
+      "split": "train",
+      "output_path": "cached_features\\train\\Explosion\\Explosion012_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Explosion013_x264.mp4",
+      "stem": "Explosion013_x264",
+      "class": "Explosion",
+      "class_index": 5,
+      "split": "train",
+      "output_path": "cached_features\\train\\Explosion\\Explosion013_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Explosion014_x264.mp4",
+      "stem": "Explosion014_x264",
+      "class": "Explosion",
+      "class_index": 5,
+      "split": "train",
+      "output_path": "cached_features\\train\\Explosion\\Explosion014_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Explosion015_x264.mp4",
+      "stem": "Explosion015_x264",
+      "class": "Explosion",
+      "class_index": 5,
+      "split": "train",
+      "output_path": "cached_features\\train\\Explosion\\Explosion015_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Explosion016_x264.mp4",
+      "stem": "Explosion016_x264",
+      "class": "Explosion",
+      "class_index": 5,
+      "split": "validation",
+      "output_path": "cached_features\\validation\\Explosion\\Explosion016_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Explosion017_x264.mp4",
+      "stem": "Explosion017_x264",
+      "class": "Explosion",
+      "class_index": 5,
+      "split": "validation",
+      "output_path": "cached_features\\validation\\Explosion\\Explosion017_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Explosion018_x264.mp4",
+      "stem": "Explosion018_x264",
+      "class": "Explosion",
+      "class_index": 5,
+      "split": "train",
+      "output_path": "cached_features\\train\\Explosion\\Explosion018_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Explosion019_x264.mp4",
+      "stem": "Explosion019_x264",
+      "class": "Explosion",
+      "class_index": 5,
+      "split": "test",
+      "output_path": "cached_features\\test\\Explosion\\Explosion019_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Explosion020_x264.mp4",
+      "stem": "Explosion020_x264",
+      "class": "Explosion",
+      "class_index": 5,
+      "split": "validation",
+      "output_path": "cached_features\\validation\\Explosion\\Explosion020_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Fighting002_x264.mp4",
+      "stem": "Fighting002_x264",
+      "class": "Fighting",
+      "class_index": 6,
+      "split": "train",
+      "output_path": "cached_features\\train\\Fighting\\Fighting002_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Fighting003_x264.mp4",
+      "stem": "Fighting003_x264",
+      "class": "Fighting",
+      "class_index": 6,
+      "split": "validation",
+      "output_path": "cached_features\\validation\\Fighting\\Fighting003_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Fighting004_x264.mp4",
+      "stem": "Fighting004_x264",
+      "class": "Fighting",
+      "class_index": 6,
+      "split": "validation",
+      "output_path": "cached_features\\validation\\Fighting\\Fighting004_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Fighting005_x264.mp4",
+      "stem": "Fighting005_x264",
+      "class": "Fighting",
+      "class_index": 6,
+      "split": "train",
+      "output_path": "cached_features\\train\\Fighting\\Fighting005_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Fighting006_x264.mp4",
+      "stem": "Fighting006_x264",
+      "class": "Fighting",
+      "class_index": 6,
+      "split": "test",
+      "output_path": "cached_features\\test\\Fighting\\Fighting006_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Fighting007_x264.mp4",
+      "stem": "Fighting007_x264",
+      "class": "Fighting",
+      "class_index": 6,
+      "split": "train",
+      "output_path": "cached_features\\train\\Fighting\\Fighting007_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Fighting008_x264.mp4",
+      "stem": "Fighting008_x264",
+      "class": "Fighting",
+      "class_index": 6,
+      "split": "train",
+      "output_path": "cached_features\\train\\Fighting\\Fighting008_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Fighting009_x264.mp4",
+      "stem": "Fighting009_x264",
+      "class": "Fighting",
+      "class_index": 6,
+      "split": "train",
+      "output_path": "cached_features\\train\\Fighting\\Fighting009_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Fighting010_x264.mp4",
+      "stem": "Fighting010_x264",
+      "class": "Fighting",
+      "class_index": 6,
+      "split": "train",
+      "output_path": "cached_features\\train\\Fighting\\Fighting010_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Fighting011_x264.mp4",
+      "stem": "Fighting011_x264",
+      "class": "Fighting",
+      "class_index": 6,
+      "split": "train",
+      "output_path": "cached_features\\train\\Fighting\\Fighting011_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Fighting012_x264.mp4",
+      "stem": "Fighting012_x264",
+      "class": "Fighting",
+      "class_index": 6,
+      "split": "train",
+      "output_path": "cached_features\\train\\Fighting\\Fighting012_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Fighting013_x264.mp4",
+      "stem": "Fighting013_x264",
+      "class": "Fighting",
+      "class_index": 6,
+      "split": "train",
+      "output_path": "cached_features\\train\\Fighting\\Fighting013_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Fighting014_x264.mp4",
+      "stem": "Fighting014_x264",
+      "class": "Fighting",
+      "class_index": 6,
+      "split": "train",
+      "output_path": "cached_features\\train\\Fighting\\Fighting014_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Fighting015_x264.mp4",
+      "stem": "Fighting015_x264",
+      "class": "Fighting",
+      "class_index": 6,
+      "split": "validation",
+      "output_path": "cached_features\\validation\\Fighting\\Fighting015_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Fighting016_x264.mp4",
+      "stem": "Fighting016_x264",
+      "class": "Fighting",
+      "class_index": 6,
+      "split": "train",
+      "output_path": "cached_features\\train\\Fighting\\Fighting016_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Fighting017_x264.mp4",
+      "stem": "Fighting017_x264",
+      "class": "Fighting",
+      "class_index": 6,
+      "split": "test",
+      "output_path": "cached_features\\test\\Fighting\\Fighting017_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Fighting018_x264.mp4",
+      "stem": "Fighting018_x264",
+      "class": "Fighting",
+      "class_index": 6,
+      "split": "test",
+      "output_path": "cached_features\\test\\Fighting\\Fighting018_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Fighting019_x264.mp4",
+      "stem": "Fighting019_x264",
+      "class": "Fighting",
+      "class_index": 6,
+      "split": "train",
+      "output_path": "cached_features\\train\\Fighting\\Fighting019_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Fighting020_x264.mp4",
+      "stem": "Fighting020_x264",
+      "class": "Fighting",
+      "class_index": 6,
+      "split": "train",
+      "output_path": "cached_features\\train\\Fighting\\Fighting020_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Fighting021_x264.mp4",
+      "stem": "Fighting021_x264",
+      "class": "Fighting",
+      "class_index": 6,
+      "split": "train",
+      "output_path": "cached_features\\train\\Fighting\\Fighting021_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Normal_Videos001_x264.mp4",
+      "stem": "Normal_Videos001_x264",
+      "class": "NormalVideos",
+      "class_index": 7,
+      "split": "train",
+      "output_path": "cached_features\\train\\NormalVideos\\Normal_Videos001_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Normal_Videos002_x264.mp4",
+      "stem": "Normal_Videos002_x264",
+      "class": "NormalVideos",
+      "class_index": 7,
+      "split": "train",
+      "output_path": "cached_features\\train\\NormalVideos\\Normal_Videos002_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Normal_Videos004_x264.mp4",
+      "stem": "Normal_Videos004_x264",
+      "class": "NormalVideos",
+      "class_index": 7,
+      "split": "test",
+      "output_path": "cached_features\\test\\NormalVideos\\Normal_Videos004_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Normal_Videos005_x264.mp4",
+      "stem": "Normal_Videos005_x264",
+      "class": "NormalVideos",
+      "class_index": 7,
+      "split": "train",
+      "output_path": "cached_features\\train\\NormalVideos\\Normal_Videos005_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Normal_Videos007_x264.mp4",
+      "stem": "Normal_Videos007_x264",
+      "class": "NormalVideos",
+      "class_index": 7,
+      "split": "train",
+      "output_path": "cached_features\\train\\NormalVideos\\Normal_Videos007_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Normal_Videos008_x264.mp4",
+      "stem": "Normal_Videos008_x264",
+      "class": "NormalVideos",
+      "class_index": 7,
+      "split": "validation",
+      "output_path": "cached_features\\validation\\NormalVideos\\Normal_Videos008_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Normal_Videos009_x264.mp4",
+      "stem": "Normal_Videos009_x264",
+      "class": "NormalVideos",
+      "class_index": 7,
+      "split": "train",
+      "output_path": "cached_features\\train\\NormalVideos\\Normal_Videos009_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Normal_Videos011_x264.mp4",
+      "stem": "Normal_Videos011_x264",
+      "class": "NormalVideos",
+      "class_index": 7,
+      "split": "test",
+      "output_path": "cached_features\\test\\NormalVideos\\Normal_Videos011_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Normal_Videos012_x264.mp4",
+      "stem": "Normal_Videos012_x264",
+      "class": "NormalVideos",
+      "class_index": 7,
+      "split": "validation",
+      "output_path": "cached_features\\validation\\NormalVideos\\Normal_Videos012_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Normal_Videos013_x264.mp4",
+      "stem": "Normal_Videos013_x264",
+      "class": "NormalVideos",
+      "class_index": 7,
+      "split": "test",
+      "output_path": "cached_features\\test\\NormalVideos\\Normal_Videos013_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Normal_Videos016_x264.mp4",
+      "stem": "Normal_Videos016_x264",
+      "class": "NormalVideos",
+      "class_index": 7,
+      "split": "train",
+      "output_path": "cached_features\\train\\NormalVideos\\Normal_Videos016_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Normal_Videos017_x264.mp4",
+      "stem": "Normal_Videos017_x264",
+      "class": "NormalVideos",
+      "class_index": 7,
+      "split": "train",
+      "output_path": "cached_features\\train\\NormalVideos\\Normal_Videos017_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Normal_Videos020_x264.mp4",
+      "stem": "Normal_Videos020_x264",
+      "class": "NormalVideos",
+      "class_index": 7,
+      "split": "train",
+      "output_path": "cached_features\\train\\NormalVideos\\Normal_Videos020_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Normal_Videos021_x264.mp4",
+      "stem": "Normal_Videos021_x264",
+      "class": "NormalVideos",
+      "class_index": 7,
+      "split": "train",
+      "output_path": "cached_features\\train\\NormalVideos\\Normal_Videos021_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Normal_Videos022_x264.mp4",
+      "stem": "Normal_Videos022_x264",
+      "class": "NormalVideos",
+      "class_index": 7,
+      "split": "train",
+      "output_path": "cached_features\\train\\NormalVideos\\Normal_Videos022_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Normal_Videos023_x264.mp4",
+      "stem": "Normal_Videos023_x264",
+      "class": "NormalVideos",
+      "class_index": 7,
+      "split": "train",
+      "output_path": "cached_features\\train\\NormalVideos\\Normal_Videos023_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Normal_Videos026_x264.mp4",
+      "stem": "Normal_Videos026_x264",
+      "class": "NormalVideos",
+      "class_index": 7,
+      "split": "test",
+      "output_path": "cached_features\\test\\NormalVideos\\Normal_Videos026_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Normal_Videos028_x264.mp4",
+      "stem": "Normal_Videos028_x264",
+      "class": "NormalVideos",
+      "class_index": 7,
+      "split": "train",
+      "output_path": "cached_features\\train\\NormalVideos\\Normal_Videos028_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Normal_Videos029_x264.mp4",
+      "stem": "Normal_Videos029_x264",
+      "class": "NormalVideos",
+      "class_index": 7,
+      "split": "train",
+      "output_path": "cached_features\\train\\NormalVideos\\Normal_Videos029_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Normal_Videos030_x264.mp4",
+      "stem": "Normal_Videos030_x264",
+      "class": "NormalVideos",
+      "class_index": 7,
+      "split": "validation",
+      "output_path": "cached_features\\validation\\NormalVideos\\Normal_Videos030_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "RoadAccidents001_x264.mp4",
+      "stem": "RoadAccidents001_x264",
+      "class": "RoadAccidents",
+      "class_index": 8,
+      "split": "validation",
+      "output_path": "cached_features\\validation\\RoadAccidents\\RoadAccidents001_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "RoadAccidents002_x264.mp4",
+      "stem": "RoadAccidents002_x264",
+      "class": "RoadAccidents",
+      "class_index": 8,
+      "split": "train",
+      "output_path": "cached_features\\train\\RoadAccidents\\RoadAccidents002_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "RoadAccidents003_x264.mp4",
+      "stem": "RoadAccidents003_x264",
+      "class": "RoadAccidents",
+      "class_index": 8,
+      "split": "train",
+      "output_path": "cached_features\\train\\RoadAccidents\\RoadAccidents003_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "RoadAccidents004_x264.mp4",
+      "stem": "RoadAccidents004_x264",
+      "class": "RoadAccidents",
+      "class_index": 8,
+      "split": "train",
+      "output_path": "cached_features\\train\\RoadAccidents\\RoadAccidents004_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "RoadAccidents005_x264.mp4",
+      "stem": "RoadAccidents005_x264",
+      "class": "RoadAccidents",
+      "class_index": 8,
+      "split": "train",
+      "output_path": "cached_features\\train\\RoadAccidents\\RoadAccidents005_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "RoadAccidents006_x264.mp4",
+      "stem": "RoadAccidents006_x264",
+      "class": "RoadAccidents",
+      "class_index": 8,
+      "split": "test",
+      "output_path": "cached_features\\test\\RoadAccidents\\RoadAccidents006_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "RoadAccidents007_x264.mp4",
+      "stem": "RoadAccidents007_x264",
+      "class": "RoadAccidents",
+      "class_index": 8,
+      "split": "train",
+      "output_path": "cached_features\\train\\RoadAccidents\\RoadAccidents007_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "RoadAccidents008_x264.mp4",
+      "stem": "RoadAccidents008_x264",
+      "class": "RoadAccidents",
+      "class_index": 8,
+      "split": "validation",
+      "output_path": "cached_features\\validation\\RoadAccidents\\RoadAccidents008_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "RoadAccidents009_x264.mp4",
+      "stem": "RoadAccidents009_x264",
+      "class": "RoadAccidents",
+      "class_index": 8,
+      "split": "train",
+      "output_path": "cached_features\\train\\RoadAccidents\\RoadAccidents009_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "RoadAccidents010_x264.mp4",
+      "stem": "RoadAccidents010_x264",
+      "class": "RoadAccidents",
+      "class_index": 8,
+      "split": "train",
+      "output_path": "cached_features\\train\\RoadAccidents\\RoadAccidents010_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "RoadAccidents011_x264.mp4",
+      "stem": "RoadAccidents011_x264",
+      "class": "RoadAccidents",
+      "class_index": 8,
+      "split": "validation",
+      "output_path": "cached_features\\validation\\RoadAccidents\\RoadAccidents011_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "RoadAccidents012_x264.mp4",
+      "stem": "RoadAccidents012_x264",
+      "class": "RoadAccidents",
+      "class_index": 8,
+      "split": "train",
+      "output_path": "cached_features\\train\\RoadAccidents\\RoadAccidents012_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "RoadAccidents013_x264.mp4",
+      "stem": "RoadAccidents013_x264",
+      "class": "RoadAccidents",
+      "class_index": 8,
+      "split": "train",
+      "output_path": "cached_features\\train\\RoadAccidents\\RoadAccidents013_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "RoadAccidents014_x264.mp4",
+      "stem": "RoadAccidents014_x264",
+      "class": "RoadAccidents",
+      "class_index": 8,
+      "split": "train",
+      "output_path": "cached_features\\train\\RoadAccidents\\RoadAccidents014_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "RoadAccidents015_x264.mp4",
+      "stem": "RoadAccidents015_x264",
+      "class": "RoadAccidents",
+      "class_index": 8,
+      "split": "train",
+      "output_path": "cached_features\\train\\RoadAccidents\\RoadAccidents015_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "RoadAccidents016_x264.mp4",
+      "stem": "RoadAccidents016_x264",
+      "class": "RoadAccidents",
+      "class_index": 8,
+      "split": "train",
+      "output_path": "cached_features\\train\\RoadAccidents\\RoadAccidents016_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "RoadAccidents017_x264.mp4",
+      "stem": "RoadAccidents017_x264",
+      "class": "RoadAccidents",
+      "class_index": 8,
+      "split": "test",
+      "output_path": "cached_features\\test\\RoadAccidents\\RoadAccidents017_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "RoadAccidents018_x264.mp4",
+      "stem": "RoadAccidents018_x264",
+      "class": "RoadAccidents",
+      "class_index": 8,
+      "split": "test",
+      "output_path": "cached_features\\test\\RoadAccidents\\RoadAccidents018_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "RoadAccidents019_x264.mp4",
+      "stem": "RoadAccidents019_x264",
+      "class": "RoadAccidents",
+      "class_index": 8,
+      "split": "train",
+      "output_path": "cached_features\\train\\RoadAccidents\\RoadAccidents019_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "RoadAccidents020_x264.mp4",
+      "stem": "RoadAccidents020_x264",
+      "class": "RoadAccidents",
+      "class_index": 8,
+      "split": "train",
+      "output_path": "cached_features\\train\\RoadAccidents\\RoadAccidents020_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Robbery001_x264.mp4",
+      "stem": "Robbery001_x264",
+      "class": "Robbery",
+      "class_index": 9,
+      "split": "train",
+      "output_path": "cached_features\\train\\Robbery\\Robbery001_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Robbery002_x264.mp4",
+      "stem": "Robbery002_x264",
+      "class": "Robbery",
+      "class_index": 9,
+      "split": "train",
+      "output_path": "cached_features\\train\\Robbery\\Robbery002_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Robbery003_x264.mp4",
+      "stem": "Robbery003_x264",
+      "class": "Robbery",
+      "class_index": 9,
+      "split": "train",
+      "output_path": "cached_features\\train\\Robbery\\Robbery003_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Robbery004_x264.mp4",
+      "stem": "Robbery004_x264",
+      "class": "Robbery",
+      "class_index": 9,
+      "split": "train",
+      "output_path": "cached_features\\train\\Robbery\\Robbery004_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Robbery005_x264.mp4",
+      "stem": "Robbery005_x264",
+      "class": "Robbery",
+      "class_index": 9,
+      "split": "test",
+      "output_path": "cached_features\\test\\Robbery\\Robbery005_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Robbery006_x264.mp4",
+      "stem": "Robbery006_x264",
+      "class": "Robbery",
+      "class_index": 9,
+      "split": "validation",
+      "output_path": "cached_features\\validation\\Robbery\\Robbery006_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Robbery007_x264.mp4",
+      "stem": "Robbery007_x264",
+      "class": "Robbery",
+      "class_index": 9,
+      "split": "train",
+      "output_path": "cached_features\\train\\Robbery\\Robbery007_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Robbery008_x264.mp4",
+      "stem": "Robbery008_x264",
+      "class": "Robbery",
+      "class_index": 9,
+      "split": "train",
+      "output_path": "cached_features\\train\\Robbery\\Robbery008_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Robbery009_x264.mp4",
+      "stem": "Robbery009_x264",
+      "class": "Robbery",
+      "class_index": 9,
+      "split": "validation",
+      "output_path": "cached_features\\validation\\Robbery\\Robbery009_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Robbery010_x264.mp4",
+      "stem": "Robbery010_x264",
+      "class": "Robbery",
+      "class_index": 9,
+      "split": "train",
+      "output_path": "cached_features\\train\\Robbery\\Robbery010_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Robbery011_x264.mp4",
+      "stem": "Robbery011_x264",
+      "class": "Robbery",
+      "class_index": 9,
+      "split": "train",
+      "output_path": "cached_features\\train\\Robbery\\Robbery011_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Robbery012_x264.mp4",
+      "stem": "Robbery012_x264",
+      "class": "Robbery",
+      "class_index": 9,
+      "split": "train",
+      "output_path": "cached_features\\train\\Robbery\\Robbery012_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Robbery013_x264.mp4",
+      "stem": "Robbery013_x264",
+      "class": "Robbery",
+      "class_index": 9,
+      "split": "train",
+      "output_path": "cached_features\\train\\Robbery\\Robbery013_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Robbery014_x264.mp4",
+      "stem": "Robbery014_x264",
+      "class": "Robbery",
+      "class_index": 9,
+      "split": "train",
+      "output_path": "cached_features\\train\\Robbery\\Robbery014_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Robbery015_x264.mp4",
+      "stem": "Robbery015_x264",
+      "class": "Robbery",
+      "class_index": 9,
+      "split": "train",
+      "output_path": "cached_features\\train\\Robbery\\Robbery015_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Robbery016_x264.mp4",
+      "stem": "Robbery016_x264",
+      "class": "Robbery",
+      "class_index": 9,
+      "split": "test",
+      "output_path": "cached_features\\test\\Robbery\\Robbery016_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Robbery017_x264.mp4",
+      "stem": "Robbery017_x264",
+      "class": "Robbery",
+      "class_index": 9,
+      "split": "train",
+      "output_path": "cached_features\\train\\Robbery\\Robbery017_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Robbery018_x264.mp4",
+      "stem": "Robbery018_x264",
+      "class": "Robbery",
+      "class_index": 9,
+      "split": "test",
+      "output_path": "cached_features\\test\\Robbery\\Robbery018_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Robbery019_x264.mp4",
+      "stem": "Robbery019_x264",
+      "class": "Robbery",
+      "class_index": 9,
+      "split": "validation",
+      "output_path": "cached_features\\validation\\Robbery\\Robbery019_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Robbery020_x264.mp4",
+      "stem": "Robbery020_x264",
+      "class": "Robbery",
+      "class_index": 9,
+      "split": "train",
+      "output_path": "cached_features\\train\\Robbery\\Robbery020_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Shooting001_x264.mp4",
+      "stem": "Shooting001_x264",
+      "class": "Shooting",
+      "class_index": 10,
+      "split": "validation",
+      "output_path": "cached_features\\validation\\Shooting\\Shooting001_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Shooting002_x264.mp4",
+      "stem": "Shooting002_x264",
+      "class": "Shooting",
+      "class_index": 10,
+      "split": "train",
+      "output_path": "cached_features\\train\\Shooting\\Shooting002_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Shooting003_x264.mp4",
+      "stem": "Shooting003_x264",
+      "class": "Shooting",
+      "class_index": 10,
+      "split": "validation",
+      "output_path": "cached_features\\validation\\Shooting\\Shooting003_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Shooting004_x264.mp4",
+      "stem": "Shooting004_x264",
+      "class": "Shooting",
+      "class_index": 10,
+      "split": "test",
+      "output_path": "cached_features\\test\\Shooting\\Shooting004_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Shooting005_x264.mp4",
+      "stem": "Shooting005_x264",
+      "class": "Shooting",
+      "class_index": 10,
+      "split": "train",
+      "output_path": "cached_features\\train\\Shooting\\Shooting005_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Shooting006_x264.mp4",
+      "stem": "Shooting006_x264",
+      "class": "Shooting",
+      "class_index": 10,
+      "split": "train",
+      "output_path": "cached_features\\train\\Shooting\\Shooting006_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Shooting007_x264.mp4",
+      "stem": "Shooting007_x264",
+      "class": "Shooting",
+      "class_index": 10,
+      "split": "train",
+      "output_path": "cached_features\\train\\Shooting\\Shooting007_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Shooting008_x264.mp4",
+      "stem": "Shooting008_x264",
+      "class": "Shooting",
+      "class_index": 10,
+      "split": "test",
+      "output_path": "cached_features\\test\\Shooting\\Shooting008_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Shooting009_x264.mp4",
+      "stem": "Shooting009_x264",
+      "class": "Shooting",
+      "class_index": 10,
+      "split": "train",
+      "output_path": "cached_features\\train\\Shooting\\Shooting009_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Shooting010_x264.mp4",
+      "stem": "Shooting010_x264",
+      "class": "Shooting",
+      "class_index": 10,
+      "split": "train",
+      "output_path": "cached_features\\train\\Shooting\\Shooting010_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Shooting011_x264.mp4",
+      "stem": "Shooting011_x264",
+      "class": "Shooting",
+      "class_index": 10,
+      "split": "validation",
+      "output_path": "cached_features\\validation\\Shooting\\Shooting011_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Shooting012_x264.mp4",
+      "stem": "Shooting012_x264",
+      "class": "Shooting",
+      "class_index": 10,
+      "split": "train",
+      "output_path": "cached_features\\train\\Shooting\\Shooting012_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Shooting013_x264.mp4",
+      "stem": "Shooting013_x264",
+      "class": "Shooting",
+      "class_index": 10,
+      "split": "train",
+      "output_path": "cached_features\\train\\Shooting\\Shooting013_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Shooting014_x264.mp4",
+      "stem": "Shooting014_x264",
+      "class": "Shooting",
+      "class_index": 10,
+      "split": "train",
+      "output_path": "cached_features\\train\\Shooting\\Shooting014_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Shooting015_x264.mp4",
+      "stem": "Shooting015_x264",
+      "class": "Shooting",
+      "class_index": 10,
+      "split": "train",
+      "output_path": "cached_features\\train\\Shooting\\Shooting015_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Shooting017_x264.mp4",
+      "stem": "Shooting017_x264",
+      "class": "Shooting",
+      "class_index": 10,
+      "split": "train",
+      "output_path": "cached_features\\train\\Shooting\\Shooting017_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Shooting018_x264.mp4",
+      "stem": "Shooting018_x264",
+      "class": "Shooting",
+      "class_index": 10,
+      "split": "train",
+      "output_path": "cached_features\\train\\Shooting\\Shooting018_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Shooting019_x264.mp4",
+      "stem": "Shooting019_x264",
+      "class": "Shooting",
+      "class_index": 10,
+      "split": "train",
+      "output_path": "cached_features\\train\\Shooting\\Shooting019_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Shooting020_x264.mp4",
+      "stem": "Shooting020_x264",
+      "class": "Shooting",
+      "class_index": 10,
+      "split": "test",
+      "output_path": "cached_features\\test\\Shooting\\Shooting020_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Shooting021_x264.mp4",
+      "stem": "Shooting021_x264",
+      "class": "Shooting",
+      "class_index": 10,
+      "split": "train",
+      "output_path": "cached_features\\train\\Shooting\\Shooting021_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Shoplifting001_x264.mp4",
+      "stem": "Shoplifting001_x264",
+      "class": "Shoplifting",
+      "class_index": 11,
+      "split": "train",
+      "output_path": "cached_features\\train\\Shoplifting\\Shoplifting001_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Shoplifting003_x264.mp4",
+      "stem": "Shoplifting003_x264",
+      "class": "Shoplifting",
+      "class_index": 11,
+      "split": "train",
+      "output_path": "cached_features\\train\\Shoplifting\\Shoplifting003_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Shoplifting004_x264.mp4",
+      "stem": "Shoplifting004_x264",
+      "class": "Shoplifting",
+      "class_index": 11,
+      "split": "test",
+      "output_path": "cached_features\\test\\Shoplifting\\Shoplifting004_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Shoplifting005_x264.mp4",
+      "stem": "Shoplifting005_x264",
+      "class": "Shoplifting",
+      "class_index": 11,
+      "split": "train",
+      "output_path": "cached_features\\train\\Shoplifting\\Shoplifting005_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Shoplifting006_x264.mp4",
+      "stem": "Shoplifting006_x264",
+      "class": "Shoplifting",
+      "class_index": 11,
+      "split": "train",
+      "output_path": "cached_features\\train\\Shoplifting\\Shoplifting006_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Shoplifting007_x264.mp4",
+      "stem": "Shoplifting007_x264",
+      "class": "Shoplifting",
+      "class_index": 11,
+      "split": "train",
+      "output_path": "cached_features\\train\\Shoplifting\\Shoplifting007_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Shoplifting008_x264.mp4",
+      "stem": "Shoplifting008_x264",
+      "class": "Shoplifting",
+      "class_index": 11,
+      "split": "train",
+      "output_path": "cached_features\\train\\Shoplifting\\Shoplifting008_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Shoplifting009_x264.mp4",
+      "stem": "Shoplifting009_x264",
+      "class": "Shoplifting",
+      "class_index": 11,
+      "split": "validation",
+      "output_path": "cached_features\\validation\\Shoplifting\\Shoplifting009_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Shoplifting010_x264.mp4",
+      "stem": "Shoplifting010_x264",
+      "class": "Shoplifting",
+      "class_index": 11,
+      "split": "validation",
+      "output_path": "cached_features\\validation\\Shoplifting\\Shoplifting010_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Shoplifting012_x264.mp4",
+      "stem": "Shoplifting012_x264",
+      "class": "Shoplifting",
+      "class_index": 11,
+      "split": "train",
+      "output_path": "cached_features\\train\\Shoplifting\\Shoplifting012_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Shoplifting013_x264.mp4",
+      "stem": "Shoplifting013_x264",
+      "class": "Shoplifting",
+      "class_index": 11,
+      "split": "test",
+      "output_path": "cached_features\\test\\Shoplifting\\Shoplifting013_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Shoplifting014_x264.mp4",
+      "stem": "Shoplifting014_x264",
+      "class": "Shoplifting",
+      "class_index": 11,
+      "split": "train",
+      "output_path": "cached_features\\train\\Shoplifting\\Shoplifting014_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Shoplifting015_x264.mp4",
+      "stem": "Shoplifting015_x264",
+      "class": "Shoplifting",
+      "class_index": 11,
+      "split": "train",
+      "output_path": "cached_features\\train\\Shoplifting\\Shoplifting015_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Shoplifting016_x264.mp4",
+      "stem": "Shoplifting016_x264",
+      "class": "Shoplifting",
+      "class_index": 11,
+      "split": "train",
+      "output_path": "cached_features\\train\\Shoplifting\\Shoplifting016_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Shoplifting017_x264.mp4",
+      "stem": "Shoplifting017_x264",
+      "class": "Shoplifting",
+      "class_index": 11,
+      "split": "train",
+      "output_path": "cached_features\\train\\Shoplifting\\Shoplifting017_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Shoplifting018_x264.mp4",
+      "stem": "Shoplifting018_x264",
+      "class": "Shoplifting",
+      "class_index": 11,
+      "split": "train",
+      "output_path": "cached_features\\train\\Shoplifting\\Shoplifting018_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Shoplifting019_x264.mp4",
+      "stem": "Shoplifting019_x264",
+      "class": "Shoplifting",
+      "class_index": 11,
+      "split": "test",
+      "output_path": "cached_features\\test\\Shoplifting\\Shoplifting019_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Shoplifting020_x264.mp4",
+      "stem": "Shoplifting020_x264",
+      "class": "Shoplifting",
+      "class_index": 11,
+      "split": "train",
+      "output_path": "cached_features\\train\\Shoplifting\\Shoplifting020_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Shoplifting021_x264.mp4",
+      "stem": "Shoplifting021_x264",
+      "class": "Shoplifting",
+      "class_index": 11,
+      "split": "train",
+      "output_path": "cached_features\\train\\Shoplifting\\Shoplifting021_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Shoplifting022_x264.mp4",
+      "stem": "Shoplifting022_x264",
+      "class": "Shoplifting",
+      "class_index": 11,
+      "split": "validation",
+      "output_path": "cached_features\\validation\\Shoplifting\\Shoplifting022_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Stealing002_x264.mp4",
+      "stem": "Stealing002_x264",
+      "class": "Stealing",
+      "class_index": 12,
+      "split": "train",
+      "output_path": "cached_features\\train\\Stealing\\Stealing002_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Stealing003_x264.mp4",
+      "stem": "Stealing003_x264",
+      "class": "Stealing",
+      "class_index": 12,
+      "split": "train",
+      "output_path": "cached_features\\train\\Stealing\\Stealing003_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Stealing004_x264.mp4",
+      "stem": "Stealing004_x264",
+      "class": "Stealing",
+      "class_index": 12,
+      "split": "train",
+      "output_path": "cached_features\\train\\Stealing\\Stealing004_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Stealing006_x264.mp4",
+      "stem": "Stealing006_x264",
+      "class": "Stealing",
+      "class_index": 12,
+      "split": "train",
+      "output_path": "cached_features\\train\\Stealing\\Stealing006_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Stealing007_x264.mp4",
+      "stem": "Stealing007_x264",
+      "class": "Stealing",
+      "class_index": 12,
+      "split": "train",
+      "output_path": "cached_features\\train\\Stealing\\Stealing007_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Stealing008_x264.mp4",
+      "stem": "Stealing008_x264",
+      "class": "Stealing",
+      "class_index": 12,
+      "split": "train",
+      "output_path": "cached_features\\train\\Stealing\\Stealing008_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Stealing009_x264.mp4",
+      "stem": "Stealing009_x264",
+      "class": "Stealing",
+      "class_index": 12,
+      "split": "train",
+      "output_path": "cached_features\\train\\Stealing\\Stealing009_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Stealing010_x264.mp4",
+      "stem": "Stealing010_x264",
+      "class": "Stealing",
+      "class_index": 12,
+      "split": "train",
+      "output_path": "cached_features\\train\\Stealing\\Stealing010_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Stealing011_x264.mp4",
+      "stem": "Stealing011_x264",
+      "class": "Stealing",
+      "class_index": 12,
+      "split": "train",
+      "output_path": "cached_features\\train\\Stealing\\Stealing011_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Stealing012_x264.mp4",
+      "stem": "Stealing012_x264",
+      "class": "Stealing",
+      "class_index": 12,
+      "split": "train",
+      "output_path": "cached_features\\train\\Stealing\\Stealing012_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Stealing013_x264.mp4",
+      "stem": "Stealing013_x264",
+      "class": "Stealing",
+      "class_index": 12,
+      "split": "train",
+      "output_path": "cached_features\\train\\Stealing\\Stealing013_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Stealing014_x264.mp4",
+      "stem": "Stealing014_x264",
+      "class": "Stealing",
+      "class_index": 12,
+      "split": "test",
+      "output_path": "cached_features\\test\\Stealing\\Stealing014_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Stealing015_x264.mp4",
+      "stem": "Stealing015_x264",
+      "class": "Stealing",
+      "class_index": 12,
+      "split": "train",
+      "output_path": "cached_features\\train\\Stealing\\Stealing015_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Stealing016_x264.mp4",
+      "stem": "Stealing016_x264",
+      "class": "Stealing",
+      "class_index": 12,
+      "split": "test",
+      "output_path": "cached_features\\test\\Stealing\\Stealing016_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Stealing017_x264.mp4",
+      "stem": "Stealing017_x264",
+      "class": "Stealing",
+      "class_index": 12,
+      "split": "validation",
+      "output_path": "cached_features\\validation\\Stealing\\Stealing017_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Stealing018_x264.mp4",
+      "stem": "Stealing018_x264",
+      "class": "Stealing",
+      "class_index": 12,
+      "split": "train",
+      "output_path": "cached_features\\train\\Stealing\\Stealing018_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Stealing019_x264.mp4",
+      "stem": "Stealing019_x264",
+      "class": "Stealing",
+      "class_index": 12,
+      "split": "validation",
+      "output_path": "cached_features\\validation\\Stealing\\Stealing019_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Stealing020_x264.mp4",
+      "stem": "Stealing020_x264",
+      "class": "Stealing",
+      "class_index": 12,
+      "split": "validation",
+      "output_path": "cached_features\\validation\\Stealing\\Stealing020_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Stealing021_x264.mp4",
+      "stem": "Stealing021_x264",
+      "class": "Stealing",
+      "class_index": 12,
+      "split": "train",
+      "output_path": "cached_features\\train\\Stealing\\Stealing021_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Stealing022_x264.mp4",
+      "stem": "Stealing022_x264",
+      "class": "Stealing",
+      "class_index": 12,
+      "split": "test",
+      "output_path": "cached_features\\test\\Stealing\\Stealing022_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Vandalism001_x264.mp4",
+      "stem": "Vandalism001_x264",
+      "class": "Vandalism",
+      "class_index": 13,
+      "split": "train",
+      "output_path": "cached_features\\train\\Vandalism\\Vandalism001_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Vandalism002_x264.mp4",
+      "stem": "Vandalism002_x264",
+      "class": "Vandalism",
+      "class_index": 13,
+      "split": "train",
+      "output_path": "cached_features\\train\\Vandalism\\Vandalism002_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Vandalism003_x264.mp4",
+      "stem": "Vandalism003_x264",
+      "class": "Vandalism",
+      "class_index": 13,
+      "split": "train",
+      "output_path": "cached_features\\train\\Vandalism\\Vandalism003_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Vandalism004_x264.mp4",
+      "stem": "Vandalism004_x264",
+      "class": "Vandalism",
+      "class_index": 13,
+      "split": "train",
+      "output_path": "cached_features\\train\\Vandalism\\Vandalism004_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Vandalism005_x264.mp4",
+      "stem": "Vandalism005_x264",
+      "class": "Vandalism",
+      "class_index": 13,
+      "split": "test",
+      "output_path": "cached_features\\test\\Vandalism\\Vandalism005_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Vandalism006_x264.mp4",
+      "stem": "Vandalism006_x264",
+      "class": "Vandalism",
+      "class_index": 13,
+      "split": "validation",
+      "output_path": "cached_features\\validation\\Vandalism\\Vandalism006_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Vandalism007_x264.mp4",
+      "stem": "Vandalism007_x264",
+      "class": "Vandalism",
+      "class_index": 13,
+      "split": "train",
+      "output_path": "cached_features\\train\\Vandalism\\Vandalism007_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Vandalism008_x264.mp4",
+      "stem": "Vandalism008_x264",
+      "class": "Vandalism",
+      "class_index": 13,
+      "split": "train",
+      "output_path": "cached_features\\train\\Vandalism\\Vandalism008_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Vandalism009_x264.mp4",
+      "stem": "Vandalism009_x264",
+      "class": "Vandalism",
+      "class_index": 13,
+      "split": "train",
+      "output_path": "cached_features\\train\\Vandalism\\Vandalism009_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Vandalism010_x264.mp4",
+      "stem": "Vandalism010_x264",
+      "class": "Vandalism",
+      "class_index": 13,
+      "split": "train",
+      "output_path": "cached_features\\train\\Vandalism\\Vandalism010_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Vandalism011_x264.mp4",
+      "stem": "Vandalism011_x264",
+      "class": "Vandalism",
+      "class_index": 13,
+      "split": "train",
+      "output_path": "cached_features\\train\\Vandalism\\Vandalism011_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Vandalism012_x264.mp4",
+      "stem": "Vandalism012_x264",
+      "class": "Vandalism",
+      "class_index": 13,
+      "split": "train",
+      "output_path": "cached_features\\train\\Vandalism\\Vandalism012_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Vandalism013_x264.mp4",
+      "stem": "Vandalism013_x264",
+      "class": "Vandalism",
+      "class_index": 13,
+      "split": "train",
+      "output_path": "cached_features\\train\\Vandalism\\Vandalism013_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Vandalism014_x264.mp4",
+      "stem": "Vandalism014_x264",
+      "class": "Vandalism",
+      "class_index": 13,
+      "split": "validation",
+      "output_path": "cached_features\\validation\\Vandalism\\Vandalism014_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Vandalism015_x264.mp4",
+      "stem": "Vandalism015_x264",
+      "class": "Vandalism",
+      "class_index": 13,
+      "split": "test",
+      "output_path": "cached_features\\test\\Vandalism\\Vandalism015_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Vandalism016_x264.mp4",
+      "stem": "Vandalism016_x264",
+      "class": "Vandalism",
+      "class_index": 13,
+      "split": "train",
+      "output_path": "cached_features\\train\\Vandalism\\Vandalism016_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Vandalism017_x264.mp4",
+      "stem": "Vandalism017_x264",
+      "class": "Vandalism",
+      "class_index": 13,
+      "split": "train",
+      "output_path": "cached_features\\train\\Vandalism\\Vandalism017_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Vandalism018_x264.mp4",
+      "stem": "Vandalism018_x264",
+      "class": "Vandalism",
+      "class_index": 13,
+      "split": "test",
+      "output_path": "cached_features\\test\\Vandalism\\Vandalism018_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Vandalism019_x264.mp4",
+      "stem": "Vandalism019_x264",
+      "class": "Vandalism",
+      "class_index": 13,
+      "split": "train",
+      "output_path": "cached_features\\train\\Vandalism\\Vandalism019_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    },
+    {
+      "video": "Vandalism020_x264.mp4",
+      "stem": "Vandalism020_x264",
+      "class": "Vandalism",
+      "class_index": 13,
+      "split": "validation",
+      "output_path": "cached_features\\validation\\Vandalism\\Vandalism020_x264.npy",
+      "shape": [
+        30,
+        2048
+      ],
+      "frame_count": 30,
+      "status": "SUCCESS"
+    }
+  ]
+}

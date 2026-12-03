@@ -1,0 +1,15 @@
+class,precision,recall,f1_score,support
+Abuse,1.0,1.0,1.0,3
+Arrest,0.75,1.0,0.8571,3
+Arson,0.6667,0.6667,0.6667,3
+Assault,0.6667,0.6667,0.6667,3
+Burglary,1.0,0.3333,0.5,3
+Explosion,1.0,0.3333,0.5,3
+Fighting,1.0,0.6667,0.8,3
+NormalVideos,0.75,1.0,0.8571,3
+RoadAccidents,0.75,1.0,0.8571,3
+Robbery,0.5,1.0,0.6667,3
+Shooting,1.0,0.6667,0.8,3
+Shoplifting,0.5,0.3333,0.4,3
+Stealing,1.0,1.0,1.0,3
+Vandalism,0.75,1.0,0.8571,3

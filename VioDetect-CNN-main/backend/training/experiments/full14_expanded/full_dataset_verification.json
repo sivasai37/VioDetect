@@ -1,0 +1,455 @@
+{
+  "summary": {
+    "total_expanded_videos": 374,
+    "total_classes": 14,
+    "total_bytes": 11291652785,
+    "total_mb": 10768.56,
+    "total_gb": 10.52,
+    "total_frames": 1513147,
+    "total_duration_seconds": 50438.47,
+    "total_duration_formatted": "14h 0m 38s",
+    "all_opencv_openable": true,
+    "all_opencv_decodable": true,
+    "all_manifest_matches": true,
+    "corrupted_count": 0,
+    "empty_count": 0,
+    "internal_duplicates_count": 0,
+    "baseline_overlap_names": 0,
+    "baseline_overlap_hashes": 0,
+    "unauthorized_downloads_count": 0
+  },
+  "container_formats": {
+    "MP4/ISOM": 373,
+    "AVI/RIFF": 1
+  },
+  "classes": {
+    "Abuse": {
+      "count": 28,
+      "size_bytes": 798856552,
+      "size_mb": 761.85,
+      "size_gb": 0.74,
+      "frames": 112523,
+      "duration_seconds": 3750.77,
+      "duration_formatted": "62m 30s",
+      "resolutions": [
+        "320x240"
+      ],
+      "fps_values": [
+        30.0
+      ],
+      "opencv_openable": 28,
+      "opencv_decodable": 28,
+      "manifest_matches": 28
+    },
+    "Arrest": {
+      "count": 27,
+      "size_bytes": 1512024823,
+      "size_mb": 1441.98,
+      "size_gb": 1.41,
+      "frames": 195035,
+      "duration_seconds": 6501.4,
+      "duration_formatted": "108m 21s",
+      "resolutions": [
+        "320x240"
+      ],
+      "fps_values": [
+        29.97,
+        30.0
+      ],
+      "opencv_openable": 27,
+      "opencv_decodable": 27,
+      "manifest_matches": 27
+    },
+    "Arson": {
+      "count": 27,
+      "size_bytes": 496815560,
+      "size_mb": 473.8,
+      "size_gb": 0.46,
+      "frames": 74227,
+      "duration_seconds": 2474.23,
+      "duration_formatted": "41m 14s",
+      "resolutions": [
+        "320x240"
+      ],
+      "fps_values": [
+        30.0
+      ],
+      "opencv_openable": 27,
+      "opencv_decodable": 27,
+      "manifest_matches": 27
+    },
+    "Assault": {
+      "count": 30,
+      "size_bytes": 423193211,
+      "size_mb": 403.59,
+      "size_gb": 0.39,
+      "frames": 57420,
+      "duration_seconds": 1914.0,
+      "duration_formatted": "31m 54s",
+      "resolutions": [
+        "320x240"
+      ],
+      "fps_values": [
+        30.0
+      ],
+      "opencv_openable": 30,
+      "opencv_decodable": 30,
+      "manifest_matches": 30
+    },
+    "Burglary": {
+      "count": 30,
+      "size_bytes": 704609198,
+      "size_mb": 671.97,
+      "size_gb": 0.66,
+      "frames": 115711,
+      "duration_seconds": 3857.03,
+      "duration_formatted": "64m 17s",
+      "resolutions": [
+        "320x240"
+      ],
+      "fps_values": [
+        30.0
+      ],
+      "opencv_openable": 30,
+      "opencv_decodable": 30,
+      "manifest_matches": 30
+    },
+    "Explosion": {
+      "count": 19,
+      "size_bytes": 1464228030,
+      "size_mb": 1396.4,
+      "size_gb": 1.36,
+      "frames": 177685,
+      "duration_seconds": 5922.83,
+      "duration_formatted": "98m 42s",
+      "resolutions": [
+        "320x240"
+      ],
+      "fps_values": [
+        30.0
+      ],
+      "opencv_openable": 19,
+      "opencv_decodable": 19,
+      "manifest_matches": 19
+    },
+    "Fighting": {
+      "count": 27,
+      "size_bytes": 1249042810,
+      "size_mb": 1191.18,
+      "size_gb": 1.16,
+      "frames": 160045,
+      "duration_seconds": 5334.83,
+      "duration_formatted": "88m 54s",
+      "resolutions": [
+        "320x240"
+      ],
+      "fps_values": [
+        30.0
+      ],
+      "opencv_openable": 27,
+      "opencv_decodable": 27,
+      "manifest_matches": 27
+    },
+    "NormalVideos": {
+      "count": 30,
+      "size_bytes": 910542428,
+      "size_mb": 868.36,
+      "size_gb": 0.85,
+      "frames": 114344,
+      "duration_seconds": 3811.47,
+      "duration_formatted": "63m 31s",
+      "resolutions": [
+        "320x240"
+      ],
+      "fps_values": [
+        30.0
+      ],
+      "opencv_openable": 30,
+      "opencv_decodable": 30,
+      "manifest_matches": 30
+    },
+    "RoadAccidents": {
+      "count": 30,
+      "size_bytes": 269012140,
+      "size_mb": 256.55,
+      "size_gb": 0.25,
+      "frames": 35879,
+      "duration_seconds": 1195.97,
+      "duration_formatted": "19m 55s",
+      "resolutions": [
+        "320x240"
+      ],
+      "fps_values": [
+        30.0
+      ],
+      "opencv_openable": 30,
+      "opencv_decodable": 30,
+      "manifest_matches": 30
+    },
+    "Robbery": {
+      "count": 30,
+      "size_bytes": 746852578,
+      "size_mb": 712.25,
+      "size_gb": 0.7,
+      "frames": 97403,
+      "duration_seconds": 3246.77,
+      "duration_formatted": "54m 6s",
+      "resolutions": [
+        "320x240"
+      ],
+      "fps_values": [
+        30.0
+      ],
+      "opencv_openable": 30,
+      "opencv_decodable": 30,
+      "manifest_matches": 30
+    },
+    "Shooting": {
+      "count": 18,
+      "size_bytes": 210320084,
+      "size_mb": 200.58,
+      "size_gb": 0.2,
+      "frames": 30857,
+      "duration_seconds": 1028.57,
+      "duration_formatted": "17m 8s",
+      "resolutions": [
+        "320x240"
+      ],
+      "fps_values": [
+        30.0
+      ],
+      "opencv_openable": 18,
+      "opencv_decodable": 18,
+      "manifest_matches": 18
+    },
+    "Shoplifting": {
+      "count": 20,
+      "size_bytes": 1033557296,
+      "size_mb": 985.68,
+      "size_gb": 0.96,
+      "frames": 125191,
+      "duration_seconds": 4173.03,
+      "duration_formatted": "69m 33s",
+      "resolutions": [
+        "320x240"
+      ],
+      "fps_values": [
+        30.0
+      ],
+      "opencv_openable": 20,
+      "opencv_decodable": 20,
+      "manifest_matches": 20
+    },
+    "Stealing": {
+      "count": 30,
+      "size_bytes": 906998765,
+      "size_mb": 864.98,
+      "size_gb": 0.84,
+      "frames": 139566,
+      "duration_seconds": 4652.2,
+      "duration_formatted": "77m 32s",
+      "resolutions": [
+        "320x240"
+      ],
+      "fps_values": [
+        30.0
+      ],
+      "opencv_openable": 30,
+      "opencv_decodable": 30,
+      "manifest_matches": 30
+    },
+    "Vandalism": {
+      "count": 28,
+      "size_bytes": 565599310,
+      "size_mb": 539.4,
+      "size_gb": 0.53,
+      "frames": 77261,
+      "duration_seconds": 2575.37,
+      "duration_formatted": "42m 55s",
+      "resolutions": [
+        "320x240"
+      ],
+      "fps_values": [
+        30.0
+      ],
+      "opencv_openable": 28,
+      "opencv_decodable": 28,
+      "manifest_matches": 28
+    }
+  },
+  "arrest050_analysis": {
+    "path": "D:\\kiran\\VioDetect-CNN-main\\VioDetect-CNN-main\\backend\\training\\experiments\\full14_expanded\\raw\\Arrest\\Arrest050_x264.mp4",
+    "header_hex": "5249464608b4ca05415649204c495354",
+    "header_repr": "b'RIFF\\x08\\xb4\\xca\\x05AVI LIST'",
+    "container_type": "AVI (Audio Video Interleave / RIFF)",
+    "file_extension": ".mp4",
+    "size_bytes": 97170448,
+    "size_mb": 92.67,
+    "resolution": "320x240",
+    "fps": 29.97,
+    "total_frames": 7111,
+    "first_frame_read": true,
+    "first_frame_shape": [
+      240,
+      320,
+      3
+    ],
+    "prepare_dataset_compatible": true,
+    "prepare_dataset_frames_extracted": 10,
+    "prepare_dataset_msg": "Success"
+  },
+  "baseline_check": {
+    "total_baseline_videos": 280,
+    "class_counts": {
+      "Abuse": 20,
+      "Arrest": 20,
+      "Arson": 20,
+      "Assault": 20,
+      "Burglary": 20,
+      "Explosion": 20,
+      "Fighting": 20,
+      "NormalVideos": 20,
+      "RoadAccidents": 20,
+      "Robbery": 20,
+      "Shooting": 20,
+      "Shoplifting": 20,
+      "Stealing": 20,
+      "Vandalism": 20
+    },
+    "untouched_20_per_class": true
+  },
+  "production_model_check": {
+    "path": "D:\\kiran\\VioDetect-CNN-main\\VioDetect-CNN-main\\backend\\model\\best_cnn_model.h5",
+    "exists": true,
+    "size_bytes": 101242088,
+    "size_mb": 96.55
+  },
+  "combined_projections": {
+    "Abuse": {
+      "original": 20,
+      "expanded": 28,
+      "combined_total": 48,
+      "projected_frames_10x": 480,
+      "train_videos": 33,
+      "val_videos": 7,
+      "test_videos": 8
+    },
+    "Arrest": {
+      "original": 20,
+      "expanded": 27,
+      "combined_total": 47,
+      "projected_frames_10x": 470,
+      "train_videos": 32,
+      "val_videos": 7,
+      "test_videos": 8
+    },
+    "Arson": {
+      "original": 20,
+      "expanded": 27,
+      "combined_total": 47,
+      "projected_frames_10x": 470,
+      "train_videos": 32,
+      "val_videos": 7,
+      "test_videos": 8
+    },
+    "Assault": {
+      "original": 20,
+      "expanded": 30,
+      "combined_total": 50,
+      "projected_frames_10x": 500,
+      "train_videos": 35,
+      "val_videos": 7,
+      "test_videos": 8
+    },
+    "Burglary": {
+      "original": 20,
+      "expanded": 30,
+      "combined_total": 50,
+      "projected_frames_10x": 500,
+      "train_videos": 35,
+      "val_videos": 7,
+      "test_videos": 8
+    },
+    "Explosion": {
+      "original": 20,
+      "expanded": 19,
+      "combined_total": 39,
+      "projected_frames_10x": 390,
+      "train_videos": 27,
+      "val_videos": 5,
+      "test_videos": 7
+    },
+    "Fighting": {
+      "original": 20,
+      "expanded": 27,
+      "combined_total": 47,
+      "projected_frames_10x": 470,
+      "train_videos": 32,
+      "val_videos": 7,
+      "test_videos": 8
+    },
+    "NormalVideos": {
+      "original": 20,
+      "expanded": 30,
+      "combined_total": 50,
+      "projected_frames_10x": 500,
+      "train_videos": 35,
+      "val_videos": 7,
+      "test_videos": 8
+    },
+    "RoadAccidents": {
+      "original": 20,
+      "expanded": 30,
+      "combined_total": 50,
+      "projected_frames_10x": 500,
+      "train_videos": 35,
+      "val_videos": 7,
+      "test_videos": 8
+    },
+    "Robbery": {
+      "original": 20,
+      "expanded": 30,
+      "combined_total": 50,
+      "projected_frames_10x": 500,
+      "train_videos": 35,
+      "val_videos": 7,
+      "test_videos": 8
+    },
+    "Shooting": {
+      "original": 20,
+      "expanded": 18,
+      "combined_total": 38,
+      "projected_frames_10x": 380,
+      "train_videos": 26,
+      "val_videos": 5,
+      "test_videos": 7
+    },
+    "Shoplifting": {
+      "original": 20,
+      "expanded": 20,
+      "combined_total": 40,
+      "projected_frames_10x": 400,
+      "train_videos": 28,
+      "val_videos": 6,
+      "test_videos": 6
+    },
+    "Stealing": {
+      "original": 20,
+      "expanded": 30,
+      "combined_total": 50,
+      "projected_frames_10x": 500,
+      "train_videos": 35,
+      "val_videos": 7,
+      "test_videos": 8
+    },
+    "Vandalism": {
+      "original": 20,
+      "expanded": 28,
+      "combined_total": 48,
+      "projected_frames_10x": 480,
+      "train_videos": 33,
+      "val_videos": 7,
+      "test_videos": 8
+    }
+  }
+}

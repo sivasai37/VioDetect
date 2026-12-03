@@ -1,0 +1,276 @@
+{
+  "dataset_root": "D:\\kiran\\VioDetect-CNN-main\\VioDetect-CNN-main\\backend\\training\\dataset",
+  "class_names": [
+    "Abuse",
+    "Arrest",
+    "Arson",
+    "Assault",
+    "Burglary",
+    "Explosion",
+    "Fighting",
+    "NormalVideos",
+    "RoadAccidents",
+    "Robbery",
+    "Shooting",
+    "Shoplifting",
+    "Stealing",
+    "Vandalism"
+  ],
+  "splits": {
+    "train": {
+      "Abuse": {
+        "total": 0,
+        "valid": 0,
+        "corrupted": 0
+      },
+      "Arrest": {
+        "total": 0,
+        "valid": 0,
+        "corrupted": 0
+      },
+      "Arson": {
+        "total": 0,
+        "valid": 0,
+        "corrupted": 0
+      },
+      "Assault": {
+        "total": 0,
+        "valid": 0,
+        "corrupted": 0
+      },
+      "Burglary": {
+        "total": 0,
+        "valid": 0,
+        "corrupted": 0
+      },
+      "Explosion": {
+        "total": 0,
+        "valid": 0,
+        "corrupted": 0
+      },
+      "Fighting": {
+        "total": 0,
+        "valid": 0,
+        "corrupted": 0
+      },
+      "NormalVideos": {
+        "total": 0,
+        "valid": 0,
+        "corrupted": 0
+      },
+      "RoadAccidents": {
+        "total": 0,
+        "valid": 0,
+        "corrupted": 0
+      },
+      "Robbery": {
+        "total": 0,
+        "valid": 0,
+        "corrupted": 0
+      },
+      "Shooting": {
+        "total": 0,
+        "valid": 0,
+        "corrupted": 0
+      },
+      "Shoplifting": {
+        "total": 0,
+        "valid": 0,
+        "corrupted": 0
+      },
+      "Stealing": {
+        "total": 0,
+        "valid": 0,
+        "corrupted": 0
+      },
+      "Vandalism": {
+        "total": 0,
+        "valid": 0,
+        "corrupted": 0
+      }
+    },
+    "validation": {
+      "Abuse": {
+        "total": 0,
+        "valid": 0,
+        "corrupted": 0
+      },
+      "Arrest": {
+        "total": 0,
+        "valid": 0,
+        "corrupted": 0
+      },
+      "Arson": {
+        "total": 0,
+        "valid": 0,
+        "corrupted": 0
+      },
+      "Assault": {
+        "total": 0,
+        "valid": 0,
+        "corrupted": 0
+      },
+      "Burglary": {
+        "total": 0,
+        "valid": 0,
+        "corrupted": 0
+      },
+      "Explosion": {
+        "total": 0,
+        "valid": 0,
+        "corrupted": 0
+      },
+      "Fighting": {
+        "total": 0,
+        "valid": 0,
+        "corrupted": 0
+      },
+      "NormalVideos": {
+        "total": 0,
+        "valid": 0,
+        "corrupted": 0
+      },
+      "RoadAccidents": {
+        "total": 0,
+        "valid": 0,
+        "corrupted": 0
+      },
+      "Robbery": {
+        "total": 0,
+        "valid": 0,
+        "corrupted": 0
+      },
+      "Shooting": {
+        "total": 0,
+        "valid": 0,
+        "corrupted": 0
+      },
+      "Shoplifting": {
+        "total": 0,
+        "valid": 0,
+        "corrupted": 0
+      },
+      "Stealing": {
+        "total": 0,
+        "valid": 0,
+        "corrupted": 0
+      },
+      "Vandalism": {
+        "total": 0,
+        "valid": 0,
+        "corrupted": 0
+      }
+    },
+    "test": {
+      "Abuse": {
+        "total": 0,
+        "valid": 0,
+        "corrupted": 0
+      },
+      "Arrest": {
+        "total": 0,
+        "valid": 0,
+        "corrupted": 0
+      },
+      "Arson": {
+        "total": 0,
+        "valid": 0,
+        "corrupted": 0
+      },
+      "Assault": {
+        "total": 0,
+        "valid": 0,
+        "corrupted": 0
+      },
+      "Burglary": {
+        "total": 0,
+        "valid": 0,
+        "corrupted": 0
+      },
+      "Explosion": {
+        "total": 0,
+        "valid": 0,
+        "corrupted": 0
+      },
+      "Fighting": {
+        "total": 0,
+        "valid": 0,
+        "corrupted": 0
+      },
+      "NormalVideos": {
+        "total": 0,
+        "valid": 0,
+        "corrupted": 0
+      },
+      "RoadAccidents": {
+        "total": 0,
+        "valid": 0,
+        "corrupted": 0
+      },
+      "Robbery": {
+        "total": 0,
+        "valid": 0,
+        "corrupted": 0
+      },
+      "Shooting": {
+        "total": 0,
+        "valid": 0,
+        "corrupted": 0
+      },
+      "Shoplifting": {
+        "total": 0,
+        "valid": 0,
+        "corrupted": 0
+      },
+      "Stealing": {
+        "total": 0,
+        "valid": 0,
+        "corrupted": 0
+      },
+      "Vandalism": {
+        "total": 0,
+        "valid": 0,
+        "corrupted": 0
+      }
+    }
+  },
+  "totals_per_class": {
+    "Abuse": 0,
+    "Arrest": 0,
+    "Arson": 0,
+    "Assault": 0,
+    "Burglary": 0,
+    "Explosion": 0,
+    "Fighting": 0,
+    "NormalVideos": 0,
+    "RoadAccidents": 0,
+    "Robbery": 0,
+    "Shooting": 0,
+    "Shoplifting": 0,
+    "Stealing": 0,
+    "Vandalism": 0
+  },
+  "grand_total": 0,
+  "total_train": 0,
+  "total_val": 0,
+  "total_test": 0,
+  "missing_classes": [
+    "Abuse",
+    "Arrest",
+    "Arson",
+    "Assault",
+    "Burglary",
+    "Explosion",
+    "Fighting",
+    "NormalVideos",
+    "RoadAccidents",
+    "Robbery",
+    "Shooting",
+    "Shoplifting",
+    "Stealing",
+    "Vandalism"
+  ],
+  "available_classes": [],
+  "computed_class_weights": {},
+  "is_dataset_complete": false
+}
