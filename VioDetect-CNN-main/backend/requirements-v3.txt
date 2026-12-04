@@ -1,0 +1,38 @@
+# VioDetect v3 (PyTorch) environment -- kept separate from the TF/V2 venv.
+#
+# GPU (NVIDIA, driver >= 525.60):
+#   venv-v3\Scripts\python -m pip install -r requirements-v3.txt --extra-index-url https://download.pytorch.org/whl/cu121
+# CPU only:
+#   venv-v3\Scripts\python -m pip install -r requirements-v3.txt --extra-index-url https://download.pytorch.org/whl/cpu
+#
+# Keep caches off C: before installing (PowerShell):
+#   $env:PIP_CACHE_DIR="D:\kiran\.cache\pip"; $env:TMP="D:\kiran\.tmp"; $env:TEMP="D:\kiran\.tmp"
+
+torch==2.5.1
+torchvision==0.20.1
+transformers==4.53.3
+huggingface_hub==0.34.4
+safetensors==0.5.3
+timm==1.0.15
+
+numpy==1.26.4
+opencv-python==4.10.0.84
+decord==0.6.0
+av==12.3.0
+pillow==10.4.0
+
+scikit-learn==1.5.2
+pandas==2.2.3
+matplotlib==3.9.2
+pyyaml==6.0.2
+tqdm==4.66.5
+requests==2.32.3
+
+tensorboard==2.18.0
+onnx==1.17.0
+onnxruntime==1.19.2
+
+flask==3.0.2
+flask-cors==4.0.0
+
+pytest==8.3.3

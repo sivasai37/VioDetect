@@ -1,0 +1,568 @@
+{
+ "threshold": 0.995,
+ "n_groups": 57,
+ "groups": [
+  [
+   "Arrest009_x264",
+   "Shooting015_x264"
+  ],
+  [
+   "Assault050_x264",
+   "Robbery138_x264"
+  ],
+  [
+   "event_normal__Normal_Videos_015_x264",
+   "test_normal__Normal_Videos_015_x264"
+  ],
+  [
+   "event_normal__Normal_Videos_050_x264",
+   "test_normal__Normal_Videos_050_x264",
+   "train_normal__Normal_Videos624_x264"
+  ],
+  [
+   "event_normal__Normal_Videos_100_x264",
+   "test_normal__Normal_Videos_100_x264"
+  ],
+  [
+   "event_normal__Normal_Videos_129_x264",
+   "test_normal__Normal_Videos_129_x264"
+  ],
+  [
+   "event_normal__Normal_Videos_150_x264",
+   "test_normal__Normal_Videos_150_x264"
+  ],
+  [
+   "event_normal__Normal_Videos_246_x264",
+   "test_normal__Normal_Videos_246_x264"
+  ],
+  [
+   "event_normal__Normal_Videos_247_x264",
+   "test_normal__Normal_Videos_247_x264"
+  ],
+  [
+   "event_normal__Normal_Videos_248_x264",
+   "test_normal__Normal_Videos_248_x264"
+  ],
+  [
+   "event_normal__Normal_Videos_251_x264",
+   "test_normal__Normal_Videos_251_x264"
+  ],
+  [
+   "event_normal__Normal_Videos_289_x264",
+   "test_normal__Normal_Videos_289_x264"
+  ],
+  [
+   "event_normal__Normal_Videos_310_x264",
+   "test_normal__Normal_Videos_310_x264"
+  ],
+  [
+   "event_normal__Normal_Videos_312_x264",
+   "test_normal__Normal_Videos_312_x264"
+  ],
+  [
+   "event_normal__Normal_Videos_317_x264",
+   "test_normal__Normal_Videos_317_x264"
+  ],
+  [
+   "event_normal__Normal_Videos_345_x264",
+   "test_normal__Normal_Videos_345_x264"
+  ],
+  [
+   "event_normal__Normal_Videos_352_x264",
+   "test_normal__Normal_Videos_352_x264"
+  ],
+  [
+   "event_normal__Normal_Videos_360_x264",
+   "test_normal__Normal_Videos_360_x264"
+  ],
+  [
+   "event_normal__Normal_Videos_365_x264",
+   "test_normal__Normal_Videos_365_x264"
+  ],
+  [
+   "event_normal__Normal_Videos_401_x264",
+   "test_normal__Normal_Videos_401_x264"
+  ],
+  [
+   "event_normal__Normal_Videos_417_x264",
+   "test_normal__Normal_Videos_417_x264"
+  ],
+  [
+   "event_normal__Normal_Videos_439_x264",
+   "test_normal__Normal_Videos_439_x264"
+  ],
+  [
+   "event_normal__Normal_Videos_452_x264",
+   "test_normal__Normal_Videos_452_x264"
+  ],
+  [
+   "event_normal__Normal_Videos_453_x264",
+   "test_normal__Normal_Videos_453_x264"
+  ],
+  [
+   "event_normal__Normal_Videos_478_x264",
+   "test_normal__Normal_Videos_478_x264"
+  ],
+  [
+   "event_normal__Normal_Videos_576_x264",
+   "test_normal__Normal_Videos_576_x264"
+  ],
+  [
+   "event_normal__Normal_Videos_597_x264",
+   "test_normal__Normal_Videos_597_x264",
+   "train_normal__Normal_Videos221_x264"
+  ],
+  [
+   "event_normal__Normal_Videos_603_x264",
+   "test_normal__Normal_Videos_603_x264"
+  ],
+  [
+   "event_normal__Normal_Videos_606_x264",
+   "test_normal__Normal_Videos_606_x264"
+  ],
+  [
+   "event_normal__Normal_Videos_621_x264",
+   "test_normal__Normal_Videos_621_x264"
+  ],
+  [
+   "event_normal__Normal_Videos_634_x264",
+   "test_normal__Normal_Videos_634_x264"
+  ],
+  [
+   "event_normal__Normal_Videos_641_x264",
+   "test_normal__Normal_Videos_641_x264"
+  ],
+  [
+   "event_normal__Normal_Videos_656_x264",
+   "test_normal__Normal_Videos_656_x264"
+  ],
+  [
+   "event_normal__Normal_Videos_696_x264",
+   "test_normal__Normal_Videos_696_x264"
+  ],
+  [
+   "event_normal__Normal_Videos_704_x264",
+   "test_normal__Normal_Videos_704_x264"
+  ],
+  [
+   "event_normal__Normal_Videos_722_x264",
+   "test_normal__Normal_Videos_722_x264"
+  ],
+  [
+   "event_normal__Normal_Videos_745_x264",
+   "test_normal__Normal_Videos_745_x264"
+  ],
+  [
+   "event_normal__Normal_Videos_758_x264",
+   "test_normal__Normal_Videos_758_x264"
+  ],
+  [
+   "event_normal__Normal_Videos_781_x264",
+   "test_normal__Normal_Videos_781_x264"
+  ],
+  [
+   "event_normal__Normal_Videos_798_x264",
+   "test_normal__Normal_Videos_798_x264"
+  ],
+  [
+   "event_normal__Normal_Videos_801_x264",
+   "test_normal__Normal_Videos_801_x264"
+  ],
+  [
+   "event_normal__Normal_Videos_828_x264",
+   "test_normal__Normal_Videos_828_x264"
+  ],
+  [
+   "event_normal__Normal_Videos_831_x264",
+   "test_normal__Normal_Videos_831_x264"
+  ],
+  [
+   "event_normal__Normal_Videos_877_x264",
+   "test_normal__Normal_Videos_877_x264"
+  ],
+  [
+   "event_normal__Normal_Videos_881_x264",
+   "test_normal__Normal_Videos_881_x264"
+  ],
+  [
+   "event_normal__Normal_Videos_885_x264",
+   "test_normal__Normal_Videos_885_x264"
+  ],
+  [
+   "event_normal__Normal_Videos_892_x264",
+   "test_normal__Normal_Videos_892_x264"
+  ],
+  [
+   "event_normal__Normal_Videos_905_x264",
+   "test_normal__Normal_Videos_905_x264"
+  ],
+  [
+   "event_normal__Normal_Videos_912_x264",
+   "test_normal__Normal_Videos_912_x264"
+  ],
+  [
+   "event_normal__Normal_Videos_913_x264",
+   "test_normal__Normal_Videos_913_x264"
+  ],
+  [
+   "event_normal__Normal_Videos_914_x264",
+   "test_normal__Normal_Videos_914_x264"
+  ],
+  [
+   "event_normal__Normal_Videos_929_x264",
+   "test_normal__Normal_Videos_929_x264"
+  ],
+  [
+   "test_normal__Normal_Videos_894_x264",
+   "train_normal__Normal_Videos654_x264"
+  ],
+  [
+   "test_normal__Normal_Videos_936_x264",
+   "test_normal__Normal_Videos_937_x264"
+  ],
+  [
+   "train_normal__Normal_Videos026_x264",
+   "train_normal__Normal_Videos596_x264"
+  ],
+  [
+   "train_normal__Normal_Videos035_x264",
+   "train_normal__Normal_Videos579_x264"
+  ],
+  [
+   "train_normal__Normal_Videos113_x264",
+   "train_normal__Normal_Videos364_x264"
+  ]
+ ],
+ "pairs": [
+  {
+   "a": "Assault050_x264",
+   "b": "Robbery138_x264",
+   "evidence": "sha256"
+  },
+  {
+   "a": "test_normal__Normal_Videos_597_x264",
+   "b": "train_normal__Normal_Videos221_x264",
+   "evidence": "sha256"
+  },
+  {
+   "a": "test_normal__Normal_Videos_894_x264",
+   "b": "train_normal__Normal_Videos654_x264",
+   "evidence": "sha256"
+  },
+  {
+   "a": "test_normal__Normal_Videos_936_x264",
+   "b": "test_normal__Normal_Videos_937_x264",
+   "evidence": "sha256"
+  },
+  {
+   "a": "train_normal__Normal_Videos035_x264",
+   "b": "train_normal__Normal_Videos579_x264",
+   "evidence": "sha256"
+  },
+  {
+   "a": "Arrest009_x264",
+   "b": "Shooting015_x264",
+   "evidence": "cos=0.99823"
+  },
+  {
+   "a": "Assault050_x264",
+   "b": "Robbery138_x264",
+   "evidence": "cos=1.00000"
+  },
+  {
+   "a": "event_normal__Normal_Videos_015_x264",
+   "b": "test_normal__Normal_Videos_015_x264",
+   "evidence": "cos=1.00000"
+  },
+  {
+   "a": "event_normal__Normal_Videos_050_x264",
+   "b": "test_normal__Normal_Videos_050_x264",
+   "evidence": "cos=1.00000"
+  },
+  {
+   "a": "event_normal__Normal_Videos_050_x264",
+   "b": "train_normal__Normal_Videos624_x264",
+   "evidence": "cos=0.99755"
+  },
+  {
+   "a": "event_normal__Normal_Videos_100_x264",
+   "b": "test_normal__Normal_Videos_100_x264",
+   "evidence": "cos=1.00000"
+  },
+  {
+   "a": "event_normal__Normal_Videos_129_x264",
+   "b": "test_normal__Normal_Videos_129_x264",
+   "evidence": "cos=1.00000"
+  },
+  {
+   "a": "event_normal__Normal_Videos_150_x264",
+   "b": "test_normal__Normal_Videos_150_x264",
+   "evidence": "cos=1.00000"
+  },
+  {
+   "a": "event_normal__Normal_Videos_246_x264",
+   "b": "test_normal__Normal_Videos_246_x264",
+   "evidence": "cos=1.00000"
+  },
+  {
+   "a": "event_normal__Normal_Videos_247_x264",
+   "b": "test_normal__Normal_Videos_247_x264",
+   "evidence": "cos=1.00000"
+  },
+  {
+   "a": "event_normal__Normal_Videos_248_x264",
+   "b": "test_normal__Normal_Videos_248_x264",
+   "evidence": "cos=1.00000"
+  },
+  {
+   "a": "event_normal__Normal_Videos_251_x264",
+   "b": "test_normal__Normal_Videos_251_x264",
+   "evidence": "cos=1.00000"
+  },
+  {
+   "a": "event_normal__Normal_Videos_289_x264",
+   "b": "test_normal__Normal_Videos_289_x264",
+   "evidence": "cos=1.00000"
+  },
+  {
+   "a": "event_normal__Normal_Videos_310_x264",
+   "b": "test_normal__Normal_Videos_310_x264",
+   "evidence": "cos=1.00000"
+  },
+  {
+   "a": "event_normal__Normal_Videos_312_x264",
+   "b": "test_normal__Normal_Videos_312_x264",
+   "evidence": "cos=1.00000"
+  },
+  {
+   "a": "event_normal__Normal_Videos_317_x264",
+   "b": "test_normal__Normal_Videos_317_x264",
+   "evidence": "cos=1.00000"
+  },
+  {
+   "a": "event_normal__Normal_Videos_345_x264",
+   "b": "test_normal__Normal_Videos_345_x264",
+   "evidence": "cos=1.00000"
+  },
+  {
+   "a": "event_normal__Normal_Videos_352_x264",
+   "b": "test_normal__Normal_Videos_352_x264",
+   "evidence": "cos=1.00000"
+  },
+  {
+   "a": "event_normal__Normal_Videos_360_x264",
+   "b": "test_normal__Normal_Videos_360_x264",
+   "evidence": "cos=1.00000"
+  },
+  {
+   "a": "event_normal__Normal_Videos_365_x264",
+   "b": "test_normal__Normal_Videos_365_x264",
+   "evidence": "cos=1.00000"
+  },
+  {
+   "a": "event_normal__Normal_Videos_401_x264",
+   "b": "test_normal__Normal_Videos_401_x264",
+   "evidence": "cos=1.00000"
+  },
+  {
+   "a": "event_normal__Normal_Videos_417_x264",
+   "b": "test_normal__Normal_Videos_417_x264",
+   "evidence": "cos=1.00000"
+  },
+  {
+   "a": "event_normal__Normal_Videos_439_x264",
+   "b": "test_normal__Normal_Videos_439_x264",
+   "evidence": "cos=1.00000"
+  },
+  {
+   "a": "event_normal__Normal_Videos_452_x264",
+   "b": "test_normal__Normal_Videos_452_x264",
+   "evidence": "cos=1.00000"
+  },
+  {
+   "a": "event_normal__Normal_Videos_453_x264",
+   "b": "test_normal__Normal_Videos_453_x264",
+   "evidence": "cos=1.00000"
+  },
+  {
+   "a": "event_normal__Normal_Videos_478_x264",
+   "b": "test_normal__Normal_Videos_478_x264",
+   "evidence": "cos=1.00000"
+  },
+  {
+   "a": "event_normal__Normal_Videos_576_x264",
+   "b": "test_normal__Normal_Videos_576_x264",
+   "evidence": "cos=1.00000"
+  },
+  {
+   "a": "event_normal__Normal_Videos_597_x264",
+   "b": "test_normal__Normal_Videos_597_x264",
+   "evidence": "cos=1.00000"
+  },
+  {
+   "a": "event_normal__Normal_Videos_597_x264",
+   "b": "train_normal__Normal_Videos221_x264",
+   "evidence": "cos=1.00000"
+  },
+  {
+   "a": "event_normal__Normal_Videos_603_x264",
+   "b": "test_normal__Normal_Videos_603_x264",
+   "evidence": "cos=1.00000"
+  },
+  {
+   "a": "event_normal__Normal_Videos_606_x264",
+   "b": "test_normal__Normal_Videos_606_x264",
+   "evidence": "cos=1.00000"
+  },
+  {
+   "a": "event_normal__Normal_Videos_621_x264",
+   "b": "test_normal__Normal_Videos_621_x264",
+   "evidence": "cos=1.00000"
+  },
+  {
+   "a": "event_normal__Normal_Videos_634_x264",
+   "b": "test_normal__Normal_Videos_634_x264",
+   "evidence": "cos=1.00000"
+  },
+  {
+   "a": "event_normal__Normal_Videos_641_x264",
+   "b": "test_normal__Normal_Videos_641_x264",
+   "evidence": "cos=1.00000"
+  },
+  {
+   "a": "event_normal__Normal_Videos_656_x264",
+   "b": "test_normal__Normal_Videos_656_x264",
+   "evidence": "cos=1.00000"
+  },
+  {
+   "a": "event_normal__Normal_Videos_696_x264",
+   "b": "test_normal__Normal_Videos_696_x264",
+   "evidence": "cos=1.00000"
+  },
+  {
+   "a": "event_normal__Normal_Videos_704_x264",
+   "b": "test_normal__Normal_Videos_704_x264",
+   "evidence": "cos=1.00000"
+  },
+  {
+   "a": "event_normal__Normal_Videos_722_x264",
+   "b": "test_normal__Normal_Videos_722_x264",
+   "evidence": "cos=1.00000"
+  },
+  {
+   "a": "event_normal__Normal_Videos_745_x264",
+   "b": "test_normal__Normal_Videos_745_x264",
+   "evidence": "cos=1.00000"
+  },
+  {
+   "a": "event_normal__Normal_Videos_758_x264",
+   "b": "test_normal__Normal_Videos_758_x264",
+   "evidence": "cos=1.00000"
+  },
+  {
+   "a": "event_normal__Normal_Videos_781_x264",
+   "b": "test_normal__Normal_Videos_781_x264",
+   "evidence": "cos=1.00000"
+  },
+  {
+   "a": "event_normal__Normal_Videos_798_x264",
+   "b": "test_normal__Normal_Videos_798_x264",
+   "evidence": "cos=1.00000"
+  },
+  {
+   "a": "event_normal__Normal_Videos_801_x264",
+   "b": "test_normal__Normal_Videos_801_x264",
+   "evidence": "cos=1.00000"
+  },
+  {
+   "a": "event_normal__Normal_Videos_828_x264",
+   "b": "test_normal__Normal_Videos_828_x264",
+   "evidence": "cos=1.00000"
+  },
+  {
+   "a": "event_normal__Normal_Videos_831_x264",
+   "b": "test_normal__Normal_Videos_831_x264",
+   "evidence": "cos=1.00000"
+  },
+  {
+   "a": "event_normal__Normal_Videos_877_x264",
+   "b": "test_normal__Normal_Videos_877_x264",
+   "evidence": "cos=1.00000"
+  },
+  {
+   "a": "event_normal__Normal_Videos_881_x264",
+   "b": "test_normal__Normal_Videos_881_x264",
+   "evidence": "cos=1.00000"
+  },
+  {
+   "a": "event_normal__Normal_Videos_885_x264",
+   "b": "test_normal__Normal_Videos_885_x264",
+   "evidence": "cos=1.00000"
+  },
+  {
+   "a": "event_normal__Normal_Videos_892_x264",
+   "b": "test_normal__Normal_Videos_892_x264",
+   "evidence": "cos=1.00000"
+  },
+  {
+   "a": "event_normal__Normal_Videos_905_x264",
+   "b": "test_normal__Normal_Videos_905_x264",
+   "evidence": "cos=1.00000"
+  },
+  {
+   "a": "event_normal__Normal_Videos_912_x264",
+   "b": "test_normal__Normal_Videos_912_x264",
+   "evidence": "cos=1.00000"
+  },
+  {
+   "a": "event_normal__Normal_Videos_913_x264",
+   "b": "test_normal__Normal_Videos_913_x264",
+   "evidence": "cos=1.00000"
+  },
+  {
+   "a": "event_normal__Normal_Videos_914_x264",
+   "b": "test_normal__Normal_Videos_914_x264",
+   "evidence": "cos=1.00000"
+  },
+  {
+   "a": "event_normal__Normal_Videos_929_x264",
+   "b": "test_normal__Normal_Videos_929_x264",
+   "evidence": "cos=1.00000"
+  },
+  {
+   "a": "test_normal__Normal_Videos_050_x264",
+   "b": "train_normal__Normal_Videos624_x264",
+   "evidence": "cos=0.99755"
+  },
+  {
+   "a": "test_normal__Normal_Videos_597_x264",
+   "b": "train_normal__Normal_Videos221_x264",
+   "evidence": "cos=1.00000"
+  },
+  {
+   "a": "test_normal__Normal_Videos_894_x264",
+   "b": "train_normal__Normal_Videos654_x264",
+   "evidence": "cos=1.00000"
+  },
+  {
+   "a": "test_normal__Normal_Videos_936_x264",
+   "b": "test_normal__Normal_Videos_937_x264",
+   "evidence": "cos=1.00000"
+  },
+  {
+   "a": "train_normal__Normal_Videos026_x264",
+   "b": "train_normal__Normal_Videos596_x264",
+   "evidence": "cos=0.99864"
+  },
+  {
+   "a": "train_normal__Normal_Videos035_x264",
+   "b": "train_normal__Normal_Videos579_x264",
+   "evidence": "cos=1.00000"
+  },
+  {
+   "a": "train_normal__Normal_Videos113_x264",
+   "b": "train_normal__Normal_Videos364_x264",
+   "evidence": "cos=0.99951"
+  }
+ ]
+}

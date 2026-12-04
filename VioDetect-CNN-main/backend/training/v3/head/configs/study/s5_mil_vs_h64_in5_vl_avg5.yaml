@@ -1,0 +1,4 @@
+# s4 + average the weights of the 5 best epochs
+backbones: [videomae, siglip]
+model: {type: mil, hidden: 64, attn_hidden: 32, input_dropout: 0.5}
+train: {ensemble_k: 4, select: val_loss, avg_top_k: 5}

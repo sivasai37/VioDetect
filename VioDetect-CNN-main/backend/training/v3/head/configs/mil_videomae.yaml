@@ -1,0 +1,3 @@
+# Temporal MIL head on VideoMAE-B (K400) segment embeddings. Primary Phase 3 model.
+backbones: [videomae]
+model: {type: mil, hidden: 128, attn_hidden: 64, temporal_kernel: 3, dropout: 0.5, input_dropout: 0.2}

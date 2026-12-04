@@ -1,0 +1,4 @@
+# Backbone contribution: VideoMAE-only linear probe (same ensemble/OOF protocol as b1)
+backbones: [videomae]
+model: {type: linear, dropout: 0.5}
+train: {ensemble_k: 4, mil_weight: 0.0}

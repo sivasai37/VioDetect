@@ -1,0 +1,4 @@
+# Backbone contribution: SigLIP-only linear probe
+backbones: [siglip]
+model: {type: linear, dropout: 0.5}
+train: {ensemble_k: 4, mil_weight: 0.0}

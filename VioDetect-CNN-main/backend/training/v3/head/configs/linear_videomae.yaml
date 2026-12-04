@@ -1,0 +1,4 @@
+# Overfitting yardstick: mean-pooled VideoMAE embedding + one linear layer (no temporal modelling).
+backbones: [videomae]
+model: {type: linear, dropout: 0.5}
+train: {mil_weight: 0.0}

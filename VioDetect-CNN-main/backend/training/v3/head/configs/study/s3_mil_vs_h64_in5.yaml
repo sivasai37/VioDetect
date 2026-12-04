@@ -1,0 +1,4 @@
+# s2 + stronger input dropout (0.5)
+backbones: [videomae, siglip]
+model: {type: mil, hidden: 64, attn_hidden: 32, input_dropout: 0.5}
+train: {ensemble_k: 4}

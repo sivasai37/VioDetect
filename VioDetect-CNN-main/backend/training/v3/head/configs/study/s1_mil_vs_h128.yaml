@@ -1,0 +1,4 @@
+# Reference: current best (MIL VideoMAE+SigLIP), 4-member ensemble, OOF validation
+backbones: [videomae, siglip]
+model: {type: mil, hidden: 128, input_dropout: 0.3}
+train: {ensemble_k: 4}

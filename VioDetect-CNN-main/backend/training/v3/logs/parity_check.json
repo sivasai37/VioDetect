@@ -1,0 +1,132 @@
+{
+ "cos_pass_threshold": 0.99,
+ "videos": {
+  "Assault050_x264": {
+   "videomae": {
+    "meta_equal": true,
+    "fps_a": 30.0,
+    "fps_b": 30.0,
+    "decode_backend": [
+     "decord",
+     "decord"
+    ],
+    "cos_min": 0.9999994039535522,
+    "cos_mean": 0.9999995827674866,
+    "rel_l2": 0.0009759861859492958,
+    "k400_top1_agree": 1.0,
+    "pass": true
+   },
+   "siglip": {
+    "meta_equal": true,
+    "fps_a": 30.0,
+    "fps_b": 30.0,
+    "decode_backend": [
+     "decord",
+     "decord"
+    ],
+    "cos_min": 0.9999979734420776,
+    "cos_mean": 0.9999991655349731,
+    "rel_l2": 0.001276155817322433,
+    "pass": true
+   },
+   "xclip": {
+    "meta_equal": true,
+    "fps_a": 30.0,
+    "fps_b": 30.0,
+    "decode_backend": [
+     "decord",
+     "decord"
+    ],
+    "seg_logit_max_abs_diff": 0.046875,
+    "seg_argmax_agree": 0.96875,
+    "video_argmax_equal": true,
+    "pass": true
+   }
+  },
+  "Explosion016_x264": {
+   "videomae": {
+    "meta_equal": true,
+    "fps_a": 30.0,
+    "fps_b": 30.0,
+    "decode_backend": [
+     "decord",
+     "decord"
+    ],
+    "cos_min": 0.9999995231628418,
+    "cos_mean": 0.9999997019767761,
+    "rel_l2": 0.0007710465579293668,
+    "k400_top1_agree": 1.0,
+    "pass": true
+   },
+   "siglip": {
+    "meta_equal": true,
+    "fps_a": 30.0,
+    "fps_b": 30.0,
+    "decode_backend": [
+     "decord",
+     "decord"
+    ],
+    "cos_min": 0.9999990463256836,
+    "cos_mean": 0.9999995231628418,
+    "rel_l2": 0.0009614924201741815,
+    "pass": true
+   },
+   "xclip": {
+    "meta_equal": true,
+    "fps_a": 30.0,
+    "fps_b": 30.0,
+    "decode_backend": [
+     "decord",
+     "decord"
+    ],
+    "seg_logit_max_abs_diff": 0.03125,
+    "seg_argmax_agree": 1.0,
+    "video_argmax_equal": true,
+    "pass": true
+   }
+  },
+  "Vandalism006_x264": {
+   "videomae": {
+    "meta_equal": true,
+    "fps_a": 30.0,
+    "fps_b": 30.0,
+    "decode_backend": [
+     "decord",
+     "decord"
+    ],
+    "cos_min": 0.9999985694885254,
+    "cos_mean": 0.9999995231628418,
+    "rel_l2": 0.0010655586374923587,
+    "k400_top1_agree": 1.0,
+    "pass": true
+   },
+   "siglip": {
+    "meta_equal": true,
+    "fps_a": 30.0,
+    "fps_b": 30.0,
+    "decode_backend": [
+     "decord",
+     "decord"
+    ],
+    "cos_min": 0.9999991059303284,
+    "cos_mean": 0.9999995231628418,
+    "rel_l2": 0.000988141866400838,
+    "pass": true
+   },
+   "xclip": {
+    "meta_equal": true,
+    "fps_a": 30.0,
+    "fps_b": 30.0,
+    "decode_backend": [
+     "decord",
+     "decord"
+    ],
+    "seg_logit_max_abs_diff": 0.03125,
+    "seg_argmax_agree": 0.96875,
+    "video_argmax_equal": true,
+    "pass": true
+   }
+  }
+ },
+ "all_pass": true
+}

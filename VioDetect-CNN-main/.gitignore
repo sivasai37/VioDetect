@@ -67,6 +67,11 @@ huggingface_cache/
 hf_cache/
 torch_cache/
 
+# v3 data caches (re-derivable; the committed record is data/manifest.json)
+backend/training/v3/data/archives/
+backend/training/v3/data/download_state.json
+backend/training/v3/data/hub_listing.json
+
 # Logs
 *.log
 

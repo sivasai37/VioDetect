@@ -1,0 +1,4 @@
+# Backbone contribution: SigLIP-only MIL head
+backbones: [siglip]
+model: {type: mil, hidden: 128, input_dropout: 0.3}
+train: {ensemble_k: 4}

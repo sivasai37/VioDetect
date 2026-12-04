@@ -1,0 +1,4 @@
+# s1 + smaller head (hidden 64)
+backbones: [videomae, siglip]
+model: {type: mil, hidden: 64, attn_hidden: 32, input_dropout: 0.3}
+train: {ensemble_k: 4}

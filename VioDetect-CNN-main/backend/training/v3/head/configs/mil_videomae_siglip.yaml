@@ -1,0 +1,3 @@
+# Same head on VideoMAE + SigLIP2 (concatenated, 1536-d): does appearance help motion features?
+backbones: [videomae, siglip]
+model: {type: mil, hidden: 128, attn_hidden: 64, temporal_kernel: 3, dropout: 0.5, input_dropout: 0.3}
