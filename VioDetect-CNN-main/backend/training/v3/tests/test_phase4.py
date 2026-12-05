@@ -134,3 +134,51 @@ def ar_feature_dir(tmp_path_factory):
     ids = sorted(ucf_splits.load_ar_folds())
     write_fake_features(root, ids)
     return root, ids
+
+
+# ---------------------------------------------------------------------------
+# Distillation (Phase 4.3 deployment)
+# ---------------------------------------------------------------------------
+
+def test_augment_crops_aux_targets_with_the_features():
+    from training.v3.head.train_head import augment
+    x = torch.arange(32.0)[None, :, None].repeat(4, 1, 3)          # feature value = segment index
+    aux = torch.arange(32.0)[None, :].repeat(4, 1)
+    xa, mask, auxa = augment(x, {"crop_min": 0.5, "seg_drop": 0.2, "noise": 0.0}, torch.ones(3), 3,
+                             torch.Generator().manual_seed(0), aux=aux)
+    assert torch.equal(xa[..., 0], auxa) and not torch.equal(auxa, aux)
+
+
+def test_distilled_student_trains_and_teacher_guards(ar_feature_dir, tmp_path):
+    """Teacher MIL run -> out-of-fold soft targets -> student with KD + segment loss; leakage guards fire."""
+    from training.v3.head import train_head
+    from training.v3.head.distill import teacher_targets
+    root, _ = ar_feature_dir
+    runs = tmp_path / "runs"
+    common = ["--features-dir", str(root), "--runs-dir", str(runs), "--folds", "1", "--epochs", "8", "--device", "cpu"]
+    (tmp_path / "teacher.yaml").write_text("backbones: [videomae]\nmodel: {type: mil, hidden: 16}\n"
+                                           "train: {ensemble_k: 2}\n")
+    train_head.main(["--config", str(tmp_path / "teacher.yaml"), "--exp-name", "teach"] + common)
+    (tmp_path / "student.yaml").write_text(
+        "backbones: [siglip]\nmodel: {type: mil, hidden: 16}\n"
+        "train: {ensemble_k: 2, distill: {teacher: teach, alpha: 0.5, temperature: 2.0, seg_weight: 0.5}}\n")
+    s = train_head.main(["--config", str(tmp_path / "student.yaml"), "--exp-name", "stud"] + common)
+    assert np.isfinite(s["test"]["model"]["macro_f1"]["mean"])
+    assert "distill (member): " in (runs / "stud" / "train.log").read_text(encoding="utf-8")
+
+    split = json.loads((runs / "teach" / "fold1" / "split.json").read_text(encoding="utf-8"))
+    pool = sorted({v for tr, _ in split["members"] for v in tr})
+    t = teacher_targets(runs / "teach" / "fold1", root, pool[:20], split["test"], torch.device("cpu"), log=print)
+    assert len(t) == 20 and abs(float(t[pool[0]]["probs"].sum()) - 1) < 1e-4 and t[pool[0]]["seg"].shape == (T,)
+    with pytest.raises(ValueError, match="trained on"):        # student test inside the teacher's pool
+        teacher_targets(runs / "teach" / "fold1", root, pool[:5], pool[:1], torch.device("cpu"))
+    with pytest.raises(ValueError, match="no out-of-fold"):    # asking for targets on a test video
+        teacher_targets(runs / "teach" / "fold1", root, split["test"][:2], [], torch.device("cpu"))
+
+    # member mode (default): teacher member m -> student member m; refuses a teacher that saw m's validation
+    from training.v3.head.distill import member_targets
+    tm = member_targets(runs / "teach" / "fold1", root, split["members"], split["test"], torch.device("cpu"))
+    assert [set(t) for t in tm] == [set(tr) for tr, _ in split["members"]]
+    swapped = [split["members"][1], split["members"][0]]          # student validation = teacher member 0's training
+    with pytest.raises(ValueError, match="validation"):
+        member_targets(runs / "teach" / "fold1", root, swapped, split["test"], torch.device("cpu"))

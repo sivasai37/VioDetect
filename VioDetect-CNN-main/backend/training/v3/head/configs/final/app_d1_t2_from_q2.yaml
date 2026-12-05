@@ -1,0 +1,8 @@
+# Phase 4.3 deployment: SigLIP2-B text-init MIL student (as app_fast_t2_siglip) distilled from app_q2_mil_so400m.
+# d1: alpha 0.5, segment-timeline distillation on
+# Soft targets: mode oof (teacher member that held each video out). Anomaly_Test never seen, BUT the student's
+# validation is optimistic in this mode (teacher members trained on it) -- see distill.py; use mode: member.
+backbones: [siglip]
+model: {type: text_mil, text_backbone: siglip, hidden: 128, input_dropout: 0.3, pullback: 1.0}
+train: {ensemble_k: 4, eval_segments: [16, 8], distill: {teacher: app_q2_mil_so400m, alpha: 0.5, temperature: 2.0, seg_weight: 0.5, mode: oof}}
+split: {protocol: final}

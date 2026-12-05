@@ -76,7 +76,10 @@ DEFAULTS = {
     "train": {"epochs": 150, "batch_size": 32, "lr": 1.0e-3, "weight_decay": 0.05, "warmup_epochs": 5,
               "patience": 25, "label_smoothing": 0.1, "class_weights": "balanced", "mil_weight": 0.5,
               "mil_topk": 3, "grad_clip": 1.0, "select": "macro_f1", "avg_top_k": 1, "ensemble_k": 1,
-              "eval_segments": []},
+              "eval_segments": [],
+              # knowledge distillation from a finished teacher run (see distill.py), e.g.
+              # {teacher: app_q2_mil_so400m, alpha: 0.5, temperature: 2.0, seg_weight: 0.5, mode: member}
+              "distill": None},
     "augment": {"crop_min": 0.5, "seg_drop": 0.1, "noise": 0.05},
     "split": {"protocol": "ar", "folds": [1, 2, 3, 4], "val_frac": 0.15},
     "seed": SEED,
@@ -128,8 +131,12 @@ def resolve_config(args) -> dict:
 # Augmentation (training only, on cached features)
 # ---------------------------------------------------------------------------
 
-def augment(x: torch.Tensor, aug: dict, feat_std: torch.Tensor, min_valid: int, gen: torch.Generator):
-    """Random temporal crop (re-sampled to T), segment dropout and feature noise. Returns (x, mask)."""
+def augment(x: torch.Tensor, aug: dict, feat_std: torch.Tensor, min_valid: int, gen: torch.Generator,
+            aux: torch.Tensor = None):
+    """Random temporal crop (re-sampled to T), segment dropout and feature noise. Returns (x, mask).
+
+    ``aux`` ([B, T], e.g. a teacher's per-segment targets) gets the same temporal crop; then (x, mask, aux).
+    """
     B, T, _ = x.shape
     dev = x.device
     if aug["crop_min"] < 1.0:
@@ -138,11 +145,13 @@ def augment(x: torch.Tensor, aug: dict, feat_std: torch.Tensor, min_valid: int, 
         start = (torch.rand(B, generator=gen) * (T - L + 1).float()).long()
         idx = start[:, None] + (torch.arange(T)[None, :] * L[:, None]) // T          # [B, T] in [start, start+L)
         x = torch.gather(x, 1, idx.to(dev)[..., None].expand_as(x))
+        if aux is not None:
+            aux = torch.gather(aux, 1, idx.to(aux.device))
     mask = torch.rand(B, T, generator=gen) >= aug["seg_drop"]
     mask[mask.sum(1) < min_valid] = True
     if aug["noise"] > 0:
         x = x + aug["noise"] * feat_std.to(dev) * torch.randn(x.shape, generator=gen).to(dev)
-    return x, mask.to(dev)
+    return (x, mask.to(dev)) if aux is None else (x, mask.to(dev), aux)
 
 
 def subsample_index(T: int, k: int) -> list:
@@ -156,9 +165,23 @@ def subsample_index(T: int, k: int) -> list:
 # Loss / prediction
 # ---------------------------------------------------------------------------
 
-def compute_loss(out: dict, y: torch.Tensor, mask: torch.Tensor, cfg: dict, class_w: torch.Tensor):
+def compute_loss(out: dict, y: torch.Tensor, mask: torch.Tensor, cfg: dict, class_w: torch.Tensor,
+                 teacher: dict = None):
+    """Cross-entropy (+ MIL anomaly loss). With ``teacher`` ({"probs": [B, C], "seg": [B, T]}) and
+    ``train.distill``: (1 - alpha) * CE + alpha * T^2 * KL(teacher_T || student_T)
+    + seg_weight * BCE(student segment anomaly logits, teacher segment anomaly probs) over valid segments."""
     t = cfg["train"]
     loss = F.cross_entropy(out["video_logits"], y, weight=class_w, label_smoothing=t["label_smoothing"])
+    d = t.get("distill")
+    if teacher is not None and d:
+        T, a = float(d.get("temperature", 2.0)), float(d.get("alpha", 0.5))
+        target = torch.softmax(torch.log(teacher["probs"].clamp_min(1e-8)) / T, -1)
+        kd = F.kl_div(F.log_softmax(out["video_logits"] / T, -1), target, reduction="batchmean") * T * T
+        loss = (1 - a) * loss + a * kd
+        sw = float(d.get("seg_weight", 0.0))
+        if sw > 0:
+            bce = F.binary_cross_entropy_with_logits(out["seg_anomaly"], teacher["seg"], reduction="none")
+            loss = loss + sw * (bce * mask).sum() / mask.sum().clamp_min(1)
     if t["mil_weight"] > 0:
         video_anom = masked_topk_mean(out["seg_anomaly"], mask, t["mil_topk"])
         loss = loss + t["mil_weight"] * F.binary_cross_entropy_with_logits(video_anom, (y != NORMAL_INDEX).float())
@@ -204,13 +227,20 @@ def summarize(y: np.ndarray, pred: dict) -> dict:
 # One ensemble member
 # ---------------------------------------------------------------------------
 
-def train_member(bank, tr_ids, va_ids, cfg: dict, out_dir: Path, device, log, seed: int) -> dict:
+def train_member(bank, tr_ids, va_ids, cfg: dict, out_dir: Path, device, log, seed: int,
+                 teacher: dict = None) -> dict:
+    """``teacher``: video -> {"probs", "seg"} soft targets (distill.py); used for training videos only."""
     out_dir.mkdir(parents=True, exist_ok=True)
     seed_everything(seed)
     gen = torch.Generator().manual_seed(seed)
     t = cfg["train"]
 
     x_tr, y_tr = bank.x[bank.indices(tr_ids)], bank.labels[bank.indices(tr_ids)]
+    if teacher is not None:
+        tp_tr = torch.from_numpy(np.stack([teacher[v]["probs"] for v in tr_ids]))
+        ts_tr = torch.from_numpy(np.stack([teacher[v]["seg"] for v in tr_ids]))
+        if ts_tr.shape[1] != x_tr.shape[1]:
+            raise ValueError(f"teacher has {ts_tr.shape[1]} segments, student features {x_tr.shape[1]}")
     x_va, y_va = bank.x[bank.indices(va_ids)], bank.labels[bank.indices(va_ids)]
     feat_std = x_tr.reshape(-1, x_tr.shape[-1]).std(0)
 
@@ -247,9 +277,14 @@ def train_member(bank, tr_ids, va_ids, cfg: dict, out_dir: Path, device, log, se
         run_loss, n_seen = 0.0, 0
         for b in range(0, len(perm), t["batch_size"]):
             bi = perm[b:b + t["batch_size"]]
-            xb, mask = augment(x_tr[bi], cfg["augment"], feat_std, t["mil_topk"], gen)
+            tb = None
+            if teacher is not None:
+                xb, mask, seg_t = augment(x_tr[bi], cfg["augment"], feat_std, t["mil_topk"], gen, aux=ts_tr[bi])
+                tb = {"probs": tp_tr[bi].to(device), "seg": seg_t.to(device)}
+            else:
+                xb, mask = augment(x_tr[bi], cfg["augment"], feat_std, t["mil_topk"], gen)
             xb, mask, yb = xb.to(device), mask.to(device), y_tr[bi].to(device)
-            loss = compute_loss(model(xb, mask), yb, mask, cfg, class_w)
+            loss = compute_loss(model(xb, mask), yb, mask, cfg, class_w, teacher=tb)
             if hasattr(model, "extra_loss"):            # e.g. L2 pull-back of a text-initialised classifier
                 loss = loss + model.extra_loss()
             opt.zero_grad(set_to_none=True)
@@ -310,7 +345,7 @@ def train_member(bank, tr_ids, va_ids, cfg: dict, out_dir: Path, device, log, se
 # One fold (= one official split, possibly an ensemble of members)
 # ---------------------------------------------------------------------------
 
-def train_fold(bank, split: dict, cfg: dict, out_dir: Path, device, log) -> dict:
+def train_fold(bank, split: dict, cfg: dict, out_dir: Path, device, log, teacher: dict = None) -> dict:
     out_dir.mkdir(parents=True, exist_ok=True)
     members = split["members"]
     test_ids = split["test"]
@@ -324,7 +359,8 @@ def train_fold(bank, split: dict, cfg: dict, out_dir: Path, device, log) -> dict
         mdir = out_dir if len(members) == 1 else out_dir / f"member{m}"
         if len(members) > 1:
             log(f" member {m + 1}/{len(members)}")
-        r = train_member(bank, tr_ids, va_ids, cfg, mdir, device, log, seed=cfg["seed"] + m)
+        t_m = teacher[m] if isinstance(teacher, list) else teacher       # member mode: one dict per member
+        r = train_member(bank, tr_ids, va_ids, cfg, mdir, device, log, seed=cfg["seed"] + m, teacher=t_m)
         test_preds.append(predict(r["model"], x_test, cfg, device))
         for k in seg_ks:
             test_preds_k[k].append(predict(r["model"], x_test[:, subsample_index(x_test.shape[1], k)], cfg, device))
@@ -614,7 +650,21 @@ def main(argv=None) -> dict:
         log(f"{key}: train {len(split['train'])} val {len(split['val'])} test {len(split['test'])} | missing "
             f"features train {split['missing']['train']} test {split['missing']['test']} | purged "
             f"{ {k: len(v) for k, v in split['purged'].items()} }")
-        r = train_fold(bank, split, cfg, fold_dir, device, log)
+        teacher = None
+        d = cfg["train"].get("distill")
+        if d:
+            from training.v3.head import distill
+            tdir = Path(args.runs_dir) / d["teacher"] / key
+            mode = d.get("mode", "member")
+            if mode == "member":
+                teacher = distill.member_targets(tdir, Path(args.features_dir), split["members"], split["test"],
+                                                 device, log)
+            elif mode == "oof":
+                pool = sorted({v for tr, _ in split["members"] for v in tr})
+                teacher = distill.teacher_targets(tdir, Path(args.features_dir), pool, split["test"], device, log)
+            else:
+                raise ValueError(f"train.distill.mode must be 'member' or 'oof', not {mode!r}")
+        r = train_fold(bank, split, cfg, fold_dir, device, log, teacher=teacher)
         m, xc = r["test"]["model"], r["test"].get("xclip_zeroshot")
         extra = f" | V2 acc {r['test']['v2']['accuracy']:.3f}" if "v2" in r["test"] else ""
         log(f"{key} TEST: acc {m['accuracy']:.3f} macro-F1 {m['macro_f1']:.3f} bin-AUC {m['binary']['roc_auc']} "

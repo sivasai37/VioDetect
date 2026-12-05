@@ -250,3 +250,55 @@ On the Kaggle T4, so400m used 21.7× the GPU time of SigLIP2-B: median 6.76 s ag
 | s1 (VideoMAE + SigLIP2-B) | ~65 s | ~33 s | ~16 s |
 | q1 / q2 (so400m only) | ~7 min | ~3.5 min | ~1.7 min |
 | q3 (VideoMAE + so400m) | ~8 min | ~4 min | ~2 min |
+
+## 4.3 Deployment: distilling q2 into a fast SigLIP2-B head
+
+**Goal.** Get a head that runs at t2's speed (SigLIP2-B only, with the MIL timeline) by training it to copy `app_q2_mil_so400m`. The teacher is applied to training videos only; Anomaly_Test is never seen by the teacher or by the target-making code.
+
+**Student.** Same architecture as `app_fast_t2_siglip`: a text-initialised MIL head on SigLIP2-B, 4 members, final protocol.
+
+**Loss** (`head/distill.py` plus `train.distill` in `train_head.py`):
+
+(1 − α)·CE(hard label) + α·T²·KL(teacher ‖ student at temperature T = 2) + w_seg·BCE(student segment anomaly, teacher segment anomaly)
+
+The last term copies q2's timeline. The teacher's segment targets are cropped together with the features during augmentation.
+
+**Runs:**
+
+| run | α | w_seg |
+|---|---|---|
+| d1 | 0.5 | 0.5 |
+| d2 | 0.8 | 0.5 |
+| d3 | 0.5 | 0 (ablation: no timeline copying) |
+
+**Validation leak, found after the runs.** d1–d3 used `mode: oof`: each training video's target came from the teacher member that held that video out. Those teacher members had trained on the student's own validation videos. Because the partitions are identical, all 3 source teachers of each student member saw its validation set. Their knowledge of those labels reached the student through the soft targets.
+
+As a result, **the student validation scores below are optimistic and are not a fair basis for choosing among d1–d3, or for comparing with t2 and q2.** Anomaly_Test is unaffected. Since then, `distill.py` defaults to `mode: member`: student member m learns only from teacher member m, which never saw student member m's validation videos (checked in code and in a test). d1–d3 are kept, reproducible with `mode: oof`.
+
+### Anomaly_Test (290 videos, held out)
+
+| model | features at inference | val macro-F1 | acc | macro-F1 | top-3 | group acc | binary AUC | frame AUC |
+|---|---|---|---|---|---|---|---|---|
+| app_fast_t2_siglip | SigLIP2-B | 0.470 | 0.655 | 0.317 | 0.824 | 0.710 | 0.966 | 0.817 |
+| app_d1_t2_from_q2 (α 0.5, timeline) | SigLIP2-B | 0.578 ⚠ | 0.652 | 0.330 | 0.810 | 0.703 | 0.966 | 0.845 |
+| app_d2_t2_from_q2 (α 0.8, timeline) | SigLIP2-B | 0.591 ⚠ | 0.634 | 0.326 | 0.807 | 0.693 | 0.962 | 0.845 |
+| app_d3_t2_from_q2 (α 0.5, no timeline) | SigLIP2-B | 0.576 ⚠ | 0.641 | 0.329 | 0.831 | 0.690 | 0.966 | 0.811 |
+| app_q2_mil_so400m (teacher) | so400m | 0.541 | 0.721 | 0.431 | 0.886 | 0.776 | 0.984 | 0.879 |
+
+⚠ = optimistic validation (oof mode, see above).
+
+At 16 and 8 segments the students change by at most ±0.015 macro-F1 (d1 at 8 segments: 0.344), and frame AUC drops by at most 0.018 (d3 at 8 segments).
+
+Findings:
+- **The timeline transfers.** Frame AUC rises from 0.817 (t2) to 0.845 with timeline copying (d1, d2). Without it, d3 stays at 0.811.
+- **Class accuracy barely transfers.** Macro-F1 goes from 0.317 to 0.326–0.330, and group accuracy is slightly lower (0.69–0.70 against 0.71). Shooting stays at 0–1 of 23. The student is limited by what SigLIP2-B features can separate, not by its labels.
+- **Choosing among d1–d3 doesn't matter much.** Their test results are within noise of each other, and their validation is biased. If a distilled model is used, d1 is the natural choice: the plain α = 0.5 design with timeline copying.
+
+### Speed on the MX450, per uploaded video
+
+All students run on SigLIP2-B features only, like t2. Times are scaled from the measured 19 s for 32 segments; the head itself takes milliseconds.
+
+| mode | model | 32 seg | 16 seg | 8 seg |
+|---|---|---|---|---|
+| fast | t2 or a distilled student | ~19 s | ~10 s | ~5 s |
+| accurate (optional) | q2 (so400m), **estimate**, not measured | ~7 min | ~3.5 min | ~1.7 min |
