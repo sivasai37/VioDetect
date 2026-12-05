@@ -60,7 +60,7 @@ class TemporalMILHead(nn.Module):
         w = torch.softmax(a, dim=1)
         pooled = torch.einsum("bt,bth->bh", w, h)
         return {"video_logits": self.classifier(pooled), "seg_logits": self.classifier(h),
-                "seg_anomaly": self.anomaly(h).squeeze(-1), "attention": w}
+                "seg_anomaly": self.anomaly(h).squeeze(-1), "attention": w, "pooled": pooled}
 
 
 class LinearProbe(nn.Module):
@@ -79,8 +79,9 @@ class LinearProbe(nn.Module):
         # No separate anomaly unit: segment anomaly logit = log-odds of "not Normal".
         others = torch.cat([seg_logits[..., :self.normal_index], seg_logits[..., self.normal_index + 1:]], -1)
         seg_anomaly = others.logsumexp(-1) - seg_logits[..., self.normal_index]
-        return {"video_logits": self.classifier(self.drop(self.norm(pooled))), "seg_logits": seg_logits,
-                "seg_anomaly": seg_anomaly, "attention": m.squeeze(-1) / m.sum(1).clamp(min=1)}
+        pooled = self.norm(pooled)
+        return {"video_logits": self.classifier(self.drop(pooled)), "seg_logits": seg_logits,
+                "seg_anomaly": seg_anomaly, "attention": m.squeeze(-1) / m.sum(1).clamp(min=1), "pooled": pooled}
 
 
 # ---------------------------------------------------------------------------
@@ -171,7 +172,7 @@ class TextInitLinear(_TextHeadBase):
         seg_logits = self.cls(z)
         return {"video_logits": self.cls(pooled), "seg_logits": seg_logits,
                 "seg_anomaly": _not_normal_log_odds(seg_logits, self.normal_index),
-                "attention": m.squeeze(-1) / m.sum(1).clamp(min=1)}
+                "attention": m.squeeze(-1) / m.sum(1).clamp(min=1), "pooled": pooled}
 
 
 class TextInitMIL(_TextHeadBase):
@@ -216,7 +217,7 @@ class TextInitMIL(_TextHeadBase):
         pooled = F.normalize(torch.einsum("bt,btd->bd", w, e), dim=-1)
         seg_logits = self.cls(F.normalize(e, dim=-1))
         return {"video_logits": self.cls(pooled), "seg_logits": seg_logits,
-                "seg_anomaly": self.anomaly(h).squeeze(-1), "attention": w}
+                "seg_anomaly": self.anomaly(h).squeeze(-1), "attention": w, "pooled": pooled}
 
 
 MODELS = {"mil": TemporalMILHead, "linear": LinearProbe, "text_linear": TextInitLinear, "text_mil": TextInitMIL}
@@ -224,9 +225,12 @@ TEXT_MODELS = ("text_linear", "text_mil")
 
 
 def build_model(model_cfg: dict, in_dim: int, num_classes: int, normal_index: int, layout=None) -> nn.Module:
-    """``layout``: [(backbone, dim), ...] in input order; needed by the text-initialised heads."""
+    """``layout``: [(backbone, dim), ...] in input order; needed by the text-initialised heads.
+    ``hier: true`` wraps the head in a group -> class head (hier.py, Phase 5 d)."""
     cfg = dict(model_cfg)
     kind = cfg.pop("type")
+    hier = cfg.pop("hier", False)
+    group_dropout = cfg.pop("group_dropout", 0.0)
     if kind == "linear":
         cfg["normal_index"] = normal_index
     if kind in TEXT_MODELS:
@@ -236,7 +240,15 @@ def build_model(model_cfg: dict, in_dim: int, num_classes: int, normal_index: in
             raise ValueError(f"model type {kind} needs the feature layout")
         text = load_text_embeddings(BACKBONE_DIRS[cfg.get("text_backbone", "siglip")])
         cfg.update(normal_index=normal_index, layout=layout, text=text)
-    return MODELS[kind](in_dim=in_dim, num_classes=num_classes, **cfg)
+    model = MODELS[kind](in_dim=in_dim, num_classes=num_classes, **cfg)
+    if hier:
+        from training.v3.head.hier import HierarchicalHead
+        was = model.training
+        with torch.no_grad():
+            pooled_dim = model.eval()(torch.zeros(1, 2, in_dim))["pooled"].shape[-1]
+        model.train(was)
+        model = HierarchicalHead(model, pooled_dim, dropout=group_dropout)
+    return model
 
 
 def count_parameters(model: nn.Module) -> int:

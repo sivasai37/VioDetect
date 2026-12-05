@@ -1,0 +1,4 @@
+# Phase 5 (d): t2 (text-init MIL on SigLIP2-B) with a group -> class head (hier.py)
+backbones: [siglip]
+model: {type: text_mil, text_backbone: siglip, hidden: 128, input_dropout: 0.3, pullback: 1.0, hier: true}
+train: {ensemble_k: 4, eval_segments: [16, 8]}

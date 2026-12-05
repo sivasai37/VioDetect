@@ -29,17 +29,10 @@ import numpy as np  # noqa: E402
 from sklearn.metrics import f1_score, roc_auc_score  # noqa: E402
 
 from utils.constants import CLASS_NAMES  # noqa: E402
+from training.v3.head.groups import GROUP_NAMES, group  # noqa: E402,F401  (single definition of the groups)
 
 V3_DIR = Path(__file__).resolve().parents[1]
 NORMAL_INDEX = CLASS_NAMES.index("NormalVideos")
-GROUPS = {"Theft": ["Stealing", "Shoplifting", "Burglary", "Robbery"], "Violence": ["Fighting", "Assault", "Abuse"],
-          "Fire": ["Arson", "Explosion"]}
-GROUP_OF = {c: g for g, cs in GROUPS.items() for c in cs}
-GROUP_NAMES = list(GROUPS) + [c for c in CLASS_NAMES if c not in GROUP_OF]
-
-
-def group(c: str) -> str:
-    return GROUP_OF.get(c, c)
 
 
 def read_predictions(path: Path):
