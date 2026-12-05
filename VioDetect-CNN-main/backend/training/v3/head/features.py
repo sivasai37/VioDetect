@@ -25,6 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3]))  # backend/
 from utils.constants import CLASS_NAMES  # noqa: E402
 
 BACKBONE_DIRS = {"videomae": "videomae_base_k400", "siglip": "siglip2_base_224", "siglip_so400m": "siglip2_so400m_384",
+                 "siglip_person": "siglip2_base_224_person",          # Phase 5 (b): SigLIP2-B on person crops
                  "xclip": "xclip_b32_zeroshot"}
 NORMAL_CLASS = "NormalVideos"
 NORMAL_INDEX = CLASS_NAMES.index(NORMAL_CLASS)

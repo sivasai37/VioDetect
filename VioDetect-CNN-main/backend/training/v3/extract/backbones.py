@@ -50,6 +50,13 @@ MODELS = {
                       "dir": "siglip2_so400m_384", "kind": "siglip", "image_size": 384},
 }
 
+# Phase 5 (b): person-centric crops. RT-DETR R50 (COCO+Objects365), Apache-2.0, via transformers.
+# Its preprocessor: resize to 640x640 (bilinear), rescale 1/255, no mean/std normalisation; label 0 = person.
+DETECTOR = {"id": "PekingU/rtdetr_r50vd_coco_o365", "revision": "457857cec8ac28ddede40ecee9eed2beca321af8",
+            "image_size": 640, "person_label": 0, "licence": "apache-2.0"}
+MODELS["siglip_person"] = {**MODELS["siglip"], "dir": "siglip2_base_224_person", "kind": "siglip_person",
+                           "detector": DETECTOR, "person_threshold": 0.5, "margin": 0.15, "min_side": 0.25}
+
 IMAGENET_MEAN = (0.485, 0.456, 0.406)
 IMAGENET_STD = (0.229, 0.224, 0.225)
 SIGLIP_MEAN = (0.5, 0.5, 0.5)
@@ -170,7 +177,86 @@ class XClipZeroShot:
         return out.logits_per_video
 
 
-_KIND_TO_ENCODER = {"videomae": VideoMAEEncoder, "siglip": SiglipEncoder, "xclip": XClipZeroShot}
+def person_union_boxes(scores: torch.Tensor, boxes_cxcywh: torch.Tensor, threshold: float):
+    """Union box of all detections whose person score >= threshold, per frame.
+
+    scores [N, Q] (sigmoid person scores), boxes_cxcywh [N, Q, 4] normalised to [0, 1].
+    Returns (xyxy [N, 4] normalised; full frame where no person), n_persons [N] (int).
+    """
+    cx, cy, w, h = boxes_cxcywh.unbind(-1)
+    xyxy = torch.stack([cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2], -1).clamp(0, 1)
+    keep = scores >= threshold
+    big, small = torch.tensor(2.0, device=xyxy.device), torch.tensor(-1.0, device=xyxy.device)
+    x0 = torch.where(keep, xyxy[..., 0], big).min(1).values
+    y0 = torch.where(keep, xyxy[..., 1], big).min(1).values
+    x1 = torch.where(keep, xyxy[..., 2], small).max(1).values
+    y1 = torch.where(keep, xyxy[..., 3], small).max(1).values
+    n = keep.sum(1)
+    out = torch.stack([x0, y0, x1, y1], -1)
+    full = torch.tensor([0.0, 0.0, 1.0, 1.0], device=out.device)
+    return torch.where((n > 0)[:, None], out, full), n
+
+
+def square_crop_boxes(xyxy: torch.Tensor, height: int, width: int, margin: float, min_side: float) -> torch.Tensor:
+    """Normalised union boxes -> pixel crop boxes: grow by ``margin`` per side, make square (longer side,
+    at least ``min_side`` x the shorter frame side), shift inside the frame; capped at the frame size."""
+    x0, y0, x1, y1 = (xyxy * torch.tensor([width, height, width, height], device=xyxy.device)).unbind(-1)
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    side = torch.maximum(x1 - x0, y1 - y0) * (1 + 2 * margin)
+    side = side.clamp(min=min_side * min(height, width))
+    sw, sh = side.clamp(max=width), side.clamp(max=height)
+    nx0 = (cx - sw / 2).clamp(min=0)
+    nx0 = torch.minimum(nx0, width - sw)
+    ny0 = (cy - sh / 2).clamp(min=0)
+    ny0 = torch.minimum(ny0, height - sh)
+    return torch.stack([nx0, ny0, nx0 + sw, ny0 + sh], -1)
+
+
+class PersonCropSiglip:
+    """RT-DETR person detection -> one square crop around all people per frame -> SigLIP2-B embedding.
+
+    Frames without a person (score < threshold) are encoded whole, so the output always has one
+    embedding per frame; ``n_persons`` says which frames had people."""
+
+    def __init__(self, device: torch.device, dtype: torch.dtype, key: str = "siglip_person") -> None:
+        from transformers import AutoModel, RTDetrForObjectDetection
+        self.key = key
+        cfg = MODELS[key]
+        self.cfg = cfg
+        self.image_size = cfg["image_size"]
+        self.siglip = AutoModel.from_pretrained(cfg["id"], revision=cfg["revision"],
+                                                torch_dtype=dtype).to(device).eval()
+        d = cfg["detector"]
+        self.detector = RTDetrForObjectDetection.from_pretrained(d["id"], revision=d["revision"],
+                                                                 torch_dtype=dtype).to(device).eval()
+        if self.detector.config.id2label[d["person_label"]] != "person":
+            raise ValueError("detector label map changed: expected 'person' at index 0")
+        self.dtype = dtype
+
+    @torch.no_grad()
+    def __call__(self, x01: torch.Tensor) -> Dict[str, torch.Tensor]:
+        """x01 [N, 3, H, W] in [0, 1] (raw frames) -> emb [N, D], boxes [N, 4] (normalised xyxy crop),
+        n_persons [N]."""
+        from torchvision.ops import roi_align
+        d = self.cfg["detector"]
+        N, _, H, W = x01.shape
+        det_in = F.interpolate(x01, size=(d["image_size"], d["image_size"]), mode="bilinear",
+                               align_corners=False).to(self.dtype)
+        out = self.detector(pixel_values=det_in)
+        scores = torch.sigmoid(out.logits[..., d["person_label"]].float())
+        union, n = person_union_boxes(scores, out.pred_boxes.float(), self.cfg["person_threshold"])
+        crop = square_crop_boxes(union, H, W, self.cfg["margin"], self.cfg["min_side"])
+        rois = torch.cat([torch.arange(N, device=x01.device, dtype=torch.float32)[:, None], crop], 1)
+        crops = roi_align(x01.float(), rois, output_size=(self.image_size, self.image_size),
+                          spatial_scale=1.0, sampling_ratio=2, aligned=True)
+        imgs = normalize(crops, SIGLIP_MEAN, SIGLIP_STD).to(self.dtype)
+        emb = self.siglip.get_image_features(pixel_values=imgs)
+        box_norm = crop / torch.tensor([W, H, W, H], device=crop.device, dtype=crop.dtype)
+        return {"emb": emb, "boxes": box_norm, "n_persons": n}
+
+
+_KIND_TO_ENCODER = {"videomae": VideoMAEEncoder, "siglip": SiglipEncoder, "xclip": XClipZeroShot,
+                    "siglip_person": PersonCropSiglip}
 
 
 def build_encoder(key: str, device: torch.device, dtype: torch.dtype):

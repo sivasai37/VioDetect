@@ -9,6 +9,10 @@ one file per backbone::
     <out-dir>/videomae_base_k400/<video_id>.pt   emb [32, 768] fp16, k400_logits [32, 400] fp16
     <out-dir>/siglip2_base_224/<video_id>.pt     emb [32, 768] fp16 (mean of 4 frames / segment)
     <out-dir>/xclip_b32_zeroshot/<video_id>.pt   seg_logits [32, 14], video_logits [14] (zero-shot)
+    <out-dir>/siglip2_base_224_person/<video_id>.pt  (``--backbones siglip_person``, Phase 5 b)
+        emb [32, 768] fp16 = SigLIP2-B on a square crop around all detected people (RT-DETR R50),
+        same 4 frames / segment as siglip2_base_224; person_boxes [32, 4, 4] (normalised xyxy crop),
+        n_persons [32, 4] (0 = no person, full frame encoded)
 
 Every file also stores the sampling metadata (frame count, fps, stride,
 segment bounds, clip indices) and the model id + revision.
@@ -395,6 +399,22 @@ def main() -> None:
                 results[k] = {"seg_logits": torch.cat(seg).cpu(), "video_logits": vid[0].cpu(),
                               "prompts": encoders[k].prompts, "class_names": bb.CLASS_NAMES}
                 del xc
+            elif kinds[k] == "siglip_person":                           # detector -> person crop -> SigLIP
+                sub = cs.sub_positions(cs.CLIP_LEN, cs.SIGLIP_FRAMES_PER_CLIP)
+                rows = pos_clip[:, sub].reshape(-1)                      # same frames as the siglip kind
+                embs, boxes, npers = [], [], []
+                for b in range(0, len(rows), args.batch_images):
+                    o = encoders[k](bb.frames_to_tensor(frames[rows[b:b + args.batch_images]], device))
+                    embs.append(o["emb"].float()); boxes.append(o["boxes"].float()); npers.append(o["n_persons"])
+                F_ = cs.SIGLIP_FRAMES_PER_CLIP
+                cfg_k = bb.MODELS[k]
+                results[k] = {"emb": torch.cat(embs).view(cs.NUM_SEGMENTS, F_, -1).mean(1).half().cpu(),
+                              "person_boxes": torch.cat(boxes).view(cs.NUM_SEGMENTS, F_, 4).half().cpu(),
+                              "n_persons": torch.cat(npers).view(cs.NUM_SEGMENTS, F_).short().cpu(),
+                              "detector_id": cfg_k["detector"]["id"],
+                              "detector_revision": cfg_k["detector"]["revision"],
+                              "person_threshold": cfg_k["person_threshold"], "margin": cfg_k["margin"],
+                              "min_side": cfg_k["min_side"]}
             else:                                                        # siglip kind
                 sub = cs.sub_positions(cs.CLIP_LEN, cs.SIGLIP_FRAMES_PER_CLIP)
                 size = encoders[k].image_size
@@ -429,8 +449,11 @@ def main() -> None:
             xclip_pred = None
             if "xclip" in results:
                 xclip_pred = bb.CLASS_NAMES[int(results["xclip"]["seg_logits"].mean(0).argmax())]
+            person = next((k for k in keys if bb.MODELS[k]["kind"] == "siglip_person"), None)
             sanity.append({"video_id": it["video_id"], "class": it["class_name"],
-                           "videomae_k400_top3": top_k400, "xclip_zero_shot": xclip_pred})
+                           "videomae_k400_top3": top_k400, "xclip_zero_shot": xclip_pred,
+                           "frames_with_person": (float((results[person]["n_persons"] > 0).float().mean())
+                                                  if person else None)})
 
         elapsed = time.time() - run_start
         rate = n_ok / elapsed if elapsed else 0

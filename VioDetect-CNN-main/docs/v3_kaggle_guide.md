@@ -136,6 +136,34 @@ If the run stops early (`"stopped_early": true`), resume exactly as in Step 8 wi
 
 ---
 
+## Person-centric crops (Phase 5 b)
+
+For each of the 4 SigLIP frames per segment, an RT-DETR R50 person detector (`PekingU/rtdetr_r50vd_coco_o365`, pinned revision, **Apache-2.0**, no AGPL code) finds the people. The notebook then crops one square around all of them (15% margin) and encodes the crop with the **same SigLIP2-B** model as `siglip2_base_224`. Frames with no person are encoded whole and flagged.
+
+The output folder is `siglip2_base_224_person`. It holds the embedding [32, 768] per video, plus the crop boxes and the number of people found per frame.
+
+Same account, token and settings as above.
+
+| You run | Mode | Time (**estimate**) | You download |
+|---|---|---|---|
+| Timing test | `MODE = "timing"` (20 videos, 1 GPU) | ~10–20 min (incl. ~0.2 GB detector + ~0.4 GB SigLIP2-B download) | `run_summary_timing_*.json` |
+| Full run | `MODE = "full"` (1,450 videos, both GPUs) | ~0.7–1.2 h; decided after the timing test | `features_v3_person_full_s0.tar` + `..._s1.tar` |
+
+1. **Import** `backend\training\v3\kaggle\viodetect_v3_features_person.ipynb` as a *new* notebook (Step 3). Name it `viodetect-v3-person`.
+2. **Session options:** GPU **T4 x2**, Internet **On** (Step 4). **Secrets:** tick `HF_TOKEN` (Step 5).
+3. **Timing test:** leave `MODE = "timing"` and click **Run All**.
+   - Section 7 prints the JSON summary.
+   - For each test video it also prints a line like `Fighting ... frames with a person=88%`.
+   - Expect a high percentage for Fighting, Assault, Abuse, Robbery and Shoplifting. Expect lower values for Explosion, Arson and empty-road RoadAccidents.
+4. **Send me the whole output of section 7**, then **Stop session**. I check the crops and the timing before you start the full run.
+5. **Full run (only after we agree on the estimate):** set `MODE = "full"`, then **Save Version** → **Save & Run All (Commit)**.
+6. When it shows **Succeeded**: Output tab → download **both** `features_v3_person_full_s0.tar` and `features_v3_person_full_s1.tar`, plus the `run_summary_full_*.json` files.
+7. Put them in `backend\training\v3\` and tell me. I'll verify them (counts, shapes, revisions, and frame sampling identical to `siglip2_base_224`) and unpack them into `features\siglip2_base_224_person\`.
+
+Resume after an early stop works as in Step 8.
+
+---
+
 ## Troubleshooting
 
 | Symptom | Fix |

@@ -40,6 +40,8 @@ VARIANTS = {
                "tag": "so400m_", "shards": 2, "title": "SigLIP2-so400m/14-384"},
     "large": {"file": "viodetect_v3_features_large.ipynb", "backbones": "videomae_large,siglip_so400m",
               "tag": "large_", "shards": 2, "title": "VideoMAE-L Kinetics, SigLIP2-so400m/14-384"},
+    "person": {"file": "viodetect_v3_features_person.ipynb", "backbones": "siglip_person", "tag": "person_",
+               "shards": 2, "title": "Person-centric crops (RT-DETR R50, Apache-2.0) -> SigLIP2-B"},
 }
 VIDEO_LIST = KAGGLE_DIR / "video_list.json"
 
@@ -199,7 +201,9 @@ for path in sorted(glob.glob("/tmp/viodetect/s*/_logs/*/run_summary.json")):
     shutil.copy(path, f"/kaggle/working/run_summary_{MODE}_{summary['run_id']}.json")
     print(json.dumps({k: summary[k] for k in summary if k not in ("env", "sanity")}, indent=1))
     for row in summary.get("sanity", []):
-        print(f"{row['class']:<13} VideoMAE-K400 top3={row['videomae_k400_top3']}")
+        extra = (f" frames with a person={row['frames_with_person']:.0%}"
+                 if row.get("frames_with_person") is not None else "")
+        print(f"{row['class']:<13} VideoMAE-K400 top3={row['videomae_k400_top3']}{extra}")
 !ls -lh /kaggle/working
 """),
     ]
