@@ -1,0 +1,4 @@
+# Phase 4.1: as s1 (VideoMAE + SigLIP trunk) but the class decision in SigLIP space, text-initialised
+backbones: [siglip, videomae]
+model: {type: text_mil, text_backbone: siglip, hidden: 128, input_dropout: 0.3, pullback: 1.0}
+train: {ensemble_k: 4}

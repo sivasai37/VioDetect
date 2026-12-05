@@ -1,0 +1,4 @@
+# Phase 4.1 ablation: t2 with the class vectors initialised at random (same pull-back) -> isolates the text prior
+backbones: [siglip]
+model: {type: text_mil, text_backbone: siglip, hidden: 128, input_dropout: 0.3, pullback: 1.0, init: random}
+train: {ensemble_k: 4}

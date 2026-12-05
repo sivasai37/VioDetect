@@ -4,8 +4,14 @@ train_head.py
 Phase 3 of VioDetect v3: train a small temporal MIL head on cached frozen features.
 
 Protocols (``split.protocol``, see ``splits.py``): ``ar`` (4 official folds, primary
-14-class benchmark), ``anomaly`` (Anomaly_Train -> Anomaly_Test, binary + frame-level AUC)
-and ``v2`` (V2's exact 569/42/43 videos, direct comparison with V2).
+14-class benchmark), ``anomaly`` (Anomaly_Train -> Anomaly_Test, binary + frame-level AUC),
+``final`` (all non-Anomaly_Test videos -> Anomaly_Test; the deployed app model) and ``v2``
+(V2's exact 569/42/43 videos, direct comparison with V2).
+
+``train.eval_segments`` (e.g. [16, 8]) additionally scores the test set with fewer segments,
+taken from the cached 32 at the positions nearest to k equal segment centres. This
+approximates running the app with k segments (cost scales with k); results appear as systems
+``model@<k>seg`` and in ``predictions_<k>seg.csv``.
 
 Every run gets its own folder ``training/v3/runs/<exp-name>/`` (never overwritten):
 
@@ -69,7 +75,8 @@ DEFAULTS = {
               "dropout": 0.5, "input_dropout": 0.2},
     "train": {"epochs": 150, "batch_size": 32, "lr": 1.0e-3, "weight_decay": 0.05, "warmup_epochs": 5,
               "patience": 25, "label_smoothing": 0.1, "class_weights": "balanced", "mil_weight": 0.5,
-              "mil_topk": 3, "grad_clip": 1.0, "select": "macro_f1", "avg_top_k": 1, "ensemble_k": 1},
+              "mil_topk": 3, "grad_clip": 1.0, "select": "macro_f1", "avg_top_k": 1, "ensemble_k": 1,
+              "eval_segments": []},
     "augment": {"crop_min": 0.5, "seg_drop": 0.1, "noise": 0.05},
     "split": {"protocol": "ar", "folds": [1, 2, 3, 4], "val_frac": 0.15},
     "seed": SEED,
@@ -81,12 +88,13 @@ SYSTEMS = ("model", "xclip_zeroshot", "v2")
 # Config
 # ---------------------------------------------------------------------------
 
-def deep_update(base: dict, upd: dict) -> dict:
+def deep_update(base: dict, upd: dict, strict: bool = True) -> dict:
+    """Unknown keys are errors (typos), except inside ``model``: each head type has its own options."""
     out = copy.deepcopy(base)
     for k, v in (upd or {}).items():
         if isinstance(v, dict) and isinstance(out.get(k), dict):
-            out[k] = deep_update(out[k], v)
-        elif k not in out:
+            out[k] = deep_update(out[k], v, strict=strict and k != "model")
+        elif strict and k not in out:
             raise KeyError(f"Unknown config key: {k}")
         else:
             out[k] = v
@@ -107,7 +115,7 @@ def resolve_config(args) -> dict:
         cfg["seed"] = args.seed
     if args.ensemble_k is not None:
         cfg["train"]["ensemble_k"] = args.ensemble_k
-    if cfg["split"]["protocol"] in ("anomaly", "v2"):
+    if cfg["split"]["protocol"] in ("anomaly", "final", "v2"):
         cfg["split"]["folds"] = [0]          # single fixed split
     if cfg["split"]["protocol"] == "v2":
         cfg["train"]["ensemble_k"] = 1       # V2's own validation set
@@ -135,6 +143,13 @@ def augment(x: torch.Tensor, aug: dict, feat_std: torch.Tensor, min_valid: int, 
     if aug["noise"] > 0:
         x = x + aug["noise"] * feat_std.to(dev) * torch.randn(x.shape, generator=gen).to(dev)
     return x, mask.to(dev)
+
+
+def subsample_index(T: int, k: int) -> list:
+    """Indices of the cached segments nearest to the centres of k equal segments (k=16 of 32 -> 1,3,...,31)."""
+    if not 1 <= k <= T:
+        raise ValueError(f"eval_segments {k} must be in 1..{T}")
+    return [min(T - 1, int((i + 0.5) * T / k)) for i in range(k)]
 
 
 # ---------------------------------------------------------------------------
@@ -207,12 +222,17 @@ def train_member(bank, tr_ids, va_ids, cfg: dict, out_dir: Path, device, log, se
         class_w = torch.ones(len(CLASS_NAMES))
     class_w = class_w.to(device)
 
-    model = build_model(cfg["model"], bank.x.shape[-1], len(CLASS_NAMES), NORMAL_INDEX).to(device)
+    layout = [(b, bank.dims[b]) for b in bank.backbones]
+    model = build_model(cfg["model"], bank.x.shape[-1], len(CLASS_NAMES), NORMAL_INDEX, layout=layout).to(device)
     n_params = count_parameters(model)
     log(f"  model={cfg['model']['type']} params={n_params:,} | train {len(tr_ids)} val {len(va_ids)} "
         f"| class counts {counts.int().tolist()}")
 
-    opt = torch.optim.AdamW(model.parameters(), lr=t["lr"], weight_decay=t["weight_decay"])
+    no_decay = {id(p) for p in (model.no_decay_parameters() if hasattr(model, "no_decay_parameters") else [])}
+    groups = [{"params": [p for p in model.parameters() if id(p) not in no_decay]}]
+    if no_decay:
+        groups.append({"params": [p for p in model.parameters() if id(p) in no_decay], "weight_decay": 0.0})
+    opt = torch.optim.AdamW(groups, lr=t["lr"], weight_decay=t["weight_decay"])
     steps_per_epoch = math.ceil(len(tr_ids) / t["batch_size"])
     total, warm = t["epochs"] * steps_per_epoch, t["warmup_epochs"] * steps_per_epoch
     sched = torch.optim.lr_scheduler.LambdaLR(
@@ -230,6 +250,8 @@ def train_member(bank, tr_ids, va_ids, cfg: dict, out_dir: Path, device, log, se
             xb, mask = augment(x_tr[bi], cfg["augment"], feat_std, t["mil_topk"], gen)
             xb, mask, yb = xb.to(device), mask.to(device), y_tr[bi].to(device)
             loss = compute_loss(model(xb, mask), yb, mask, cfg, class_w)
+            if hasattr(model, "extra_loss"):            # e.g. L2 pull-back of a text-initialised classifier
+                loss = loss + model.extra_loss()
             opt.zero_grad(set_to_none=True)
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), t["grad_clip"])
@@ -295,7 +317,8 @@ def train_fold(bank, split: dict, cfg: dict, out_dir: Path, device, log) -> dict
     x_test = bank.x[bank.indices(test_ids)]
     y_test = bank.labels[bank.indices(test_ids)].numpy()
 
-    member_res, test_preds = [], []
+    seg_ks = [int(k) for k in cfg["train"].get("eval_segments") or []]
+    member_res, test_preds, test_preds_k = [], [], {k: [] for k in seg_ks}
     oof = {}                                   # val video -> (y, probs)
     for m, (tr_ids, va_ids) in enumerate(members):
         mdir = out_dir if len(members) == 1 else out_dir / f"member{m}"
@@ -303,6 +326,8 @@ def train_fold(bank, split: dict, cfg: dict, out_dir: Path, device, log) -> dict
             log(f" member {m + 1}/{len(members)}")
         r = train_member(bank, tr_ids, va_ids, cfg, mdir, device, log, seed=cfg["seed"] + m)
         test_preds.append(predict(r["model"], x_test, cfg, device))
+        for k in seg_ks:
+            test_preds_k[k].append(predict(r["model"], x_test[:, subsample_index(x_test.shape[1], k)], cfg, device))
         y_va = bank.labels[bank.indices(va_ids)].numpy()
         for i, v in enumerate(va_ids):
             oof[v] = (y_va[i], r["val_pred"]["probs"][i])
@@ -337,7 +362,11 @@ def train_fold(bank, split: dict, cfg: dict, out_dir: Path, device, log) -> dict
         test["v2"] = classification_metrics(y_test, v2_probs, CLASS_NAMES, NORMAL_INDEX, binary_score=v2_score)
         test["v2"]["note"] = "V2 hard predictions (one-hot); binary ROC-AUC from 1 - V2 normal_score"
 
-    if split["protocol"] == "anomaly":
+    pred_k = {k: {n: np.mean([p[n] for p in ps], axis=0) for n in ps[0]} for k, ps in test_preds_k.items()}
+    for k, pk in pred_k.items():
+        test[f"model@{k}seg"] = classification_metrics(y_test, pk["probs"], CLASS_NAMES, NORMAL_INDEX)
+
+    if split["protocol"] in ("anomaly", "final"):
         ann = load_temporal_annotations()
         idx = bank.indices(test_ids)
         nf = [bank.meta[i]["num_frames"] for i in idx.tolist()]
@@ -345,6 +374,10 @@ def train_fold(bank, split: dict, cfg: dict, out_dir: Path, device, log) -> dict
         test["model"]["frame_level"] = {
             "mil_anomaly_score": frame_level_auc(pred["seg_anomaly"], nf, ivs),
             "segment_p_violent": frame_level_auc(pred["seg_p_violent"], nf, ivs)}
+        for k, pk in pred_k.items():
+            test[f"model@{k}seg"]["frame_level"] = {
+                "mil_anomaly_score": frame_level_auc(pk["seg_anomaly"], nf, ivs),
+                "segment_p_violent": frame_level_auc(pk["seg_p_violent"], nf, ivs)}
         if bank.xclip_logits is not None:
             xdir = bank.features_dir / BACKBONE_DIRS["xclip"]
             seg = [1 - softmax(torch.load(xdir / f"{v}.pt", map_location="cpu", weights_only=True)
@@ -369,6 +402,8 @@ def train_fold(bank, split: dict, cfg: dict, out_dir: Path, device, log) -> dict
               "test": test, "test_subsets": subsets, "purged": split.get("purged", {})}
     (out_dir / "test_metrics.json").write_text(json.dumps(result, indent=1), encoding="utf-8")
     write_predictions(out_dir / "predictions.csv", test_ids, y_test, pred, xclip_probs)
+    for k, pk in pred_k.items():
+        write_predictions(out_dir / f"predictions_{k}seg.csv", test_ids, y_test, pk, None)
     if len(members) > 1:
         (out_dir / "ensemble.json").write_text(json.dumps(
             {"members": [f"member{m}/best.pt" for m in range(len(members))], "combine": "mean of softmax probs"},
@@ -436,9 +471,15 @@ METRICS = {"accuracy": lambda m: m["accuracy"], "macro_f1": lambda m: m["macro_f
            "frame_auc_segment_p_violent": lambda m: _frame_auc(m, "segment_p_violent")}
 
 
+def _systems(per_fold_tests) -> list:
+    """Fixed systems first, then extra ones such as model@16seg, in first-seen order."""
+    extra = [k for t in per_fold_tests for k in t if k not in SYSTEMS]
+    return list(SYSTEMS) + list(dict.fromkeys(extra))
+
+
 def _system_table(per_fold_tests) -> dict:
     out = {}
-    for sysname in SYSTEMS:
+    for sysname in _systems(per_fold_tests):
         rows = [t[sysname] for t in per_fold_tests if sysname in t]
         if rows:
             out[sysname] = {k: mean_std([g(r) for r in rows]) for k, g in METRICS.items()}
@@ -470,7 +511,7 @@ def summarize_folds(results: dict, cfg: dict, exp_dir: Path) -> dict:
         return "–" if ms is None else (f"{ms['mean']:.3f} ± {ms['std']:.3f}" if ms["n"] > 1 else f"{ms['mean']:.3f}")
 
     def table(tab):
-        systems = [s for s in SYSTEMS if s in tab]
+        systems = list(tab)
         lines = ["| metric | " + " | ".join(systems) + " |", "|---" * (len(systems) + 1) + "|"]
         for k in METRICS:
             vals = [tab[s][k] for s in systems]
@@ -528,7 +569,7 @@ def main(argv=None) -> dict:
     ap.add_argument("--features-dir", default=str(V3_DIR / "features"))
     ap.add_argument("--runs-dir", default=str(V3_DIR / "runs"))
     ap.add_argument("--exp-name", default=None, help="default: config file stem (+ _<protocol> if not ar)")
-    ap.add_argument("--protocol", choices=["ar", "anomaly", "v2"], default=None)
+    ap.add_argument("--protocol", choices=["ar", "anomaly", "final", "v2"], default=None)
     ap.add_argument("--folds", default=None, help="e.g. 1,2,3,4 (ar protocol)")
     ap.add_argument("--epochs", type=int, default=None)
     ap.add_argument("--ensemble-k", type=int, default=None)

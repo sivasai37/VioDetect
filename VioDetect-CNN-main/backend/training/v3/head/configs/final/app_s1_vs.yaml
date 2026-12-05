@@ -1,0 +1,6 @@
+# Phase 4.2 app model (accurate): attention-MIL on VideoMAE-B + SigLIP2-B (s1, selected on AR val macro-F1).
+# Trained on every non-Anomaly_Test video; Anomaly_Test scored once; also scored at 16 and 8 segments.
+backbones: [videomae, siglip]
+model: {type: mil, hidden: 128, input_dropout: 0.3}
+train: {ensemble_k: 4, eval_segments: [16, 8]}
+split: {protocol: final}

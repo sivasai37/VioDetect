@@ -1,0 +1,4 @@
+# Phase 4.1: SigLIP-only linear probe in SigLIP space, classifier initialised from class text embeddings
+backbones: [siglip]
+model: {type: text_linear, text_backbone: siglip, dropout: 0.5, pullback: 1.0}
+train: {ensemble_k: 4, mil_weight: 0.0}

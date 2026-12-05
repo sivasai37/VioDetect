@@ -7,6 +7,9 @@ Train / val / test video lists for the Phase 3 head.
                  14-class benchmark, mean +/- std over the 4 folds.
 * ``anomaly`` -- official Anomaly_Train vs Anomaly_Test (290 videos): binary
                  Violent / Non-Violent accuracy, ROC-AUC and frame-level AUC.
+* ``final``   -- the deployed app model (Phase 4.2): train on *every* video with features
+                 that is not in Anomaly_Test, test on Anomaly_Test (290). Its Anomaly_Test
+                 scores are therefore honest held-out numbers.
 * ``v2``      -- V2's exact 569 train / 42 val / 43 test videos, for the direct
                  comparison with V2 (65.12 %). Used unmodified, so the comparison is exact.
 
@@ -34,7 +37,7 @@ def official_lists(protocol: str, fold: int = None) -> Dict[str, List[str]]:
             raise ValueError("protocol 'ar' needs fold in 1..4")
         folds = load_ar_folds()
         return {k: sorted(v for v, f in folds.items() if f.get(fold) == k) for k in ("train", "test")}
-    if protocol == "anomaly":
+    if protocol in ("anomaly", "final"):
         an = load_anomaly_split()
         return {k: sorted(v for v, s in an.items() if s == k) for k in ("train", "test")}
     raise ValueError(f"Unknown protocol {protocol!r}")
@@ -67,6 +70,9 @@ def make_split(bank: FeatureBank, protocol: str, fold: int = None, val_frac: flo
                 "missing": {k: 0 for k in missing}, "purged": {}}
 
     lists = official_lists(protocol, fold)
+    if protocol == "final":
+        test_set = set(lists["test"])
+        lists["train"] = sorted(v for v in bank.video_ids if v not in test_set)
     missing = {k: [v for v in ids if not bank.has(v)] for k, ids in lists.items()}
     test = [v for v in lists["test"] if bank.has(v)]
     purge = purge_leaks([v for v in lists["train"] if bank.has(v)], test, load_groups())

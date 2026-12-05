@@ -1,0 +1,6 @@
+# Phase 4.2 app model (fast): SigLIP2-B only, text-initialised attention-MIL (t2, selected on AR val macro-F1).
+# Trained on every non-Anomaly_Test video; Anomaly_Test scored once; also scored at 16 and 8 segments.
+backbones: [siglip]
+model: {type: text_mil, text_backbone: siglip, hidden: 128, input_dropout: 0.3, pullback: 1.0}
+train: {ensemble_k: 4, eval_segments: [16, 8]}
+split: {protocol: final}
