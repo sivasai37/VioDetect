@@ -137,3 +137,116 @@ python -m training.v3.head.train_head --config training/v3/head/configs/final/ap
 python -m training.v3.head.train_head --config training/v3/head/configs/final/app_s1_vs.yaml --exp-name app_s1_vs
 python -m training.v3.head.report app_fast_t2_siglip app_s1_vs --segments 32,16,8
 ```
+
+## 4.3 SigLIP2-so400m/14-384 features (non-text heads)
+
+**Feature checks.** Kaggle T4×2 produced 2 shards of 725 videos each in 5,445 s, with 0 errors. `features/siglip2_so400m_384/` was checked against `siglip2_base_224`:
+- All 1,450 videos are present, one for one.
+- Every embedding has shape (32, 1152), fp16, with finite values and no constant embeddings.
+- Every file is at revision `e8e487298228002f3d8a82e0cd5c8ea9c567f57f`, the revision pinned in `extract/backbones.py`.
+- Frame count, fps, clip positions, segment positions and labels are identical to the base features for all 1,450.
+
+**Heads.** These are the Phase 3 heads with unchanged settings; only the features change. Configs are in `head/configs/study/` and `head/configs/final/`.
+
+| run | head | features | like |
+|---|---|---|---|
+| q1 | linear | so400m | b1 |
+| q2 | attention-MIL | so400m | b4 |
+| q3 | attention-MIL | VideoMAE-B + so400m | s1 |
+
+### AR, 4 official folds (mean ± std)
+
+| run | val macro-F1 (selection) | test macro-F1 | top-3 | group acc | binary AUC |
+|---|---|---|---|---|---|
+| b4 MIL, SigLIP2-B | 0.491 ± 0.018 | 0.472 ± 0.033 | 0.743 | 0.560 | 0.974 |
+| t2 text-init MIL, SigLIP2-B | 0.505 ± 0.018 | 0.478 ± 0.025 | 0.738 | 0.564 | 0.972 |
+| s1 MIL, VideoMAE + SigLIP2-B | 0.510 ± 0.012 | 0.493 ± 0.015 | 0.768 | 0.612 | 0.965 |
+| **q1 linear, so400m** | **0.568 ± 0.005** | **0.521 ± 0.032** | 0.792 | **0.632** | 0.984 |
+| **q2 MIL, so400m** | 0.556 ± 0.011 | 0.498 ± 0.022 | 0.799 | 0.601 | 0.979 |
+| **q3 MIL, VideoMAE + so400m** | 0.550 ± 0.008 | 0.514 ± 0.021 | **0.804** | 0.622 | **0.985** |
+
+Weak classes, AR test F1 (s1 / q1 / q2 / q3):
+
+| class | s1 | q1 | q2 | q3 |
+|---|---|---|---|---|
+| Shooting | 0.30 | 0.34 | 0.24 | 0.31 |
+| Assault | 0.11 | 0.30 | 0.25 | 0.20 |
+| Fighting | 0.33 | 0.27 | 0.26 | 0.33 |
+| Abuse | 0.51 | 0.55 | 0.58 | 0.51 |
+
+- **so400m raises validation macro-F1 by 0.04–0.06 for every head type.** That is well beyond the spread between folds.
+- **The weak classes barely improve on AR.** Violence→Theft is still the main confusion. Most of the gain is in Stealing, Shoplifting, Normal and Vandalism.
+- **Fewer segments cost little.** Moving from 32 to 16 or 8 segments costs at most 0.015 test macro-F1 (q1 at 8 segments); for q2 and q3 the change is within ±0.006.
+
+**Selection for the final protocol, made on AR validation before any Anomaly_Test score:**
+- q1 is the best overall.
+- q2 is the best head with a per-segment timeline.
+- q3 is reported for completeness only.
+
+### Final app models: all non-test data → Anomaly_Test (290 videos, held out)
+
+| model | segments | val macro-F1 | acc | macro-F1 | top-3 | group acc | binary AUC | frame AUC |
+|---|---|---|---|---|---|---|---|---|
+| app_fast_t2_siglip (4.2) | 32 | 0.470 | 0.655 | 0.317 | 0.824 | 0.710 | 0.966 | 0.817 |
+| app_s1_vs (4.2) | 32 | 0.522 | 0.659 | 0.346 | 0.824 | 0.724 | 0.965 | 0.846 |
+| app_q1_linear_so400m | 32 | 0.513 | 0.683 | 0.389 | 0.852 | 0.731 | 0.981 | 0.865 |
+| app_q1_linear_so400m | 16 | | 0.676 | 0.387 | 0.855 | 0.724 | 0.981 | 0.861 |
+| app_q1_linear_so400m | 8 | | 0.669 | 0.375 | 0.848 | 0.721 | 0.981 | 0.858 |
+| **app_q2_mil_so400m** | 32 | 0.541 | **0.721** | **0.431** | 0.886 | **0.776** | **0.984** | **0.879** |
+| app_q2_mil_so400m | 16 | | 0.717 | 0.418 | 0.872 | 0.772 | 0.984 | 0.873 |
+| app_q2_mil_so400m | 8 | | 0.728 | 0.442 | 0.872 | 0.783 | 0.985 | 0.869 |
+| app_q3_mil_vs400m | 32 | 0.545 | 0.710 | 0.394 | **0.897** | 0.769 | 0.983 | 0.877 |
+| app_q3_mil_vs400m | 16 | | 0.710 | 0.396 | 0.893 | 0.769 | 0.983 | 0.870 |
+| app_q3_mil_vs400m | 8 | | 0.697 | 0.386 | 0.886 | 0.762 | 0.982 | 0.871 |
+
+Per-class F1 on Anomaly_Test, at 32 segments:
+
+| class | support | t2 | s1 | q1 | q2 | q3 |
+|---|---|---|---|---|---|---|
+| Abuse | 2 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| Arrest | 5 | 0.25 | 0.18 | 0.31 | 0.55 | 0.36 |
+| Arson | 9 | 0.35 | 0.64 | 0.45 | 0.48 | 0.67 |
+| Assault | 3 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| Burglary | 13 | 0.58 | 0.54 | 0.50 | 0.33 | 0.36 |
+| Explosion | 21 | 0.44 | 0.55 | 0.63 | 0.55 | 0.52 |
+| Fighting | 5 | 0.17 | 0.36 | 0.18 | 0.73 | 0.60 |
+| NormalVideos | 150 | 0.92 | 0.91 | 0.91 | 0.95 | 0.96 |
+| RoadAccidents | 23 | 0.67 | 0.68 | 0.82 | 0.77 | 0.75 |
+| Robbery | 5 | 0.14 | 0.14 | 0.14 | 0.17 | 0.14 |
+| Shooting | 23 | 0.08 | 0.08 | 0.28 | 0.28 | 0.21 |
+| Shoplifting | 21 | 0.55 | 0.43 | 0.82 | 0.77 | 0.77 |
+| Stealing | 5 | 0.18 | 0.21 | 0.27 | 0.32 | 0.19 |
+| Vandalism | 5 | 0.11 | 0.12 | 0.13 | 0.15 | 0.00 |
+
+Group recall at 32 segments (Shooting / Violence / Fire / Normal):
+
+| model | Shooting | Violence | Fire | Normal |
+|---|---|---|---|---|
+| t2 | 0.04 | 0.40 | 0.33 | 0.93 |
+| s1 | 0.04 | 0.40 | 0.60 | 0.89 |
+| q1 | 0.17 | 0.50 | 0.60 | 0.83 |
+| q2 | 0.17 | 0.50 | 0.63 | 0.95 |
+| q3 | 0.13 | 0.40 | 0.53 | 0.95 |
+
+Findings:
+- **so400m is the largest single gain so far on the held-out set.** For q2 against s1:
+  - macro-F1 0.346 → 0.431
+  - top-3 0.824 → 0.886
+  - group accuracy 0.724 → 0.776
+  - binary AUC 0.965 → 0.984
+  - frame AUC 0.846 → 0.879
+- **Shooting improves only partly.** Shooting F1 rises from 0.08 to 0.28, but group recall is still only 4 of 23. Assault and Abuse remain 0, with only 3 and 2 test videos.
+- **Fighting** reaches 0.73 with q2, but there are only 5 test videos.
+- **Selection.** The AR-validation pick for the timeline model, q2, is also the best on Anomaly_Test. The AR "best overall", q1, ranks third there. On the final protocol's own validation, q3 (0.545) and q2 (0.541) are effectively tied, and q1 is clearly lower (0.513).
+- **Segments.** For q2, 16 or 8 segments change macro-F1 by −0.013 / +0.011 and frame AUC by −0.006 / −0.010. That is noise at this test size.
+
+### Expected local inference time (MX450, per uploaded video, estimate)
+
+On the Kaggle T4, so400m used 21.7× the GPU time of SigLIP2-B: median 6.76 s against 0.31 s per video, over the same 1,450 videos. These estimates scale the measured MX450 SigLIP2-B time (19 s per 32 segments) by that ratio. VideoMAE adds its measured 46 s per 32 segments. They are **not measured**, because the so400m model has not been downloaded locally. The so400m vision tower in fp16 is about 0.8 GB, so it should fit in 2 GB with a small batch.
+
+| model | 32 seg | 16 seg | 8 seg |
+|---|---|---|---|
+| t2 (SigLIP2-B only) | ~19 s | ~10 s | ~5 s |
+| s1 (VideoMAE + SigLIP2-B) | ~65 s | ~33 s | ~16 s |
+| q1 / q2 (so400m only) | ~7 min | ~3.5 min | ~1.7 min |
+| q3 (VideoMAE + so400m) | ~8 min | ~4 min | ~2 min |

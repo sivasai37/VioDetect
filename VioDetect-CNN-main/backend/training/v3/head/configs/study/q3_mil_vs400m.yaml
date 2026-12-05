@@ -1,0 +1,4 @@
+# Phase 4.3: attention-MIL on VideoMAE-B + SigLIP2-so400m (same settings as s1_mil_vs_h128)
+backbones: [videomae, siglip_so400m]
+model: {type: mil, hidden: 128, input_dropout: 0.3}
+train: {ensemble_k: 4, eval_segments: [16, 8]}

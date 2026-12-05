@@ -1,0 +1,6 @@
+# Phase 4.3 final app candidate: linear so400m (q1, best AR val macro-F1).
+# Trained on every non-Anomaly_Test video; Anomaly_Test scored once; also scored at 16 and 8 segments.
+backbones: [siglip_so400m]
+model: {type: linear, dropout: 0.5}
+train: {ensemble_k: 4, mil_weight: 0.0, eval_segments: [16, 8]}
+split: {protocol: final}

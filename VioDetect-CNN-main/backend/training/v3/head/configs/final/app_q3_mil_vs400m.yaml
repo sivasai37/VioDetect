@@ -1,0 +1,6 @@
+# Phase 4.3 final app candidate: attention-MIL VideoMAE-B + so400m (q3, reported for completeness; lost to q2 on AR val).
+# Trained on every non-Anomaly_Test video; Anomaly_Test scored once; also scored at 16 and 8 segments.
+backbones: [videomae, siglip_so400m]
+model: {type: mil, hidden: 128, input_dropout: 0.3}
+train: {ensemble_k: 4, eval_segments: [16, 8]}
+split: {protocol: final}

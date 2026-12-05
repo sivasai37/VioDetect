@@ -1,0 +1,4 @@
+# Phase 4.3: SigLIP2-so400m/14-384 linear probe (same settings as b1_linear_siglip)
+backbones: [siglip_so400m]
+model: {type: linear, dropout: 0.5}
+train: {ensemble_k: 4, mil_weight: 0.0, eval_segments: [16, 8]}
