@@ -117,3 +117,37 @@ python -m inference.fit_binary            # validation operating points
 python -m inference.fit_binary --test     # Anomaly_Test, once, at MODES[...]["binary_target"]
 python -m inference.make_bundles --force  # writes the threshold into the bundles
 ```
+
+## 7.4 Job queue + DB migration
+
+**Migration** (`backend/database/database.py`, `migrate_v3`, called by `init_db` at start-up). This is the schema approved on 2026-12-06 (plan §4):
+- `detections` gets 8 nullable columns: `mode`, `model_version`, `decision_tier`, `group_label`, `top3_json`, `timeline_json`, `duration_s`, `processing_s`.
+- A new table, `analysis_jobs`, holds the jobs.
+- Before any change the database file is **copied** to `database.db.bak-<YYYYmmdd-HHMMSS>` (git-ignored via `*.db.bak-*`).
+- All changes run in one transaction; the row count is checked, and on any error the transaction is rolled back.
+- The migration is idempotent: an already-migrated database is left untouched, and no new backup is made.
+
+**Applied to the live `backend/database.db` on 2026-12-06 19:13.**
+- Backup: `database.db.bak-20261206-191305` (16 KB; the original file, 39 rows).
+- Afterwards: all 39 rows identical in every old column, the new columns NULL (= legacy CNN rows), `settings` unchanged, `PRAGMA integrity_check` = ok.
+
+**History** (`services/history_service.py`): `save_detection(...)` keeps its signature and accepts the new columns as optional keyword fields. Unknown fields are refused. Reading the new columns in `/history` and `/analytics` comes in 7.5.
+
+**Job queue** (`services/job_service.py`, `JobQueue`)
+- **Submit:** `submit()` saves the upload under `Config.UPLOAD_DIR` (`D:\kiran\.tmp\uploads\<job_id>\`), inserts a `queued` row and returns the job id at once.
+- **One worker thread, FIFO:** never more than one analysis, so never more than one GPU job. Status goes `queued` → `running` (stage + progress) → `done` | `failed`.
+- **On success:** the result becomes a detections row.
+  - Legacy columns: `detected_category` holds the **top-1 class**; the tier and group go in the new columns.
+  - The temporary upload is removed, as the old `/predict` did.
+  - An `on_done` hook runs; alerts are wired to it in 7.5, and an alert failure never fails the analysis.
+- **On failure:** the error is stored on the job, and the upload is moved to `_failed/`.
+- **On start-up:** jobs a previous process left `queued`/`running` are marked `failed` ("server restarted…"), and their uploads are moved to `_crashed/`. Nothing is deleted.
+- **Results:** `get(job_id)` returns the job row, the queue position and, when done, the result. The full answer is kept in memory; after a restart a partial result is rebuilt from the detections row.
+- **Settings:** `Config.MAX_UPLOAD_MB` = 500 and `Config.V3_DEVICE` (enforced in 7.5).
+
+**Tests** (`training/v3/tests/test_phase7_jobs.py`, copies in tmp only, fake processor, no GPU):
+- Migration of a copy of the live DB: byte-identical backup, all rows unchanged, idempotent.
+- Old-style and new-style inserts both work.
+- Happy path; failure path.
+- Three jobs: peak concurrency 1, FIFO order.
+- Restart recovery; result rebuilt from the DB.

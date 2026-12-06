@@ -7,12 +7,17 @@ from utils.logger import get_logger
 logger = get_logger(__name__)
 
 class HistoryService:
+    V3_FIELDS = ("mode", "model_version", "decision_tier", "group_label", "top3_json", "timeline_json",
+                 "duration_s", "processing_s")
+
     @staticmethod
     def save_detection(
-        filename: str, 
-        primary_prediction: str, 
-        detected_category: str, 
-        confidence_score: float
+        filename: str,
+        primary_prediction: str,
+        detected_category: str,
+        confidence_score: float,
+        db_path: Optional[str] = None,
+        **v3_fields: Any
     ) -> Optional[int]:
         """
         Saves a successful prediction result into the database.
@@ -26,14 +31,16 @@ class HistoryService:
         Returns:
             Optional[int]: The auto-incremented ID of the inserted record, or None on failure.
         """
-        query = """
-        INSERT INTO detections (filename, primary_prediction, detected_category, confidence_score)
-        VALUES (?, ?, ?, ?)
-        """
+        unknown = set(v3_fields) - set(HistoryService.V3_FIELDS)
+        if unknown:
+            raise ValueError(f"unknown detection fields: {sorted(unknown)}")
+        cols = ["filename", "primary_prediction", "detected_category", "confidence_score"] + list(v3_fields)
+        values = [filename, primary_prediction, detected_category, confidence_score] + list(v3_fields.values())
+        query = f"INSERT INTO detections ({', '.join(cols)}) VALUES ({', '.join('?' * len(cols))})"
         try:
-            with get_db_connection() as conn:
+            with get_db_connection(db_path) as conn:
                 cursor = conn.cursor()
-                cursor.execute(query, (filename, primary_prediction, detected_category, confidence_score))
+                cursor.execute(query, values)
                 conn.commit()
                 last_id = cursor.lastrowid
                 logger.info(f"Saved detection result to database (ID: {last_id}).")

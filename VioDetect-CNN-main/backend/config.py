@@ -11,6 +11,11 @@ class Config:
     MODEL_PATH = os.path.join(BASE_DIR, 'model', 'best_cnn_model.h5')
     DB_PATH = os.path.join(BASE_DIR, 'database.db')
 
+    # v3 app (Phase 7): uploads go to D: (never C:), one GPU job at a time
+    UPLOAD_DIR = os.environ.get('VIODETECT_UPLOAD_DIR', r'D:\kiran\.tmp\uploads')
+    MAX_UPLOAD_MB = int(os.environ.get('VIODETECT_MAX_UPLOAD_MB', 500))
+    V3_DEVICE = os.environ.get('VIODETECT_DEVICE', 'cuda')
+
     # Inference Settings
     NUM_CLASSES = 14
     IMAGE_SIZE = (224, 224)
