@@ -56,8 +56,17 @@ class SiglipVisionEncoder:
         # 384 px (so400m): 8 images per GPU batch keeps the MX450 (2 GB) below ~1.9 GB in use (Phase 7.5)
         self.batch_images = batch_images or (16 if self.image_size <= 224 else 8)
         t = time.time()
-        self.model = SiglipVisionModel.from_pretrained(model_id, revision=revision, torch_dtype=self.dtype,
-                                                       low_cpu_mem_usage=True).to(self.device).eval()
+        if self.dtype == torch.float16:
+            # vision-only fp16 copy of the pinned checkpoint (inference/vision_weights.py): same weights,
+            # ~1 GB instead of ~9.7 GB of commit memory while loading so400m
+            from inference.vision_weights import vision_fp16_dir
+            self.weights_dir = vision_fp16_dir(model_id, revision)
+            self.model = SiglipVisionModel.from_pretrained(str(self.weights_dir), torch_dtype=self.dtype,
+                                                           low_cpu_mem_usage=True).to(self.device).eval()
+        else:
+            self.weights_dir = None
+            self.model = SiglipVisionModel.from_pretrained(model_id, revision=revision, torch_dtype=self.dtype,
+                                                           low_cpu_mem_usage=True).to(self.device).eval()
         self.load_seconds = time.time() - t
 
     @torch.no_grad()

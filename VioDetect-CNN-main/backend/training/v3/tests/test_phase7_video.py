@@ -50,3 +50,20 @@ def test_local_features_match_kaggle_features():
     assert f["emb"].shape == (2, 768) and f["emb"].dtype == torch.float32
     cos = F.cosine_similarity(f["emb"], cached["emb"].float()[seg], dim=1)
     assert (cos > 0.999).all(), cos
+
+
+def test_vision_fp16_copy_is_bit_identical():
+    """inference/vision_weights.py: the low-memory vision-only fp16 copy equals from_pretrained(torch_dtype=fp16)."""
+    from transformers import SiglipVisionModel
+    from inference.vision_weights import vision_fp16_dir
+    cfg = bb.MODELS["siglip"]
+    try:
+        d = vision_fp16_dir(cfg["id"], cfg["revision"])
+        ref = SiglipVisionModel.from_pretrained(cfg["id"], revision=cfg["revision"], torch_dtype=torch.float16,
+                                                local_files_only=True).state_dict()
+    except OSError:
+        pytest.skip("SigLIP2-B weights not in the local cache")
+    new = SiglipVisionModel.from_pretrained(str(d), torch_dtype=torch.float16).state_dict()
+    assert set(new) == set(ref) and all(torch.equal(new[k], ref[k]) for k in ref)
+    meta = json.loads((d / "source.json").read_text(encoding="utf-8"))
+    assert meta["revision"] == cfg["revision"] and meta["tensors"] == len(ref)

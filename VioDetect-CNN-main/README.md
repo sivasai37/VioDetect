@@ -1,54 +1,36 @@
-# VioDetect-CNN
+# VioDetect
 
-VioDetect-CNN is an **AI-powered violence detection system** that combines a **TensorFlow ResNet50-based CNN backend** with a **modern React + Vite + Tailwind + shadcn/ui** frontend.
+VioDetect is an **AI violence and crime detection system** for surveillance video. A **PyTorch / SigLIP2 backend (v3)** classifies uploaded videos into **14 UCF-Crime classes**. It decides violent vs non-violent, and marks *when* in the video the incident peaks. A **React + Vite + Tailwind + shadcn/ui** dashboard shows the results, the history and the analytics.
 
-It can analyze **uploaded videos** and **live webcam feeds** to determine if a scene is **violent or non‑violent**, and classify it into one of **14 crime‑related categories**.
+> v3 replaced the original TensorFlow ResNet50 frame classifier (still in `backend/model/` and `services/{model,prediction}_service.py`, no longer used). Design, evaluation and numbers: `docs/v3_*.md`, `docs/v3_phase7_backend.md` for the backend.
 
 ---
 
 ## Features
 
-- **Deep Learning Violence Detection**
-  - ResNet50-based CNN trained on **14 classes**:
-    - `Abuse`, `Arrest`, `Arson`, `Assault`, `Burglary`, `Explosion`,
-      `Fighting`, `NormalVideos`, `RoadAccidents`, `Robbery`, `Shooting`,
-      `Shoplifting`, `Stealing`, `Vandalism`
-  - Model file: `backend/best_cnn_model.h5`
-  - Smart post-processing:
-    - For videos: averages predictions across 30 frames
-    - Favors `NormalVideos` when its score is reasonably high to reduce false alarms
+- **Two analysis modes** for uploaded videos
 
-- **Two Detection Modes**
-  - **Upload Video Analysis**
-    - Upload a full video file
-    - Backend extracts ~30 evenly spaced frames
-    - Runs CNN inference per frame and averages probabilities
-    - Returns:
-      - `Primary Prediction`: `Violent` / `Non‑Violent`
-      - `Detected Category`: one of the 14 dataset classes
-      - `Confidence Score`: probability (0–1)
-  - **Live Webcam Detection**
-    - Uses browser `getUserMedia` API
-    - Continuously captures frames, sends them to `/predict-frame`
-    - Applies **majority vote smoothing** over last 10 frame labels
-    - Returns smoothed live result:
-      - `Primary Prediction`: `Violent` / `Non‑Violent`
-      - `Detected Category`: smoothed class
-      - `Confidence Score`: live confidence
-    - UI shows **binary Threat Level**: `VIOLENT` (red) or `NON‑VIOLENT` (green)
+  | mode | model | answer | time per video (GeForce MX450, measured) |
+  |---|---|---|---|
+  | **fast** (default, `/predict`) | SigLIP2-B/16 vision tower + text-initialised attention-MIL head, 16 segments | top-3 classes + violent/non-violent. A violent video is reported as **"Suspicious activity"** with no class claim. | ~11–13 s |
+  | **accurate** (`/api/v3/analyze`, `mode=accurate`) | SigLIP2-so400m/14-384 vision tower + attention-MIL head, 8 segments | calibrated **three-tier answer**: a class when confident, else a group (Theft / Violence / Fire), else **"Uncertain"** + top-3 | ~80–95 s (first use also loads the model) |
 
-- **Modern AI Surveillance Dashboard UI**
-  - Dark, cyber‑security‑inspired theme (`#0f172a` base, neon cyan accent `#22d3ee`)
-  - Glassmorphism cards, subtle gradients, glowing borders
-  - Top navigation:
-    - `About`, `Features`, `How It Works`, `Tech Stack`, `Dashboard`
-  - **Dashboard**
-    - Split layout:
-      - Left: Upload Video card with drag‑and‑drop + progress state
-      - Right: Live Detection panel with webcam preview
-    - Global metrics:
-      - Latency, Model, Resolution, Threat Level
-    - Crime categories grid highlighting current detected class
+- **14 classes:** `Abuse`, `Arrest`, `Arson`, `Assault`, `Burglary`, `Explosion`, `Fighting`, `NormalVideos`, `RoadAccidents`, `Robbery`, `Shooting`, `Shoplifting`, `Stealing`, `Vandalism`.
+- **Held-out results** (UCF-Crime Anomaly_Test, 290 videos; thresholds chosen on validation only):
+  - **fast:** catches 92% of crimes at 10% false alarms on normal videos.
+  - **accurate:** catches 94% at 7% false alarms.
+  - Full tables: `docs/v3_phase7_backend.md` §7.3.
+- **Timeline:** a per-segment anomaly score with the peak moment, plus a JPEG snapshot of the peak segment.
+- **Background jobs:** one analysis runs at a time (a laptop GPU), with queue position, stage and progress for each upload.
+- **History & analytics:** every analysis is saved in SQLite: label, confidence, mode, decision tier, top-3, timeline.
+- **Alerts:** email and Telegram, with label, confidence, mode, peak time, filename, timestamp and the snapshot attached.
+  - 60 s cooldown per source.
+  - **fast** alerts as "Suspicious activity"; **accurate** alerts on confident class/group answers; "Uncertain" never alerts.
+- **Live webcam mode** is being rebuilt for the v3 video models (rolling buffer). Until then `/predict-frame` answers `503 "Live mode is being upgraded"`.
+
+**Known limits.**
+- Fighting, Assault, Abuse and Shooting have only 50 training videos each in UCF-Crime, and their exact class is often wrong. They are usually still flagged as violent, or returned as the Violence group / "Uncertain".
+- Results on footage unlike UCF-Crime (different cameras, resolution, scenes) have not been measured.
 
 ---
 
@@ -56,23 +38,16 @@ It can analyze **uploaded videos** and **live webcam feeds** to determine if a s
 
 ### Backend
 
-- Python 3.10
-- Flask + Flask-CORS
-- TensorFlow / Keras (ResNet50 backbone)
-- OpenCV
-- NumPy
-- PIL
+- Python 3.11, Flask 3 + Flask-CORS
+- PyTorch 2.5 (CUDA 12.1), Hugging Face Transformers 4.53
+- SigLIP2 vision towers (`google/siglip2-base-patch16-224`, `google/siglip2-so400m-patch14-384`, pinned revisions)
+- decord / OpenCV for video decoding, SQLite for history
 
 ### Frontend
 
-- React 18
-- Vite
-- TypeScript
-- Tailwind CSS
-- shadcn/ui components
-- lucide-react icons
-- React Router
-- TanStack React Query
+- React 18, Vite, TypeScript
+- Tailwind CSS, shadcn/ui components, lucide-react icons
+- React Router, TanStack React Query, Recharts
 
 ---
 
@@ -80,43 +55,17 @@ It can analyze **uploaded videos** and **live webcam feeds** to determine if a s
 
 ```text
 backend/
-  app.py
-  best_cnn_model.h5
-  requirements.txt
-
-src/
-  App.tsx
-  main.tsx
-  pages/
-    Index.tsx
-    Dashboard.tsx
-    NotFound.tsx
-  components/
-    landing/
-      HeroSection.tsx
-      AboutSection.tsx
-      FeaturesSection.tsx
-      HowItWorksSection.tsx
-      CrimeTypesSection.tsx
-      TechStackSection.tsx
-      Footer.tsx
-    dashboard/
-      LiveDetection.tsx
-    layout/
-      AppBackground.tsx
-      TopNav.tsx
-    ui/
-      glass-card.tsx
-      (shadcn/ui primitives)
-  lib/
-    utils.ts  (cn helper)
-public/
-  ...
-
-vite.config.ts
-tailwind.config.ts
-tsconfig.json
-eslint.config.js
+  app.py                    Flask app factory (v3), run with venv-v3
+  config.py                 settings (env-overridable)
+  inference/                v3 inference: model bundles, heads, video -> features, thresholds, parity check
+  services/                 v3_engine (analysis), job_service (queue), history, analytics, notifications
+  routes/                   /predict, /predict-frame, /history, /analytics, /settings, /api/v3/*
+  database/                 SQLite schema + additive v3 migration (backup first)
+  model/v3/{fast,accurate}/ model bundles (built locally, git-ignored)
+  training/v3/              v3 data, feature extraction, head training, tests
+  requirements-v3.txt
+src/                        React dashboard (pages, components, hooks, api)
+docs/                       v3 design, results and backend docs
 ```
 
 ---
@@ -125,105 +74,91 @@ eslint.config.js
 
 ### Prerequisites
 
-- **Python 3.10**
+- **Python 3.11** and, for reasonable speed, an NVIDIA GPU with ≥ 2 GB memory (driver ≥ 525.60). CPU works but is much slower.
 - **Node.js 18+**
-- npm / yarn / pnpm
+- About 7 GB of disk for model weights and caches. The scripts keep caches and temp files on `D:` (`training/v3/common/env.py`); change `VIODETECT_CACHE_ROOT` / `VIODETECT_TMP_DIR` on other machines.
 
 ---
 
-## Backend Setup (Flask + TensorFlow)
+## Backend Setup (Flask + PyTorch, v3)
 
-From the project root:
+From `backend/` (Windows PowerShell):
 
-```bash
-cd backend
+```powershell
+py -3.11 -m venv venv-v3
+venv-v3\Scripts\python -m pip install -r requirements-v3.txt --extra-index-url https://download.pytorch.org/whl/cu121
 ```
 
-Create and activate a virtual environment (Windows PowerShell):
+**Model weights**
+- The backend never downloads at run time.
+- Download the two pinned SigLIP2 checkpoints once, into the Hugging Face cache:
 
-```bash
-py -3.10 -m venv venv
-venv\Scripts\activate
+```powershell
+venv-v3\Scripts\python -c "import sys; sys.path.insert(0,'.'); from training.v3.common.env import setup_env; setup_env(); from huggingface_hub import snapshot_download as d; d('google/siglip2-base-patch16-224', revision='75de2d55ec2d0b4efc50b3e9ad70dba96a7b2fa2', allow_patterns=['*.json','model.safetensors']); d('google/siglip2-so400m-patch14-384', revision='e8e487298228002f3d8a82e0cd5c8ea9c567f57f', allow_patterns=['*.json','model.safetensors'])"
 ```
 
-Install dependencies:
+- On first load, the backend derives a vision-only fp16 copy of each checkpoint (`inference/vision_weights.py`). The copy has bit-identical weights and keeps loading within ~1–2 GB of memory.
 
-```bash
-pip install --upgrade pip
-pip install -r requirements.txt
+**Model bundles**
+- The trained heads, calibration and thresholds come from the training runs (`training/v3/runs/`, not in git).
+- Build them with:
+
+```powershell
+venv-v3\Scripts\python -m inference.make_bundles
 ```
 
-Run the backend server:
+**Run**
 
-```bash
-python app.py
+```powershell
+venv-v3\Scripts\python app.py
 ```
 
-By default it runs on `http://localhost:5000`.
+- The server listens on `http://localhost:5000`.
+- Fast mode loads at start-up (1–2 min, including a GPU warm-up). Accurate mode loads on its first use.
+- On start the database is migrated if needed: 8 nullable columns and an `analysis_jobs` table are added, after copying `database.db` to `database.db.bak-<time>`.
+
+**Environment variables** (secrets only here, never in code or the database)
+
+| variable | purpose |
+|---|---|
+| `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_SERVER` (default smtp.gmail.com), `SMTP_PORT` (587) | email alerts. For Gmail, use an *app password*. |
+| `TELEGRAM_BOT_TOKEN` | Telegram alerts |
+| `VIODETECT_ALERTS=0` | run without sending any alert (tests, demos) |
+| `VIODETECT_DB_PATH`, `VIODETECT_UPLOAD_DIR`, `VIODETECT_SNAPSHOT_DIR` | use another database / upload / snapshot folder |
+| `VIODETECT_MAX_UPLOAD_MB` (500), `VIODETECT_ALERT_COOLDOWN_S` (60), `VIODETECT_DEVICE` (`cuda`) | limits and device |
+
+The alert receiver address, Telegram chat id, channels and confidence threshold are set in the dashboard's **Settings** page.
+
+**Tests:** `venv-v3\Scripts\python -m pytest training\v3\tests` runs on CPU, with fake models and senders, on temporary databases.
 
 ### Backend Endpoints
 
-#### `GET /`
+| route | purpose |
+|---|---|
+| `GET /` | health check |
+| `POST /predict` | multipart `file`. Runs **fast** mode and waits for it. Returns `{"Primary Prediction", "Detected Category", "Confidence Score", "v3": {...full answer...}, "job_id"}`. |
+| `POST /api/v3/analyze` | multipart `file` + `mode` (`fast` \| `accurate`) → `202 {job_id, position_in_queue, poll}` |
+| `GET /api/v3/jobs/<id>` | `status` (queued / running / done / failed), `stage`, `progress`, `result` |
+| `GET /api/v3/jobs/<id>/snapshot` | JPEG of the peak segment |
+| `GET /api/v3/models` | loaded modes, thresholds, GPU memory, upload rules |
+| `POST /predict-frame` | `503 {"error": "Live mode is being upgraded"}` (until the v3 live mode) |
+| `GET/DELETE /history`, `GET/DELETE /history/<id>` | analysis history (v3 rows include mode, tier, top-3, timeline) |
+| `GET /analytics` | dashboard statistics (+ `byMode`, `byDecisionTier`) |
+| `GET/POST /settings` | alert channels, receiver, threshold |
 
-Simple health check:
+**Uploads:**
+- Allowed types: `.mp4 .avi .mov .mkv .webm .m4v .mpg .mpeg .wmv` (else 415).
+- Size limit: ≤ 500 MB (else 413).
+- A file that can't be decoded returns 400.
 
-```json
-{
-  "status": "active",
-  "message": "VioDetect Sentinel API is running. Use /predict for analysis."
-}
-```
+**Answer (`v3` / `result`):**
+- `decision` (`tier`: class / group / uncertain / top3_only, `label`, `confidence`)
+- `top3`, `groups`
+- `binary` (`p_anomalous`, `violent`, `threshold`)
+- `timeline` (per-segment `score`, `t_start`, `t_end`), `peak`, `snapshot`
+- `video` (`duration_s`, `fps`), `timing_s`
 
-#### `POST /predict` — Upload Video Analysis
-
-- **Input**: `multipart/form-data` with key `file` (video file)
-- **Processing**:
-  - Saves video to temp file
-  - Extracts ~30 evenly spaced frames
-  - Preprocesses frames with ResNet50 `preprocess_input`
-  - Runs `model.predict` on all frames
-  - Averages predictions across frames
-  - Applies refinement:
-    - If a violent class has moderate probability but `NormalVideos` score is sufficiently high, may flip prediction to `NormalVideos` to reduce false positives
-- **Output**:
-
-```json
-{
-  "Primary Prediction": "Violent" | "Non-Violent",
-  "Detected Category": "Fighting",
-  "Confidence Score": 0.87
-}
-```
-
-> **Note:** This pipeline is the canonical 14-class classifier and is not modified by live-specific logic.
-
-#### `POST /predict-frame` — Live Frame Detection
-
-- **Input**: JSON
-
-```json
-{
-  "image": "data:image/jpeg;base64,...."
-}
-```
-
-- **Processing**:
-  - Decodes base64 frame
-  - Preprocesses and runs `model.predict` for the single frame
-  - Applies per-frame `NormalVideos` refinement
-  - Appends the frame label to a `deque(maxlen=10)`
-  - Uses `collections.Counter` to take the **most common label** over last 10 frames (majority vote)
-- **Output** (per call):
-
-```json
-{
-  "Primary Prediction": "Violent" | "Non-Violent",
-  "Detected Category": "<smoothed_class_name>",
-  "Confidence Score": 0.82
-}
-```
-
-The frontend uses this to show a smoothed **Threat Level** indicator.
+Field meanings: `docs/v3_phase7_backend.md`.
 
 ---
 
@@ -233,77 +168,46 @@ From the project root:
 
 ```bash
 npm install
-# or
-yarn
-# or
-pnpm install
-```
-
-Run the dev server:
-
-```bash
 npm run dev
 ```
 
-Open the URL printed in the terminal (usually `http://localhost:5173`).
+- Open the URL printed in the terminal (`vite.config.ts` uses port 8080).
+- The frontend calls the backend at `http://127.0.0.1:5000`; set `VITE_API_URL` to change that.
 
 ---
 
 ## Using the Dashboard
 
-1. **Ensure backend is running** on `http://localhost:5000` (`python app.py` in `backend/`).
-2. **Start the frontend** (`npm run dev` in the root).
-3. Open the dashboard in the browser and choose a mode:
-
-### 1. Upload Video Analysis
-
-- Go to the **Dashboard** page.
-- In the **Video Upload** panel:
-  - Drag & drop a video, or click to select.
-  - Wait for the analysis to complete.
-- You will see:
-  - **Primary Prediction**: `Violent` / `Non‑Violent`
-  - **Detected Category** (one of the 14 dataset classes)
-  - **Confidence Score** as a percentage.
-
-### 2. Live Webcam Detection
-
-- On the **Dashboard** page, in the **Live Detection** panel:
-  - Click **Start Live Detection** and grant webcam permission.
-  - The video feed appears with overlays.
-- Live panel shows:
-  - **Threat Level: VIOLENT** (red) or **Threat Level: NON‑VIOLENT** (green),
-  - A binary interpretation of the predicted class:
-    - `NormalVideos` → `NON‑VIOLENT`
-    - Any other class (`Abuse`, `Robbery`, etc.) → `VIOLENT`
-- Backend performs majority-vote smoothing over the last 10 frames to keep the threat indicator stable.
+1. Start the backend (`venv-v3\Scripts\python app.py` in `backend/`) and wait for "setup complete".
+2. Start the frontend (`npm run dev`) and open the **Dashboard**.
+3. **Upload Video Analysis:**
+   - Drop or select a video; the analysis runs in **fast** mode (about 10–20 s).
+   - The result shows **Violent / Non-Violent**, the category ("Suspicious activity" or "NormalVideos" in fast mode) and the confidence.
+   - Accurate mode, top-3, the timeline and the snapshot are available through `/api/v3/*`. They arrive in the dashboard with the Phase 8 frontend update.
+4. **History**, **Analytics** and **Settings** work as before; v3 analyses appear in history and analytics.
+5. **Live webcam:** temporarily unavailable. The panel's requests return 503, and the dashboard keeps working.
 
 ---
 
 ## Design & UX
 
-- **Theme**:
-  - Dark background (`#0f172a`) with neon cyan accents (`#22d3ee`)
-  - Subtle gradients, glass cards, and glow rings
-- **Layout**:
-  - **Landing**: Hero, About, Features, How It Works, Crime Types, Tech Stack
-  - **Dashboard**:
-    - Left: Upload card
-    - Right: Live detection panel
-    - Bottom: Crime category grid & metrics
+- Dark background (`#0f172a`) with neon cyan accents (`#22d3ee`), glass cards and glow rings.
+- **Landing:** Hero, About, Features, How It Works, Crime Types, Tech Stack.
+- **Dashboard:** upload card, live detection panel, recent detections, metrics.
 
 ---
 
 ## Future Improvements
 
-- Persist detection logs (timestamped events)
-- Role-based access control for multi-camera deployments
-- Deploy backend as a containerized microservice
-- Add configurable thresholds per environment (e.g., high-security vs public areas)
+- Phase 8 dashboard: mode choice, progress bar, top-3 with confidence, group / "uncertain" answers, timeline with peak, snapshot.
+- v3 live mode with a rolling buffer.
+- Optional WhatsApp alerts via Twilio, after a sandbox trial.
 
 ---
 
 ## License
 
-This project is provided for **research and educational purposes**.  
-Please ensure compliance with local laws and organizational policies when deploying surveillance systems.
+This project is provided for **research and educational purposes**.
+Please ensure compliance with local laws and organizational policies when deploying surveillance systems. Snapshots and uploads may show people: store and share them accordingly.
+
+The UCF-Crime videos and the SigLIP2 models are subject to their own licences.

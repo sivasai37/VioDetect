@@ -1,6 +1,6 @@
 # VioDetect v3 — Phase 7: Flask backend for the v3 models
 
-Status: 2026-12-06. The plan and decisions are in `v3_phase7_plan.md`. Each step below is added when it is finished and tested.
+Status: 2026-12-06, **Phase 7 complete** (7.1–7.6). The plan and decisions are in `v3_phase7_plan.md`. Setup and start command: `README.md`. Each step below was added when it was finished and tested.
 
 ## 7.1 Model bundles + inference core
 
@@ -225,3 +225,92 @@ The `detections` row always stores the **top-1 class** in `detected_category`, s
 - nvidia-smi (1 s samples) peaked at **1,916 MiB** in all three runs, before and after the change. The identical value suggests a Windows driver (WDDM) ceiling rather than the real need, so spilling into shared system memory cannot be ruled out; it would cost speed, not crash.
 - No run ran out of memory, and the accurate feature time stayed at 92–93 s.
 - **If more headroom is ever needed:** unload fast mode while an accurate job runs, or don't keep so400m resident between jobs. The second option costs ~2 min per accurate job.
+
+
+## 7.5b Alerts: content, snapshot, cooldown
+
+**Message** (`services/notification_service.py`, `alert_text`): label, confidence, mode, peak time in the video, filename, timestamp. For example:
+
+```
+VioDetect alert: Robbery (66%)
+Detected: Robbery | Confidence: 66.4% | Mode: accurate (SigLIP2-so400m)
+Peak in video: 0:42–0:44 | File: Robbery102_x264.mp4 | Time: 2026-12-06 19:30:00
+```
+
+**Snapshot**
+- The engine takes the middle frame of the **peak segment** while the upload still exists.
+- It is stored as `backend/snapshots/<job_id>.jpg` (git-ignored: frames may show people) and served at `GET /api/v3/jobs/<id>/snapshot`.
+- The API never returns local file paths.
+- Email gets it as an attachment (`peak_snapshot.jpg`); Telegram sends it with `sendPhoto`, falling back to `sendMessage` when there is no snapshot.
+
+**Cooldown:** 60 s per source (`VIODETECT_ALERT_COOLDOWN_S`; the source is the upload's filename). A second alert from the same source within the cooldown is logged and not sent.
+
+**Secrets:** only from environment variables (`SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_SERVER`, `SMTP_PORT`, `TELEGRAM_BOT_TOKEN`).
+- None are set on this machine (checked 2026-12-06), so email and Telegram are currently skipped with a log line.
+- The bot token is part of the Telegram URL, so failed requests log only the exception type.
+
+**Tests** (`test_phase7_alerts.py`, fake SMTP and Telegram senders, nothing sent):
+- the message fields;
+- the JPEG attached to email and in the Telegram `sendPhoto` body, with the text fallback;
+- the cooldown per source;
+- fast mode bypasses the settings threshold, accurate respects it;
+- missing credentials are skipped quietly;
+- the full path job → snapshot → alert, with no local path in the API;
+- the snapshot from a real video lies inside the peak segment.
+
+## 7.6 End-to-end check through the current frontend
+
+**Setup** (2026-12-06 20:00–20:50)
+- Backend `app.py` on :5000, against a **copy** of `database.db` with `VIODETECT_ALERTS=0`. The live settings have email on.
+- The unchanged frontend, built with `vite build` into a temp folder and served with `vite preview` on :8090. The Vite dev server accepted connections but never answered requests, and port 8080 was taken by an unrelated process.
+- Requests were sent exactly as `src/api/predictionApi.ts` sends them (same routes, form fields and JSON), with the browser `Origin`.
+- Pages were rendered in headless Chrome (separate profile) and inspected as screenshots.
+- **Not covered:** clicking through the upload dialog and the webcam button in a real browser. No browser-automation tool was available.
+
+| check | result |
+|---|---|
+| Upload (`POST /predict`, Shooting008, fast) | 200, `Access-Control-Allow-Origin` = frontend origin. Violent / Suspicious activity / 0.79; peak 1.7–3.4 s; snapshot taken. **13.5 s** server time (16.1 s at the client). |
+| Accurate (`POST /api/v3/analyze`, Assault006) | 202 → stages decode → features → head → done. **Group tier "Theft"** (likely Robbery, Shoplifting): wrong, the true class Assault is in Violence. p_anomalous 1.00 (Violent). Peak 118–127 s; snapshot 200 image/jpeg (18.6 KB). Server time 183.5 s on first use (model load + warm-up 104 s; features 77 s). |
+| History page + `GET /history` | renders; the 2 new rows on top; every row has the `HistoryItem` keys, plus the v3 columns |
+| Analytics page + `GET /analytics` | stat cards correct (41 total, 2 today); all `AnalyticsData` keys + `byMode`/`byDecisionTier` |
+| Analytics charts | **axes drawn, no bars or pie** in headless Chrome, even with a 60 s render budget. The scales match the data, so this is most likely Recharts' animation under headless virtual time. **To confirm in a real browser.** |
+| Settings page + `GET/POST /settings` | renders; CORS preflight OK; POST round-trip (threshold 0.60 → 0.65 on the copy) shown on the page |
+| Webcam `POST /predict-frame` | 503 `"Live mode is being upgraded"` with CORS headers. `useWebcam.ts` catches non-OK responses and logs them; the dashboard keeps working. **No message is shown in the UI** (Phase 8). |
+| Upload rules | `.txt` → 415 with the allowed list |
+| Live `database.db` afterwards | unchanged: 39 rows, 0 jobs, threshold 0.60 |
+
+**A crash found and fixed during this check**
+- The first end-to-end run **crashed the backend** (exit code 139, no Python traceback) while accurate mode loaded on first use.
+- Measured cause: `SiglipVisionModel.from_pretrained` on the full so400m checkpoint used **+8.5 GB of commit memory** (fp32, text tower included). The 8 GB laptop had 0.5–0.9 GB of RAM free at the time (Chrome, VS Code, the Vite build).
+- Fix: `inference/vision_weights.py` derives, once, a **vision-only fp16 copy** of each pinned checkpoint, read tensor by tensor. The files are `D:\kiran\.cache\viodetect\vision_fp16\…`: 857 MB for so400m, 186 MB for SigLIP2-B.
+- The copy is **bit-identical** to `from_pretrained(torch_dtype=float16)`: 448/448 and 208/208 tensors (tested).
+
+| load (CPU part) | full checkpoint | vision fp16 copy |
+|---|---|---|
+| so400m | 28 s, +8.49 GB commit | **2 s, +1.60 GB** |
+| SigLIP2-B | 8 s, +1.67 GB | **3 s, +0.35 GB** |
+
+With the fix, the second end-to-end run completed. The lowest available commit was 6.1 GB, against 3.3 GB on a bare load before the fix.
+
+**GPU memory during the end-to-end run** (MX450, 2,048 MiB)
+- nvidia-smi peaked at 1,916 MiB, the same plateau as in 7.5. PyTorch's peak allocation was 1,240 MB.
+- No errors, and no slowdown: accurate features took 77 s, against 92–93 s in 7.2/7.5.
+- So "unload fast mode during accurate jobs" was **not needed**, and it was not implemented.
+
+**Shown by the screenshots** (current frontend; Phase 8 work)
+- The texts still describe the old model: "Model V2 Active", "ResNet50 V2", "Extracts 30 frames with Top-3 probability aggregation", "single-frame inference".
+- The upload card says "Up to 100MB"; the backend now allows 500 MB.
+- History shows SQLite's **UTC** timestamps (e.g. 15:11 for 20:41 local); this predates v3.
+- For accurate group answers, history shows the top-1 class (Robbery) while the answer was the group (Theft). The tier is stored but not displayed yet.
+
+## Phase 7 summary
+
+| step | commit | what |
+|---|---|---|
+| 7.1 | 8944a3a | model bundles; reproduce the trained ensembles exactly |
+| 7.2 | dbab8f0 | video → features on the laptop = Kaggle features; MX450 times |
+| 7.3 | 19d90f3 | violent/non-violent thresholds (validation, recall 0.95) |
+| 7.4 | a788061 | job queue + additive DB migration with backup |
+| 7.5 | de5d18e | routes, engine, `/predict` on fast mode, TensorFlow out |
+| 7.5b | c975798 | alerts with peak time + snapshot, cooldown |
+| 7.6 | (this) | end-to-end check, low-memory weight loading, README |
