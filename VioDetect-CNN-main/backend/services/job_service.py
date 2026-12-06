@@ -10,8 +10,9 @@ State lives in the ``analysis_jobs`` table, so a client can keep polling across 
 * on start-up, jobs a previous process left in queued/running are marked failed ("server restarted") and
   their upload folders are moved to ``<UPLOAD_DIR>/_crashed/`` (nothing is deleted).
 
-Uploads are stored under ``<UPLOAD_DIR>/<job_id>/`` (D:). After a successful analysis the temporary copy is
-removed, as the old ``/predict`` already did; after a failure it is moved to ``<UPLOAD_DIR>/_failed/``.
+Uploads are stored under ``<UPLOAD_DIR>/<job_id>/`` (D:). Since Phase 8.1 a successfully analysed upload is
+**kept** there (the console replays it) until the user deletes its history row, which deletes the video and
+the snapshot together (services/incident_service.py); after a failure it is moved to ``<UPLOAD_DIR>/_failed/``.
 
 The analysis itself is the injected ``processor(video_path, mode, progress) -> result`` (Phase 7.5 wires the
 v3 inference into it; tests use a fake one). ``result`` is the app's answer JSON (docs/v3_phase7_plan.md §3).
@@ -151,6 +152,26 @@ class JobQueue:
         logger.info(f"Job {job_id} queued ({mode}, {filename}).")
         return job_id
 
+    def counts(self) -> Dict[str, Any]:
+        """Queue state for the status bar: jobs waiting, the running job (if any)."""
+        with get_db_connection(self.db_path) as conn:
+            running = conn.execute("SELECT id, filename, mode, stage, progress, started_at FROM analysis_jobs "
+                                   "WHERE status = 'running' ORDER BY started_at LIMIT 1").fetchone()
+            queued = conn.execute("SELECT COUNT(*) FROM analysis_jobs WHERE status = 'queued'").fetchone()[0]
+        return {"queued": int(queued), "running": dict(running) if running else None}
+
+    def recent(self, limit: int = 20) -> list:
+        """Newest jobs first (queue box, resume after a page reload). No results, no paths."""
+        with get_db_connection(self.db_path) as conn:
+            rows = conn.execute("SELECT id, filename, mode, status, stage, progress, error, detection_id, created_at, "
+                                "started_at, finished_at FROM analysis_jobs ORDER BY created_at DESC, rowid DESC "
+                                "LIMIT ?", (int(limit),)).fetchall()
+        out = [dict(r) for r in rows]
+        with self._lock:
+            for j in out:
+                j["position_in_queue"] = (self._pending.index(j["id"]) + 1) if j["id"] in self._pending else None
+        return out
+
     def snapshot_path(self, job_id: str) -> Optional[Path]:
         p = self.snapshot_dir / f"{job_id}.jpg"
         return p if p.exists() else None
@@ -210,7 +231,6 @@ class JobQueue:
             self._results[job_id] = result
             self._update(job_id, status="done", stage=None, progress=1.0, detection_id=det_id, finished_at=_now())
             logger.info(f"Job {job_id} done in {time.time() - t0:.1f}s (detection {det_id}).")
-            shutil.rmtree(self.upload_dir / job_id, ignore_errors=True)        # temporary upload copy
             if self.on_done is not None:
                 try:
                     self.on_done(job_id, result, det_id)

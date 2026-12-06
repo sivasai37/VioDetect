@@ -1,0 +1,104 @@
+// Phase 8 console: shapes returned by the v3 backend (backend/routes/v3_routes.py, history_routes.py).
+
+export type Mode = "fast" | "accurate";
+export type Severity = "CRITICAL" | "REVIEW" | "CLEAR";
+export type DecisionTier = "class" | "group" | "uncertain" | "top3_only";
+
+export interface ModeStatus {
+  loaded: boolean;
+  model?: string;
+  segments?: number;
+  decision?: string;
+  binary_threshold?: number; // read from the bundle manifest, also when the mode is not loaded yet
+  load_s?: number;
+  warmup_s?: number;
+}
+
+export interface ChannelStatus {
+  enabled: boolean;
+  destination_set: boolean;
+  credentials_set: boolean;
+  missing_env: string[];
+  will_send: boolean;
+}
+
+export interface RunningJob {
+  id: string;
+  filename: string;
+  mode: Mode;
+  stage: string | null;
+  progress: number;
+  started_at: string | null;
+}
+
+export interface SystemStatus {
+  online: boolean;
+  server_time_utc: string;
+  device: string;
+  gpu: { used_mb: number; total_mb: number } | null;
+  modes: Partial<Record<Mode, ModeStatus>>;
+  queue: { queued: number; running: RunningJob | null };
+  alerts: {
+    server_alerts_enabled: boolean;
+    cooldown_s: number;
+    settings_threshold: number | null;
+    channels: {
+      telegram: ChannelStatus;
+      email: ChannelStatus;
+      browser: { enabled: boolean };
+    };
+  };
+  upload: { max_mb: number; allowed_extensions: string[] };
+}
+
+export type JobStatus = "queued" | "running" | "done" | "failed";
+
+export interface JobSummary {
+  id: string;
+  filename: string;
+  mode: Mode;
+  status: JobStatus;
+  stage: string | null;
+  progress: number;
+  error: string | null;
+  detection_id: number | null;
+  created_at: string | null;
+  started_at: string | null;
+  finished_at: string | null;
+  position_in_queue: number | null;
+}
+
+export interface ClassProb {
+  class: string;
+  p: number;
+}
+
+export interface TimelineSegment {
+  segment: number;
+  score: number;
+  t_start: number;
+  t_end: number;
+}
+
+export interface Incident {
+  id: number;
+  filename: string;
+  primary_prediction: string;
+  detected_category: string;
+  confidence_score: number;
+  timestamp: string;
+  timestamp_utc: string | null;
+  mode: Mode | null;
+  model_version: string | null;
+  decision_tier: DecisionTier | null;
+  group_label: string | null;
+  duration_s: number | null;
+  processing_s: number | null;
+  legacy: boolean;
+  severity: Severity;
+  top3: ClassProb[] | null;
+  timeline: TimelineSegment[] | null;
+  video_url: string | null;
+  snapshot_url: string | null;
+  ground_truth?: { class: string; split: string; video_id: string } | null;
+}

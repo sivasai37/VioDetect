@@ -4,6 +4,8 @@ v3_routes.py  (Phase 7.5)
 /api/v3/analyze   POST  multipart ``file`` (+ ``mode`` = fast | accurate)  -> 202 {job_id, ...}
 /api/v3/jobs/<id> GET   status / stage / progress / result
 /api/v3/models    GET   which modes are loaded, their models, thresholds and GPU memory
+/api/v3/status    GET   console status bar: models, GPU, queue counts, alert channels as yes/no (8.1)
+/api/v3/jobs      GET   recent jobs, newest first (8.1)
 
 Upload rules (shared with /predict): allowed video extensions only; size limit ``Config.MAX_UPLOAD_MB`` is
 enforced by Flask (``MAX_CONTENT_LENGTH`` -> 413 JSON, see app.py).
@@ -103,3 +105,59 @@ def models():
     st["upload"] = {"max_mb": Config.MAX_UPLOAD_MB, "allowed_extensions": sorted(ALLOWED_EXTENSIONS)}
     st["expected_seconds_per_video_mx450"] = {"fast": 13, "accurate": 94}     # measured, Phase 7.2 (median)
     return jsonify(st)
+
+
+# ------------------------------------------------------------------ Phase 8.1: console status bar + queue box
+def channel_status() -> dict:
+    """Alert channels as yes/no only: never a token, password, address or chat id."""
+    from database.database import get_db_connection
+    with get_db_connection(v3()["queue"].db_path) as conn:
+        s = conn.execute("SELECT email_enabled, telegram_enabled, browser_enabled, confidence_threshold, "
+                         "email_receiver, telegram_chat_id FROM settings WHERE id = 1").fetchone()
+    s = dict(s) if s else {}
+    server_on = bool(Config.ALERTS_ENABLED)
+
+    def chan(enabled, dest, creds, missing):
+        return {"enabled": bool(enabled), "destination_set": bool(dest), "credentials_set": bool(creds),
+                "missing_env": [] if creds else missing,
+                "will_send": bool(server_on and enabled and dest and creds)}
+
+    return {
+        "server_alerts_enabled": server_on,           # VIODETECT_ALERTS
+        "cooldown_s": Config.ALERT_COOLDOWN_S,
+        "settings_threshold": s.get("confidence_threshold"),
+        "channels": {
+            "telegram": chan(s.get("telegram_enabled"), s.get("telegram_chat_id"), Config.TELEGRAM_BOT_TOKEN,
+                             ["TELEGRAM_BOT_TOKEN"]),
+            "email": chan(s.get("email_enabled"), s.get("email_receiver"),
+                          Config.SMTP_USERNAME and Config.SMTP_PASSWORD,
+                          [k for k in ("SMTP_USERNAME", "SMTP_PASSWORD") if not getattr(Config, k)]),
+            "browser": {"enabled": bool(s.get("browser_enabled"))},
+        },
+    }
+
+
+@v3_bp.route("/status", methods=["GET"])
+def status():
+    import time as _time
+    st = v3()["engine"].status()
+    gpu = st.get("gpu_memory") or {}
+    return jsonify({
+        "online": True,
+        "server_time_utc": _time.strftime("%Y-%m-%dT%H:%M:%SZ", _time.gmtime()),
+        "device": st.get("device"),
+        "gpu": ({"used_mb": gpu.get("device_used_mb"), "total_mb": gpu.get("device_total_mb")} if gpu else None),
+        "modes": st.get("modes", {}),
+        "queue": v3()["queue"].counts(),
+        "alerts": channel_status(),
+        "upload": {"max_mb": Config.MAX_UPLOAD_MB, "allowed_extensions": sorted(ALLOWED_EXTENSIONS)},
+    })
+
+
+@v3_bp.route("/jobs", methods=["GET"])
+def jobs():
+    try:
+        limit = max(1, min(int(request.args.get("limit", 20)), 200))
+    except ValueError:
+        return jsonify({"error": "limit must be an integer"}), 400
+    return jsonify(v3()["queue"].recent(limit))

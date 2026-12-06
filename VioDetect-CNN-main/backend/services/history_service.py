@@ -102,7 +102,7 @@ class HistoryService:
         return None
 
     @staticmethod
-    def delete_detection(detection_id: int) -> bool:
+    def delete_detection(detection_id: int, db_path: Optional[str] = None) -> bool:
         """
         Deletes a single logged record from database history by ID.
         
@@ -115,7 +115,7 @@ class HistoryService:
         check_query = "SELECT 1 FROM detections WHERE id = ?"
         delete_query = "DELETE FROM detections WHERE id = ?"
         try:
-            with get_db_connection() as conn:
+            with get_db_connection(db_path) as conn:
                 cursor = conn.cursor()
                 # Check existence
                 cursor.execute(check_query, (detection_id,))
@@ -132,13 +132,13 @@ class HistoryService:
             return False
 
     @staticmethod
-    def clear_history() -> None:
+    def clear_history(db_path: Optional[str] = None) -> None:
         """
         Truncates the detections table, wiping all stored history database records.
         """
         query = "DELETE FROM detections"
         try:
-            with get_db_connection() as conn:
+            with get_db_connection(db_path) as conn:
                 cursor = conn.cursor()
                 cursor.execute(query)
                 conn.commit()

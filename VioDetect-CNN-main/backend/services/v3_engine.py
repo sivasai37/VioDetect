@@ -25,7 +25,7 @@ from typing import Any, Callable, Dict, Optional, Sequence
 import torch
 
 from config import Config
-from inference.bundles import MODES
+from inference.bundles import MODES, bundle_dir, read_manifest
 from inference.heads import HeadEnsemble
 from inference.video_features import SiglipVisionEncoder, extract_segments, snapshot_jpeg
 from utils.logger import get_logger
@@ -151,6 +151,13 @@ class V3Engine:
                               "segments": man["segments"], "decision": man["decision"]["kind"],
                               "binary_threshold": man["binary_threshold"], "load_s": self._models[mode]["load_s"],
                               "warmup_s": self._models[mode]["warmup_s"]})
+            else:                                   # not loaded yet: threshold etc. straight from the bundle
+                try:
+                    man = read_manifest(bundle_dir(mode), verify=False)
+                    entry.update({"model": man["name"], "segments": man["segments"],
+                                  "decision": man["decision"]["kind"], "binary_threshold": man["binary_threshold"]})
+                except Exception:  # noqa: BLE001 -- status must not fail because a bundle is missing
+                    logger.warning(f"Could not read the {mode} bundle manifest", exc_info=True)
             out["modes"][mode] = entry
         return out
 

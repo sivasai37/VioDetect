@@ -120,7 +120,7 @@ def test_job_runs_and_saves_detection(db, tmp_path):
         q.stop()
     assert j["status"] == "done" and j["progress"] == 1.0 and seen["bytes"] == b"video"
     assert j["result"]["top3"][0]["class"] == "Robbery" and j["result"]["processing_s"] >= 0
-    assert not (tmp_path / "up" / jid).exists()                          # temporary upload removed
+    assert (tmp_path / "up" / jid / "clip.mp4").read_bytes() == b"video"  # kept until the row is deleted (8.1)
     with sqlite3.connect(db) as c:
         row = c.execute("SELECT filename, primary_prediction, detected_category, mode, decision_tier, model_version "
                         "FROM detections WHERE id=?", (j["detection_id"],)).fetchone()

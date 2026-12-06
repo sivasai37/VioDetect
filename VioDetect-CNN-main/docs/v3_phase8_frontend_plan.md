@@ -1,99 +1,88 @@
-# VioDetect v3 — Phase 8 plan: dashboard for the v3 backend
+# VioDetect v3 — Phase 8: control-room console for the v3 backend
 
-Status: 2026-12-06. Approved with these decisions, and **extended by a full redesign** into a CCTV control-room console. The redesign plan and mockup come first; building waits for their approval.
+**Status (2026-12-06):** the 7-page mockup is approved with fixes. 8.1 is built.
+- Mockup canvas: https://claude.ai/artifact/H8nqKTSgMupwDHqQwMDsan
 
-Decisions (2026-12-06):
+## Decisions
+
+**Earlier decisions (2026-12-06):**
 - default mode **fast**;
 - `GET /history/<id>/snapshot` approved;
-- snapshots are deleted **only when the user deletes that history row**, with no automatic retention;
 - WhatsApp skipped; Telegram is the mobile channel.
 
-**Goal:** the dashboard shows what the v3 backend already returns (`docs/v3_phase7_backend.md`):
-- the choice of mode, with a progress bar;
-- top-3 with confidence;
-- class / group / "uncertain" answers;
-- the timeline with its peak;
-- the snapshot.
+**Mockup review (2026-12-06):**
+- **Look:** look and colours approved. Dark CCTV control room, monospace timestamps, camera-style overlays; severity red / amber / green.
+- **Pages:** split into pages that share one status bar and one left nav:
+  - Monitoring Wall `/`
+  - Analyze Footage `/analyze`
+  - Incident Detail `/incidents/:id`
+  - Incident Log `/log`
+  - Operations Dashboard `/ops`
+  - Alert Configuration `/alerts`
+  - Live Camera `/live` (placeholder)
+- **Uploads:** uploaded videos stay on D: until the user deletes that history row. The video and the snapshot are deleted **together**, with no automatic retention. Delete asks for confirmation first.
+- **Severity:**
+  - **CRITICAL** = flagged violent;
+  - **REVIEW** = not flagged, but a crime class ranks first;
+  - **CLEAR** = otherwise.
+- **Legacy rows:** the 39 legacy CNN rows are hidden from the Wall and feed, and shown in the Incident Log tagged LEGACY.
+- **Ground truth:** "Ground truth (test set)" appears only when the stored file is a known UCF-Crime test video.
+- **Honesty:** real data only. Every dashboard number is computed in code, never typed by hand.
+  - **Fast median:** report it over the runs after the warm-up fix (exclude the 47.8 s pre-warm-up run).
+  - **Thresholds:** shown per mode from the bundle manifests (fast 0.7067 → 0.71, accurate 0.7530 → 0.75; checked 2026-12-06).
+  - **Detection rates:** the "92% caught at 10% false alarms" (fast) and "94% at 7%" (accurate) texts come from `docs/v3_phase7_backend.md` §7.3, Anomaly_Test.
+    - fast: 129/140 caught, 15/150 false alarms;
+    - accurate: 131/140 caught, 10/150 false alarms.
+    - They are *not* in phase5_results. The code stores the counts and cites that doc (`src/lib/console.ts`).
+- **After 8.2:** run 2 normal UCF test videos on a DB copy (`VIODETECT_ALERTS=0`) to show real CLEAR tiles. Ask before touching the live DB.
 
-The rest of the frontend keeps working at every step.
+## Steps (each: vitest + pytest → commit → browser checklist, then wait)
 
-## What exists today (read 2026-12-06)
+**8.1 Foundations and backend (done)**
+- **Backend:**
+  - **Uploads kept:** a successfully analysed upload stays in `<UPLOAD_DIR>/<job_id>/`.
+  - **Delete:** `DELETE /history/<id>` (and clear-all) deletes the row, its video and its snapshot, and unlinks the job. Unlinking matters because clearing all history resets ids.
+  - **New endpoints:**
+    - `GET /history/<id>/video` (Range requests, so the player can seek);
+    - `GET /history/<id>/snapshot`;
+    - `GET /api/v3/status`: models + per-mode thresholds from the manifests even before loading, GPU, queue counts, and alert channels as yes/no only (never values);
+    - `GET /api/v3/jobs`.
+  - **History rows** now carry:
+    - `severity` and `legacy`;
+    - `timestamp_utc` (SQLite stores UTC);
+    - `top3`, `timeline`, `video_url`, `snapshot_url`.
+  - **Ground truth** (`GET /history/<id>`): matched by file name **and** sha256 against the test rows of `training/v3/data/manifest.csv`. 50 Normal_Videos names exist in two collections, so a name alone isn't enough.
+  - No schema change.
+- **Frontend:**
+  - **Look:** console palette (`cc-*` Tailwind colours), JetBrains Mono.
+  - **Shell:** `ConsoleLayout` with the status bar and nav; routes for the 7 pages.
+  - **Old URLs:** `/dashboard`, `/history`, `/analytics` and `/settings` redirect to the new pages. The old pages stay reachable under `/classic/*` until their replacement lands. The landing page moves to `/about`.
+  - **Code:** API client `api/consoleApi.ts`; hooks `useSystemStatus`, `useIncidents`, `useIncident`, `useRecentJobs`, and `useAnalysisJob` (upload, poll, resume after a reload via `localStorage`).
+  - **Live Camera:** its placeholder page is done.
 
-- **Upload:** `pages/Dashboard.tsx` + `hooks/usePrediction.ts` call `POST /predict` and wait (fast mode only). They show the 3 old keys.
-- **Webcam:** `components/dashboard/LiveDetection.tsx` + `hooks/useWebcam.ts` post a frame every second. A 503 is only logged to the console.
-- **History, Analytics, Settings:** `pages/*.tsx`, `hooks/useHistory.ts`, `hooks/useAnalytics.ts`.
-- **Stale v2 texts:**
-  - "Model V2 Active" / "ResNet50 V2" (`DashboardLayout.tsx`);
-  - "Extracts 30 frames…", "Up to 100MB" (`Dashboard.tsx`; the backend allows 500 MB);
-  - "single-frame inference" (`LiveDetection.tsx`);
-  - ResNet50 on the landing page.
-- **Timestamps:** SQLite UTC values shown as local time.
-- **Tests:** vitest + Testing Library are installed; there is one example test.
+**8.2 Monitoring Wall + Analyze Footage**
+- **Monitoring Wall:** tiles with real snapshots, the incident feed (no legacy rows), and the queue box.
+- **Analyze Footage:**
+  - upload, with FAST / ACCURATE cards (times computed from stored `processing_s`; test-set rates from counts);
+  - stage progress and resume after a reload;
+  - the incident page opens when the job is done.
 
-## Steps (each: build → vitest → manual check in a real browser → commit)
+**8.3 Incident Detail**
+- **Player:** CCTV overlays; the timeline seeks when a segment is clicked; the peak is marked.
+- **Report card:** report, top-3, snapshot, and ground truth (only for known test videos).
+- **Actions:** Print layout, Export JSON, and Delete with a confirmation dialog (the dialog says it deletes the video and snapshot).
 
-**8.1 API layer + upload flow**
-- **Code:** `api/v3Api.ts` (`analyze(file, mode)`, `getJob(id)`, `snapshotUrl(id)`, `getModels()`) and types `V3Result`, `Job`.
-- **Hook:** `useAnalysis` submits, then polls `/api/v3/jobs/<id>` (fast every 1 s, accurate every 2 s).
-- **Resume:** it keeps the job id in `localStorage`, so a page reload resumes the job.
-- **Mode toggle:**
-  - **Fast** (~15 s) and **Accurate** (~1.5 min) are shown with the measured times.
-  - It also shows "first accurate run also loads the model (~2 min)" when `/api/v3/models` reports it isn't loaded yet.
-- **Progress bar** from `stage` / `progress`:
-  - stages: waiting in queue (position N) → reading video → analysing frames → deciding → done;
-  - elapsed time is shown, and errors are shown as toasts.
-- **No cancel button:** the backend has no cancel; noted as a later option.
-- **Fallback:** `/predict` stays as it is, for compatibility.
+**8.4 Incident Log + Operations Dashboard + Alert Configuration**
+- **Incident Log:** filters for severity, mode, answer type, date and search; LEGACY tag; local times; paging.
+- **Operations Dashboard:** charts from real data only, with numbers computed in code.
+- **Alert Configuration:** channel yes/no table, destinations, threshold, cooldown, and the rules in plain words.
 
-**8.2 Result card**
-- **Headline by tier:**
-  - **class:** "Robbery · 79%";
-  - **group:** "Theft · 79% · likely Robbery or Shoplifting";
-  - **uncertain:** "Uncertain", plus the top-3;
-  - **fast mode:** "Suspicious activity" or "No crime detected".
-  - Fast mode shows its top-3 as "possible classes", without a confident class claim (Phase 5 e).
-- **Badge:** Violent / Non-Violent with `p_anomalous` and the threshold in a tooltip.
-- **Top-3:** horizontal bars with calibrated probabilities.
-- **Wording:** a short line on what the confidence means, e.g. "when accurate mode names a class it was right 93–94% of the time on held-out test videos (Phase 5 e)".
+**8.5 Cleanup**
+- Remove `/classic/*` and the old pages.
+- Rewrite the landing page, with no ResNet50/V2 texts, and sweep out stale texts.
+- Accessibility pass.
 
-**8.3 Timeline + snapshot**
-- **Timeline chart:** a Recharts area chart of the per-segment score over the video's time, with the peak highlighted.
-  - It is labelled as a *relative* score, not a probability.
-  - Fast mode has 16 points and accurate mode 8.
-- **Snapshot:** the image (`/api/v3/jobs/<id>/snapshot`) with its time in the video. Clicking the peak shows it.
-
-**8.4 History + analytics**
-- **History columns:** mode and a tier badge. The label column shows the group or "Uncertain" when that was the answer (today it shows the top-1 class).
-- **Detail drawer:** top-3 and timeline from `top3_json` / `timeline_json`.
-- **Snapshot in history:** needs one **small backend addition**, `GET /history/<id>/snapshot`. It finds the job through `analysis_jobs.detection_id`, so **no schema change** is needed.
-- **Local time:** UTC → local display.
-- **Analytics:** add a mode split and a tier distribution (`byMode`, `byDecisionTier`).
-- **Charts:** check the existing charts in a real browser. Headless Chrome drew empty charts (axes only, `docs/v3_phase7_backend.md` 7.6). Fix them only if the bug is real.
-
-**8.5 Texts, webcam message, settings**
-- **Texts:** replace the v2 texts with v3 information, taken from `/api/v3/models` where possible: model names, segments, 500 MB, allowed types. Includes the landing-page ResNet50 mentions.
-- **Webcam panel:** on 503, show "Live mode is being upgraded — upload a video instead" and disable *Start* until the rolling-buffer live mode exists.
-- **Settings:** explain the alert rules:
-  - fast mode alerts as "Suspicious activity" at its validated threshold;
-  - accurate mode alerts on class/group answers at the slider threshold;
-  - "uncertain" never alerts;
-  - 60 s cooldown per source.
-
-## Tests
-
-- **vitest:**
-  - `useAnalysis` with a mocked `fetch`: polling, resume, error;
-  - the result card for each tier;
-  - the timeline peak;
-  - UTC → local time.
-- **Manual checklist in a real browser**, for each step:
-  - upload fast and accurate, page reload during a job;
-  - history drawer, analytics;
-  - webcam message, settings save.
-- **Backend:** runs with `VIODETECT_ALERTS=0` and a database copy during these checks.
-
-## Decisions for you
-
-1. Make accurate mode the default when the user picks nothing? I propose **fast** as the default, with accurate one click away.
-2. The `GET /history/<id>/snapshot` backend addition in 8.4: OK?
-3. Snapshots are kept indefinitely in `backend/snapshots/`, and deleting a history row doesn't delete its snapshot. Do you want a retention rule (e.g. 30 days), or snapshots deleted with their history row? This would be an exception to the no-deletes rule, so it's your call.
+## Live section (plan only, after 8.5)
+- **L1 Webcam rolling buffer:** the browser sends about 2 frames a second. The backend keeps the last ~16 s and runs fast mode about every 5 s on that window. On detection the tile turns red and an alert is sent.
+- **L2 Simulated CCTV feed:** a chosen stored video plays as a tile labelled **SIMULATED FEED** with a REC overlay, and is analysed as it plays. On detection the tile flashes red, an incident is created, and the Telegram alert is sent (with the cooldown).
+- **Latency:** the time from frame to alert is measured on the MX450 before any number is shown. Fast mode takes about 10 s per analysis, so a 5 s step may need 8 segments instead of 16; to be checked.

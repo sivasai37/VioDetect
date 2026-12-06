@@ -1,0 +1,97 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { render, screen, within } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { AppRoutes, REDIRECTS } from "@/routes";
+import { NAV_ITEMS } from "@/components/console/ConsoleLayout";
+import { makeStatus, mockFetch } from "./fixtures";
+
+function renderAt(path: string) {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <QueryClientProvider client={qc}>
+      <MemoryRouter initialEntries={[path]}>
+        <AppRoutes />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+}
+
+afterEach(() => vi.unstubAllGlobals());
+
+const PAGES: Array<[string, string]> = [
+  ["/", "Monitoring Wall"],
+  ["/analyze", "Analyze Footage"],
+  ["/incidents/7", "Incident 7"],
+  ["/log", "Incident Log"],
+  ["/ops", "Operations Dashboard"],
+  ["/alerts", "Alert Configuration"],
+  ["/live", "Live Camera"],
+];
+
+describe("console shell", () => {
+  it.each(PAGES)("%s has the shared status bar, the nav and its own title", async (path, title) => {
+    mockFetch({ "/api/v3/status": makeStatus() });
+    renderAt(path);
+    expect(await screen.findByRole("heading", { level: 1, name: title })).toBeInTheDocument();
+    const nav = screen.getByRole("navigation", { name: "Main" });
+    for (const item of NAV_ITEMS) expect(within(nav).getByText(item.label)).toBeInTheDocument();
+    expect(screen.getByRole("banner", { name: "System status" })).toBeInTheDocument();
+  });
+
+  it("marks the current page in the nav", async () => {
+    mockFetch({ "/api/v3/status": makeStatus() });
+    renderAt("/log");
+    const nav = screen.getByRole("navigation", { name: "Main" });
+    expect(within(nav).getByRole("link", { name: "Incident Log" })).toHaveAttribute("aria-current", "page");
+    expect(within(nav).getByRole("link", { name: "Monitoring Wall" })).not.toHaveAttribute("aria-current");
+  });
+
+  it("status bar shows real status, thresholds per mode, and channels as yes/no only", async () => {
+    mockFetch({ "/api/v3/status": makeStatus() });
+    renderAt("/");
+    expect(await screen.findByText("SYSTEM ONLINE")).toBeInTheDocument();
+    expect(screen.getByText("● FAST loaded")).toHaveAttribute("title", "flags at p ≥ 0.71");
+    expect(screen.getByText("○ ACCURATE loads on first use")).toHaveAttribute("title", "flags at p ≥ 0.75");
+    expect(screen.getByTestId("gpu")).toHaveTextContent("GPU 1,037 / 2,048 MB");
+    expect(screen.getByTestId("queue")).toHaveTextContent("QUEUE idle");
+    const alerts = screen.getByTestId("alerts");
+    expect(alerts).toHaveTextContent("TELEGRAM ON");
+    expect(alerts).toHaveTextContent("EMAIL ON · NO SMTP CREDENTIALS");
+    expect(alerts).toHaveTextContent("BROWSER ON");
+  });
+
+  it("shows BACKEND OFFLINE when the server is unreachable", async () => {
+    mockFetch({}, true);
+    renderAt("/");
+    expect(await screen.findByText("BACKEND OFFLINE")).toBeInTheDocument();
+    expect(screen.queryByTestId("models")).not.toBeInTheDocument();
+  });
+
+  it.each(Object.entries(REDIRECTS))("old URL %s redirects to %s", async (from, to) => {
+    mockFetch({ "/api/v3/status": makeStatus() });
+    renderAt(from);
+    const title = PAGES.find(([p]) => p === to)![1];
+    expect(await screen.findByRole("heading", { level: 1, name: title })).toBeInTheDocument();
+  });
+
+  it("unfinished pages say which step builds them and link to the classic page", async () => {
+    mockFetch({ "/api/v3/status": makeStatus() });
+    renderAt("/log");
+    expect(await screen.findByText("BUILT IN STEP 8.4")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "classic history" })).toHaveAttribute("href", "/classic/history");
+  });
+
+  it("live camera page is an honest placeholder", async () => {
+    mockFetch({ "/api/v3/status": makeStatus() });
+    renderAt("/live");
+    expect(await screen.findByText("LIVE MODE IS BEING UPGRADED")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Start camera (unavailable)" })).toBeDisabled();
+  });
+
+  it("unknown console URL shows a not-found page inside the shell", async () => {
+    mockFetch({ "/api/v3/status": makeStatus() });
+    renderAt("/nope");
+    expect(await screen.findByRole("heading", { level: 1, name: "Page not found" })).toBeInTheDocument();
+  });
+});

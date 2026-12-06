@@ -39,23 +39,23 @@ export function DashboardLayout({
   const navigationItems = [
     {
       name: "Dashboard",
-      href: "/dashboard",
+      href: "/classic/dashboard",
       icon: LayoutDashboard,
       badge: "Live",
     },
     {
       name: "Detection History",
-      href: "/history",
+      href: "/classic/history",
       icon: History,
     },
     {
       name: "Analytics & Trends",
-      href: "/analytics",
+      href: "/classic/analytics",
       icon: BarChart3,
     },
     {
       name: "Alerts & Settings",
-      href: "/settings",
+      href: "/classic/settings",
       icon: Sliders,
     },
   ];

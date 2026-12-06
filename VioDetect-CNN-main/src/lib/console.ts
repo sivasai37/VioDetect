@@ -1,0 +1,125 @@
+// Phase 8 console helpers: formatting, severity colours, per-mode facts. Pure functions (unit-tested).
+import type { Mode, Severity, SystemStatus } from "@/types/console";
+
+// ---------------------------------------------------------------------------------------------- time
+const pad = (n: number) => String(n).padStart(2, "0");
+
+/** Parts of a date in a time zone (default: the browser's). */
+function parts(d: Date, timeZone?: string) {
+  const f = new Intl.DateTimeFormat("en-GB", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23",
+  });
+  const o: Record<string, string> = {};
+  for (const p of f.formatToParts(d)) o[p.type] = p.value;
+  return o;
+}
+
+/** Short zone name, e.g. "IST" (en-IN) or "GMT+5:30" when the browser has no abbreviation. */
+export function zoneName(d: Date = new Date(), timeZone?: string, locale?: string): string {
+  const p = new Intl.DateTimeFormat(locale ?? "en-IN", { timeZone, timeZoneName: "short" })
+    .formatToParts(d)
+    .find((x) => x.type === "timeZoneName");
+  return p?.value ?? "";
+}
+
+/** "2026-12-06 21:45" in local time (UTC ISO input from the API). Empty string when missing. */
+export function formatLocal(isoUtc: string | null | undefined, opts: { seconds?: boolean; timeZone?: string } = {}) {
+  if (!isoUtc) return "";
+  const d = new Date(isoUtc);
+  if (Number.isNaN(d.getTime())) return "";
+  const o = parts(d, opts.timeZone);
+  return `${o.year}-${o.month}-${o.day} ${o.hour}:${o.minute}${opts.seconds ? `:${o.second}` : ""}`;
+}
+
+/** Video position in seconds -> "00:43" (or "1:02:03" past an hour). */
+export function formatClock(seconds: number | null | undefined): string {
+  if (seconds == null || !Number.isFinite(seconds) || seconds < 0) return "--:--";
+  const s = Math.floor(seconds);
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  return h ? `${h}:${pad(m)}:${pad(s % 60)}` : `${pad(m)}:${pad(s % 60)}`;
+}
+
+export const pct = (p: number | null | undefined, digits = 0) =>
+  p == null || !Number.isFinite(p) ? "—" : `${(p * 100).toFixed(digits)}%`;
+
+// ---------------------------------------------------------------------------------------------- severity
+export const SEVERITY_COLOR: Record<Severity, string> = {
+  CRITICAL: "#F0524D",
+  REVIEW: "#F5B341",
+  CLEAR: "#3DD68C",
+};
+
+/** Approved 2026-12-06. The backend computes severity (incident_service.severity); this is the legend text. */
+export const SEVERITY_MEANING: Record<Severity, string> = {
+  CRITICAL: "flagged violent / crime",
+  REVIEW: "not flagged, but a crime class ranks first",
+  CLEAR: "no crime class ranks first",
+};
+
+// ---------------------------------------------------------------------------------------------- per mode
+/**
+ * Held-out test results per mode, as counts, so every percentage is computed here and never typed by hand.
+ * Source: docs/v3_phase7_backend.md, section 7.3, table "Anomaly_Test, scored once after the choice" (UCF-Crime:
+ * 140 anomalous + 150 normal videos), at the chosen recall-0.95 validation operating point.
+ * fast: recall 129/140 = 0.921, false alarms 15/150 = 10.0%; accurate: 131/140 = 0.936, 10/150 = 6.7%.
+ */
+export const MODE_TEST_RESULTS: Record<Mode, { caught: number; anomalous: number; falseAlarms: number; normal: number }> = {
+  fast: { caught: 129, anomalous: 140, falseAlarms: 15, normal: 150 },
+  accurate: { caught: 131, anomalous: 140, falseAlarms: 10, normal: 150 },
+};
+
+export function modeTestSummary(mode: Mode) {
+  const r = MODE_TEST_RESULTS[mode];
+  return { recall: r.caught / r.anomalous, falseAlarmRate: r.falseAlarms / r.normal };
+}
+
+export const MODE_LABEL: Record<Mode, string> = { fast: "FAST", accurate: "ACCURATE" };
+
+/** The alert/flag threshold of a mode, from the live status (bundle manifest). Never hard-coded. */
+export function thresholdFor(status: SystemStatus | undefined, mode: Mode): number | undefined {
+  return status?.modes?.[mode]?.binary_threshold;
+}
+
+export const fmtThreshold = (t: number | undefined) => (t == null ? "—" : t.toFixed(2));
+
+// ---------------------------------------------------------------------------------------------- status bar
+export type Tone = "ok" | "warn" | "off";
+
+export interface ChannelBadge {
+  label: string;
+  tone: Tone;
+}
+
+/** Status-bar text for the alert channels: yes/no facts only, never addresses, ids or secrets. */
+export function channelBadges(s: SystemStatus): ChannelBadge[] {
+  const a = s.alerts;
+  if (!a.server_alerts_enabled) return [{ label: "PAUSED ON SERVER (VIODETECT_ALERTS=0)", tone: "warn" }];
+  const one = (name: string, c: SystemStatus["alerts"]["channels"]["telegram"], noCred: string): ChannelBadge => {
+    if (!c.enabled) return { label: `${name} OFF`, tone: "off" };
+    if (!c.destination_set) return { label: `${name} ON · NO DESTINATION`, tone: "warn" };
+    if (!c.credentials_set) return { label: `${name} ON · ${noCred}`, tone: "warn" };
+    return { label: `${name} ON`, tone: "ok" };
+  };
+  return [
+    one("TELEGRAM", a.channels.telegram, "NO BOT TOKEN"),
+    one("EMAIL", a.channels.email, "NO SMTP CREDENTIALS"),
+    a.channels.browser.enabled ? { label: "BROWSER ON", tone: "ok" } : { label: "BROWSER OFF", tone: "off" },
+  ];
+}
+
+export function queueText(s: SystemStatus): string {
+  const { queued, running } = s.queue;
+  if (!running && !queued) return "idle";
+  const parts: string[] = [];
+  if (running) parts.push(`running ${MODE_LABEL[running.mode]} ${pct(running.progress)}`);
+  if (queued) parts.push(`${queued} waiting`);
+  return parts.join(" · ");
+}

@@ -15,8 +15,31 @@ export default {
     extend: {
       fontFamily: {
         sans: ["Inter", "system-ui", "sans-serif"],
+        mono: ["'JetBrains Mono'", "ui-monospace", "monospace"],
       },
       colors: {
+        // Phase 8 control-room console (approved mockup 2026-12-06); severity red / amber / green
+        cc: {
+          bg: "#070B10",
+          panel: "#0C1218",
+          nav: "#0A1016",
+          well: "#04070A",
+          line: "#1E2A36",
+          line2: "#2A3A4A",
+          row: "#17222C",
+          text: "#D6DEE6",
+          hi: "#EEF3F7",
+          soft: "#B8C4CF",
+          dim: "#8FA0B0",
+          faint: "#6F8090",
+          accent: "#7CC8F2",
+          active: "#13202C",
+          activeline: "#24425A",
+          red: "#F0524D",
+          amber: "#F5B341",
+          green: "#3DD68C",
+          button: "#2C7DB0",
+        },
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",

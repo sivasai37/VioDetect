@@ -429,7 +429,7 @@ export default function Dashboard() {
             </div>
 
             <Link
-              to="/history"
+              to="/classic/history"
               className="text-xs font-semibold text-primary hover:underline flex items-center gap-1"
             >
               <span>View All ({analyticsData?.totalVideos ?? 0})</span>
