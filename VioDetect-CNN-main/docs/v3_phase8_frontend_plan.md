@@ -1,6 +1,12 @@
 # VioDetect v3 — Phase 8 plan: dashboard for the v3 backend
 
-Status: 2026-12-06. **Plan only.** Nothing is built until you approve it.
+Status: 2026-12-06. Approved with these decisions, and **extended by a full redesign** into a CCTV control-room console. The redesign plan and mockup come first; building waits for their approval.
+
+Decisions (2026-12-06):
+- default mode **fast**;
+- `GET /history/<id>/snapshot` approved;
+- snapshots are deleted **only when the user deletes that history row**, with no automatic retention;
+- WhatsApp skipped; Telegram is the mobile channel.
 
 **Goal:** the dashboard shows what the v3 backend already returns (`docs/v3_phase7_backend.md`):
 - the choice of mode, with a progress bar;

@@ -1,6 +1,8 @@
 # WhatsApp alerts via Twilio — sandbox plan (not built)
 
-Status: 2026-12-06. **Plan only**, as asked. Facts are from Twilio's pages, read 2026-12-06:
+Status: **skipped** (decision 2026-12-06): Telegram is the mobile alert channel. Kept as a record. Telegram was tested for real on 2026-12-06: one alert with the peak snapshot reached the configured chat.
+
+Original plan (2026-12-06), as asked. Facts are from Twilio's pages, read 2026-12-06:
 - [sandbox docs](https://www.twilio.com/docs/whatsapp/sandbox) (modified 2026-08-19);
 - [pricing](https://www.twilio.com/en-us/whatsapp/pricing) ("current as of September 2026");
 - [self sign-up / production](https://www.twilio.com/docs/whatsapp/self-sign-up);
