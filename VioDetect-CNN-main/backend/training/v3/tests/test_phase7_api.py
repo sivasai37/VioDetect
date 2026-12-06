@@ -154,7 +154,10 @@ def test_old_rows_still_listed_after_migration(client_factory, tmp_path):
     (answer("accurate", tier="class", label="Robbery"), "Robbery"),
     (answer("accurate", tier="group", label="Violence"), "Violence"),
     (answer("accurate", tier="class", label="NormalVideos", p_anom=0.1), None),
-    (answer("accurate", tier="uncertain", label=None, p_anom=0.99), None),
+    # changed 2026-12-06 (8.3): a flagged (CRITICAL) uncertain answer alerts; not flagged -> no alert
+    (answer("accurate", tier="uncertain", label=None, p_anom=0.99),
+     "Suspicious activity (type uncertain — most likely Robbery, 60%)"),
+    (answer("accurate", tier="uncertain", label=None, p_anom=0.30), None),
 ])
 def test_alert_rules(a, expected):
     got = alert_for(a)

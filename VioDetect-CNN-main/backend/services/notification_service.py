@@ -47,13 +47,21 @@ def alert_text(a: Dict[str, Any]) -> Dict[str, str]:
     peak_s = (f"{fmt_time(peak.get('t_start'))}–{fmt_time(peak.get('t_end'))}"
               if peak.get("t_start") is not None else "n/a")
     mode = {"fast": "fast (SigLIP2-B)", "accurate": "accurate (SigLIP2-so400m)"}.get(a.get("mode"), a.get("mode") or "legacy")
+    if a.get("basis") == "binary":         # fast mode, and accurate "uncertain": p of the violent/crime flag
+        thr = a.get("threshold")
+        conf_line = (f"Flagged violent: p = {float(a['confidence']):.2f}"
+                     + (f" (threshold {float(thr):.2f})" if thr is not None else ""))
+    else:
+        conf_line = f"Confidence: {float(a['confidence']) * 100:.1f}%"
     lines = [f"Detected: {a['label']}",
-             f"Confidence: {float(a['confidence']) * 100:.1f}%",
+             conf_line,
              f"Mode: {mode}",
              f"Peak in video: {peak_s}",
              f"File: {a['filename']}",
              f"Time: {a['timestamp']}"]
-    return {"subject": f"VioDetect alert: {a['label']} ({float(a['confidence']) * 100:.0f}%)",
+    subject = (f"VioDetect alert: {a['label']}" if a.get("basis") == "binary"
+               else f"VioDetect alert: {a['label']} ({float(a['confidence']) * 100:.0f}%)")
+    return {"subject": subject,
             "body": "VioDetect alert\n\n" + "\n".join(lines) + "\n",
             "caption": "🚨 VioDetect alert\n" + "\n".join(lines)}
 
@@ -70,11 +78,12 @@ class NotificationService:
     def trigger_alerts(cls, filename: str, primary_prediction: str, detected_category: str, confidence_score: float,
                        respect_settings_threshold: bool = True, mode: Optional[str] = None,
                        peak: Optional[Dict[str, Any]] = None, snapshot_path: Optional[str] = None,
-                       source: Optional[str] = None) -> threading.Thread:
+                       source: Optional[str] = None, basis: str = "class",
+                       threshold: Optional[float] = None) -> threading.Thread:
         """Dispatch in a background thread (returned, so callers/tests can join it)."""
         alert = {"filename": filename, "primary_prediction": primary_prediction, "label": detected_category,
                  "confidence": float(confidence_score), "mode": mode, "peak": peak, "snapshot_path": snapshot_path,
-                 "source": source or filename}
+                 "source": source or filename, "basis": basis, "threshold": threshold}
         thread = threading.Thread(target=cls._process_alerts, args=(alert, respect_settings_threshold), daemon=True)
         thread.start()
         return thread

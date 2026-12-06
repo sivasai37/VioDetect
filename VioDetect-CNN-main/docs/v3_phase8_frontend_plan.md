@@ -1,6 +1,6 @@
 # VioDetect v3 — Phase 8: control-room console for the v3 backend
 
-**Status (2026-12-06):** the 7-page mockup is approved with fixes. 8.1 and 8.2 are built.
+**Status (2026-12-06):** the 7-page mockup is approved with fixes. 8.1–8.3 are built.
 - Mockup canvas: https://claude.ai/artifact/H8nqKTSgMupwDHqQwMDsan
 
 ## Decisions
@@ -60,7 +60,7 @@
   - **Code:** API client `api/consoleApi.ts`; hooks `useSystemStatus`, `useIncidents`, `useIncident`, `useRecentJobs`, and `useAnalysisJob` (upload, poll, resume after a reload via `localStorage`).
   - **Live Camera:** its placeholder page is done.
 
-**8.2 Monitoring Wall + Analyze Footage (done)**
+**8.2 Monitoring Wall + Analyze Footage (done, b398cde)**
 - **Monitoring Wall `/`:**
   - Up to 6 tiles of the newest v3 incidents. Each tile shows the real peak snapshot, or "no snapshot"; SRC id, PEAK time and local time; a severity tag and border; the answer, confidence, file and mode.
   - An incident feed with the 15 newest, a severity legend, and a queue box (running job with progress, waiting count, last 5 jobs).
@@ -80,10 +80,30 @@
 - **Model load per job:** since 8.2 the engine records whether a job loaded its model, in `<upload>/<job_id>/_job.json`. The file is deleted with the video.
 - **Corrected fast median:** on the Phase 7 copies, the warm fast runs are 11.255 / 14.704 / 15.774 s, so the median is **14.7 s (3 runs)**. The mockup's 15.3 s was wrong.
 
-**8.3 Incident Detail**
-- **Player:** CCTV overlays; the timeline seeks when a segment is clicked; the peak is marked.
-- **Report card:** report, top-3, snapshot, and ground truth (only for known test videos).
-- **Actions:** Print layout, Export JSON, and Delete with a confirmation dialog (the dialog says it deletes the video and snapshot).
+**8.3 Incident Detail (done)**
+- **Page `/incidents/:id`:**
+  - **Player:** the stored video with CCTV overlays: SRC · file, ▶ PLAYBACK time / length, ANALYSED time · mode. There is a "Jump to peak" button.
+  - **Timeline:** bars are coloured relative to the video's peak, and clicking a bar seeks the video there. The peak is outlined.
+  - **Report card:**
+    - a tier heading, the answer and its confidence;
+    - group members for a group answer;
+    - "Flagged violent / crime: p = … (threshold …)", using the threshold recorded with the job, else the mode's threshold from the manifest;
+    - ground truth, only for a known test video.
+  - **Top-3:** fast mode labels it **"Possible classes (not confirmed)"**.
+  - **Facts:** snapshot with its peak time; mode/segments, video length/fps, processing time ("incl. model load" when recorded), model.
+  - **Actions:** Print (status bar, nav and video hidden; light paper), Export JSON (the incident as served, plus `exported_at`).
+  - **Delete:** a **confirmation dialog** says it deletes the record, the stored video and the snapshot on D:, and that this cannot be undone. Afterwards the Wall opens, with a toast giving the number of files removed.
+  - **Legacy rows:** "No stored video: legacy CNN record", tagged LEGACY.
+- **Answer details:** since 8.3 the job record `_job.json` also keeps p_anomalous with its threshold, plus the decision, groups, peak, video, snapshot time and model, and `GET /history/<id>` returns them as `details`. Rows analysed before 8.3 show "not recorded".
+- **Wording (decision 2026-12-06):** an uncertain answer reads **"Uncertain · most likely <top-1> (<p>%)"** everywhere: wall tile, feed, incident page and alerts. It is never "Uncertain 38%".
+- **Alert rule change (decision 2026-12-06):** in accurate mode, a video **flagged violent** (binary p ≥ 0.75) with tier "uncertain" now **alerts**, as "Suspicious activity (type uncertain — most likely <top-1>, p%)". The slider does not apply. Not flagged → no alert.
+  - **Code:** `alert_for` in `services/v3_engine.py`; alert text "Flagged violent: p = 0.99 (threshold 0.75)" for flag-based alerts (fast and uncertain).
+  - **Trigger:** `videoplayback_7.mp4` (#60, accurate, uncertain, Shooting 38% first, flagged Violent) had sent **no** alert under the old rule. The same applies to #59.
+  - **Rules text:** `src/lib/alertRules.ts`, for the Alert Configuration page in 8.4. README and `v3_phase7_backend.md` are updated.
+  - **Remaining CRITICAL-without-alert cases**, for the user to decide:
+    - (a) an accurate class/group answer below the slider while the slider is set above the class threshold (~0.65);
+    - (b) an accurate class answer "NormalVideos" while the binary flag fires;
+    - the 60 s cooldown also suppresses repeats by design.
 
 **8.4 Incident Log + Operations Dashboard + Alert Configuration**
 - **Incident Log:** filters for severity, mode, answer type, date and search; LEGACY tag; local times; paging.

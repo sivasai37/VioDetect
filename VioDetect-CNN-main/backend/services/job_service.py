@@ -177,8 +177,13 @@ class JobQueue:
         """``<job folder>/_job.json``: timing facts the detections row has no column for (whether the job paid
         the model load), so the Analyze page can report warm run times only. Deleted with the video."""
         timing = result.get("timing_s") or {}
+        snap = {k: v for k, v in (result.get("snapshot") or {}).items() if k not in ("path", "url")}
         meta = {"mode": mode, "processing_s": result["processing_s"], "timing_s": timing,
-                "model_loaded_in_job": bool(timing.get("model_loaded_in_job", False))}
+                "model_loaded_in_job": bool(timing.get("model_loaded_in_job", False)),
+                # answer details the detections row has no column for (incident page, export; since 8.3)
+                "binary": result.get("binary"), "decision": result.get("decision"), "groups": result.get("groups"),
+                "peak": result.get("peak"), "video": result.get("video"), "snapshot": snap or None,
+                "model": result.get("model")}
         try:
             (self.upload_dir / job_id / META_NAME).write_text(json.dumps(meta), encoding="utf-8")
         except OSError:

@@ -139,6 +139,16 @@ class IncidentFiles:
         p = self.snapshot_dir / f"{job_id}.jpg"
         return p if p.is_file() else None
 
+    def job_record(self, job_id: Optional[str]) -> Optional[Dict[str, Any]]:
+        """``<job folder>/_job.json`` (since 8.2; answer details since 8.3), or None."""
+        if not job_id:
+            return None
+        p = self.upload_dir / job_id / "_job.json"
+        try:
+            return json.loads(p.read_text(encoding="utf-8")) if p.is_file() else None
+        except (OSError, ValueError):
+            return None
+
     def delete_for(self, detection_id: int) -> Dict[str, int]:
         """Delete the stored video folder(s) and snapshot(s) of one detection (the user deleted its row)."""
         out = {"videos": 0, "snapshots": 0}
@@ -202,5 +212,10 @@ def get_incident(detection_id: int, files: IncidentFiles, ground_truth: Optional
     if row is None:
         return None
     out = to_incident(row, files)
+    rec = files.job_record(row.get("job_id"))
+    # answer details not in the detections row: binary p + threshold, peak, snapshot time, video, groups.
+    # None for legacy rows and for analyses before 8.3 (not recorded then).
+    out["details"] = ({k: rec.get(k) for k in ("binary", "decision", "groups", "peak", "video", "snapshot",
+                                               "model", "model_loaded_in_job", "timing_s")} if rec else None)
     out["ground_truth"] = (ground_truth or GROUND_TRUTH).lookup(files.video(row.get("job_id"), row.get("filename")))
     return out

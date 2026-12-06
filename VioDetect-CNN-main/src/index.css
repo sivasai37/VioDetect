@@ -175,3 +175,12 @@
     mask-image: radial-gradient(600px circle at 50% 10%, black 35%, transparent 70%);
   }
 }
+
+/* Phase 8.3: printing an incident (Print button) — light paper, no status bar / nav / video controls */
+@media print {
+  .console, .console main { background: #fff !important; color: #111 !important; }
+  .console section, .console article > div { background: #fff !important; border-color: #999 !important; }
+  .console .text-cc-hi, .console .text-white, .console .text-cc-text, .console .text-cc-soft { color: #111 !important; }
+  .console .text-cc-dim, .console .text-cc-faint { color: #444 !important; }
+  .console * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

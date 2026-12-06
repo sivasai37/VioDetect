@@ -169,15 +169,26 @@ def alert_for(result: Dict[str, Any]) -> Optional[Dict[str, Any]]:
 
     fast:     binary.violent (p_anomalous >= validated threshold) -> "Suspicious activity"; gate = that threshold.
     accurate: class or group answer other than NormalVideos -> that label with its calibrated confidence;
-              the user's settings threshold applies. "uncertain" never alerts."""
+              the user's settings threshold applies.
+              "uncertain" + binary.violent -> "Suspicious activity (type uncertain — most likely <top-1>, p%)",
+              gated by the validated binary threshold like fast mode (a CRITICAL video must not go without an
+              alert). "uncertain" and not flagged -> no alert.
+    ``basis``: "binary" = confidence is p_anomalous; "class" = calibrated class/group confidence."""
+    b = result["binary"]
     if result["mode"] == "fast":
-        if result["binary"]["violent"]:
-            return {"category": SUSPICIOUS, "confidence": float(result["binary"]["p_anomalous"]),
-                    "respect_settings_threshold": False}
+        if b["violent"]:
+            return {"category": SUSPICIOUS, "confidence": float(b["p_anomalous"]),
+                    "respect_settings_threshold": False, "basis": "binary", "threshold": b.get("threshold")}
         return None
     d = result["decision"]
     if d["tier"] in ("class", "group") and d["label"] != NORMAL:
-        return {"category": d["label"], "confidence": float(d["confidence"]), "respect_settings_threshold": True}
+        return {"category": d["label"], "confidence": float(d["confidence"]), "respect_settings_threshold": True,
+                "basis": "class"}
+    if d["tier"] == "uncertain" and b["violent"]:
+        top = result["top3"][0]
+        return {"category": f"{SUSPICIOUS} (type uncertain — most likely {top['class']}, {top['p'] * 100:.0f}%)",
+                "confidence": float(b["p_anomalous"]), "respect_settings_threshold": False, "basis": "binary",
+                "threshold": b.get("threshold")}
     return None
 
 
@@ -194,6 +205,7 @@ def on_job_done(job_id: str, result: Dict[str, Any], detection_id: int) -> None:
     NotificationService.trigger_alerts(filename=filename, primary_prediction="Violent",
                                        detected_category=a["category"], confidence_score=a["confidence"],
                                        respect_settings_threshold=a["respect_settings_threshold"],
+                                       basis=a.get("basis", "class"), threshold=a.get("threshold"),
                                        mode=result["mode"], peak=result.get("peak"),
                                        snapshot_path=(result.get("snapshot") or {}).get("path"),
                                        source=filename)

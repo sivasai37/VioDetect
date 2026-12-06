@@ -25,7 +25,7 @@ VioDetect is an **AI violence and crime detection system** for surveillance vide
 - **History & analytics:** every analysis is saved in SQLite: label, confidence, mode, decision tier, top-3, timeline.
 - **Alerts:** email and Telegram, with label, confidence, mode, peak time, filename, timestamp and the snapshot attached.
   - 60 s cooldown per source.
-  - **fast** alerts as "Suspicious activity"; **accurate** alerts on confident class/group answers; "Uncertain" never alerts.
+  - **fast** alerts as "Suspicious activity"; **accurate** alerts on confident class/group answers; a flagged "Uncertain" answer alerts as "Suspicious activity (type uncertain — most likely <top class>)" (unflagged: no alert).
 - **Live webcam mode** is being rebuilt for the v3 video models (rolling buffer). Until then `/predict-frame` answers `503 "Live mode is being upgraded"`.
 
 **Known limits.**

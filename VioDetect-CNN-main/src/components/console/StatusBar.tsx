@@ -42,7 +42,7 @@ export function StatusBar() {
 
   return (
     <header
-      className="font-mono flex flex-wrap items-center gap-x-[22px] gap-y-2 px-[18px] py-2.5 bg-cc-panel border-b border-cc-line text-xs text-cc-dim"
+      className="print:hidden font-mono flex flex-wrap items-center gap-x-[22px] gap-y-2 px-[18px] py-2.5 bg-cc-panel border-b border-cc-line text-xs text-cc-dim"
       aria-label="System status"
     >
       <Link to="/" className="flex items-center gap-2.5 font-bold tracking-[0.12em] text-[13px] text-cc-hi no-underline">

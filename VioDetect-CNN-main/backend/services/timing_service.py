@@ -18,7 +18,6 @@ A run's ``processing_s`` is the real server time of that job. Runs are split so 
 Fast runs after the warm-up fix without ``_job.json`` are warm: fast mode is loaded and warmed at server start.
 """
 
-import json
 import statistics
 from typing import Any, Dict, List, Optional
 
@@ -39,16 +38,6 @@ def classify(mode: str, timestamp_utc: str, meta: Optional[Dict[str, Any]]) -> s
     return "unknown"
 
 
-def read_meta(files: IncidentFiles, job_id: Optional[str]) -> Optional[Dict[str, Any]]:
-    if not job_id:
-        return None
-    p = files.upload_dir / job_id / "_job.json"
-    try:
-        return json.loads(p.read_text(encoding="utf-8")) if p.is_file() else None
-    except (OSError, ValueError):
-        return None
-
-
 def _summary(values: List[float]) -> Dict[str, Any]:
     if not values:
         return {"n": 0, "median_s": None, "min_s": None, "max_s": None}
@@ -64,7 +53,7 @@ def timing_stats(files: IncidentFiles) -> Dict[str, Any]:
     for r in rows:
         if r["mode"] not in groups:
             continue
-        kind = classify(r["mode"], r["timestamp"] or "", read_meta(files, r.get("job_id")))
+        kind = classify(r["mode"], r["timestamp"] or "", files.job_record(r.get("job_id")))
         groups[r["mode"]][kind].append(float(r["processing_s"]))
     return {m: {"warm": _summary(g["warm"]), "cold": _summary(g["cold"]), "unknown": {"n": len(g["unknown"])}}
             for m, g in groups.items()} | {"warmup_fix_utc": WARMUP_FIX_UTC.replace(" ", "T") + "Z"}

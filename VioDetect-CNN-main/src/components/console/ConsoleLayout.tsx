@@ -14,7 +14,7 @@ function SideNav() {
   return (
     <nav
       aria-label="Main"
-      className="flex-[0_0_200px] px-3 py-4 bg-cc-nav border-r border-cc-line flex flex-col gap-1 max-md:flex-[1_1_100%] max-md:flex-row max-md:overflow-x-auto max-md:border-r-0 max-md:border-b max-md:py-2"
+      className="print:hidden flex-[0_0_200px] px-3 py-4 bg-cc-nav border-r border-cc-line flex flex-col gap-1 max-md:flex-[1_1_100%] max-md:flex-row max-md:overflow-x-auto max-md:border-r-0 max-md:border-b max-md:py-2"
     >
       {NAV_ITEMS.map((item) => (
         <NavLink

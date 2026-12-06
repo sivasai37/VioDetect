@@ -135,7 +135,7 @@ describe("Analyze Footage", () => {
     expect(await screen.findByTestId("progress")).toHaveTextContent("ACCURATE · JOB abcdef12");
     const [, init] = fetchMock.mock.calls.find(([u]) => String(u).endsWith("/api/v3/analyze"))!;
     expect((init!.body as FormData).get("mode")).toBe("accurate");
-    expect(await screen.findByRole("heading", { level: 1, name: "Incident SRC-0064" }, { timeout: 4000 })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: /^Incident SRC-0064/ }, { timeout: 4000 })).toBeInTheDocument();
     expect(localStorage.getItem(ACTIVE_JOB_KEY)).toBeNull();
   });
 

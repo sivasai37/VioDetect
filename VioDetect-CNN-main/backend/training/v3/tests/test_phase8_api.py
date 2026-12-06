@@ -1,5 +1,6 @@
 """Phase 8.1: console endpoints (fake engine, tmp database, no real alerts, no GPU)."""
 import hashlib
+import json
 import sqlite3
 import sys
 from pathlib import Path
@@ -224,3 +225,56 @@ def test_detail_has_ground_truth_only_for_known_test_video(client_factory, monke
     gt = lambda j: c.get(f"/history/{j['detection_id']}").get_json()["ground_truth"]  # noqa: E731
     assert gt(known)["class"] == "Robbery"
     assert gt(renamed) is None and gt(altered) is None
+
+
+# ------------------------------------------------------------------------------------------- 8.3
+def test_uncertain_flagged_alert_is_binary_gated_and_worded():
+    """videoplayback_7.mp4 (2026-12-06): accurate, uncertain, Shooting 38% first, flagged violent -> must alert."""
+    from services.v3_engine import alert_for
+    a = answer("accurate", tier="uncertain", label=None, p_anom=0.99, thr=0.753, top1="Shooting")
+    a["top3"][0]["p"] = 0.378
+    got = alert_for(a)
+    assert got["category"] == "Suspicious activity (type uncertain — most likely Shooting, 38%)"
+    assert got["respect_settings_threshold"] is False and got["basis"] == "binary"
+    assert got["confidence"] == 0.99 and got["threshold"] == 0.753
+
+
+def test_alert_text_for_binary_basis():
+    from services.notification_service import alert_text
+    t = alert_text({"label": "Suspicious activity (type uncertain — most likely Shooting, 38%)", "confidence": 0.994,
+                    "basis": "binary", "threshold": 0.753, "mode": "accurate", "peak": None,
+                    "filename": "videoplayback_7.mp4", "timestamp": "2026-12-06 23:18:16"})
+    assert t["subject"] == "VioDetect alert: Suspicious activity (type uncertain — most likely Shooting, 38%)"
+    assert "Flagged violent: p = 0.99 (threshold 0.75)" in t["caption"]
+    assert "Confidence:" not in t["caption"]
+    c = alert_text({"label": "Robbery", "confidence": 0.664, "mode": "accurate", "peak": None,
+                    "filename": "x.mp4", "timestamp": "t"})
+    assert "Confidence: 66.4%" in c["caption"] and c["subject"].endswith("(66%)")
+
+
+def test_on_job_done_sends_uncertain_flagged(client_factory, monkeypatch):
+    monkeypatch.setattr(Config, "ALERTS_ENABLED", True)
+
+    class UncertainEngine(SnapEngine):
+        def process(self, path, mode, progress):
+            a = answer(mode, tier="uncertain", label=None, p_anom=0.99, thr=0.753, top1="Shooting")
+            a["_snapshot_jpeg"] = b"\xff\xd8x\xff\xd9"
+            return a
+
+    c, _, alerts = client_factory(UncertainEngine())
+    analysed(c, "videoplayback_7.mp4", mode="accurate")
+    assert len(alerts) == 1
+    assert alerts[0]["detected_category"].startswith("Suspicious activity (type uncertain — most likely Shooting")
+    assert alerts[0]["basis"] == "binary" and alerts[0]["respect_settings_threshold"] is False
+
+
+def test_incident_detail_has_answer_details(client_factory):
+    c, app, _ = client_factory(SnapEngine())
+    j = analysed(c, "a.mp4", mode="accurate")
+    inc = c.get(f"/history/{j['detection_id']}").get_json()
+    d = inc["details"]
+    assert d["binary"]["p_anomalous"] == 0.97 and d["binary"]["threshold"] == 0.71
+    assert d["video"]["fps"] == 30.0 and d["decision"]["label"] == "Robbery"
+    assert "path" not in json.dumps(d)
+    legacy = c.get(f"/history/{insert_legacy(Config.DB_PATH)}").get_json()
+    assert legacy["details"] is None

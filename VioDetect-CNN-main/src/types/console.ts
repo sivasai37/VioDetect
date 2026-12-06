@@ -101,6 +101,20 @@ export interface Incident {
   video_url: string | null;
   snapshot_url: string | null;
   ground_truth?: { class: string; split: string; video_id: string } | null;
+  /** GET /history/<id> only: answer details from the job record (since 8.3); null if not recorded. */
+  details?: IncidentDetails | null;
+}
+
+export interface IncidentDetails {
+  binary?: { p_anomalous: number; violent: boolean; threshold: number } | null;
+  decision?: { tier: DecisionTier; label: string | null; confidence: number | null } | null;
+  groups?: Record<string, number> | null;
+  peak?: TimelineSegment | null;
+  video?: { duration_s: number | null; fps: number | null; frames: number | null } | null;
+  snapshot?: { frame?: number; t?: number | null } | null;
+  model?: { name?: string } | null;
+  model_loaded_in_job?: boolean;
+  timing_s?: Record<string, number | boolean> | null;
 }
 
 export interface TimingSummary {

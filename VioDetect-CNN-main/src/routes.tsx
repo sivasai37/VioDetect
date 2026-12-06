@@ -3,13 +3,13 @@ import { ConsoleLayout } from "@/components/console/ConsoleLayout";
 import {
   AlertConfiguration,
   ConsoleNotFound,
-  IncidentDetail,
   IncidentLog,
   LiveCamera,
   OperationsDashboard,
 } from "@/pages/console/Pages";
 import { MonitoringWall } from "@/pages/console/MonitoringWall";
 import { AnalyzeFootage } from "@/pages/console/AnalyzeFootage";
+import { IncidentDetail } from "@/pages/console/IncidentDetail";
 import Index from "./pages/Index";
 import Dashboard from "./pages/Dashboard";
 import History from "./pages/History";

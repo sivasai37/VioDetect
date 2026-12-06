@@ -3,7 +3,7 @@ import { PageTitle } from "@/components/console/ConsoleLayout";
 import { useIncidents, useRecentJobs, useSystemStatus } from "@/hooks/useConsole";
 import { apiUrl } from "@/api/consoleApi";
 import { MODE_LABEL, SEVERITY_COLOR, SEVERITY_MEANING, formatClock, formatLocal, pct } from "@/lib/console";
-import { answerLabel, peakOf, srcId, v3Only } from "@/lib/incident";
+import { answerConfidence, answerLabel, peakOf, srcId, v3Only } from "@/lib/incident";
 import type { Incident, JobSummary, Severity } from "@/types/console";
 
 const TILE_COUNT = 6;
@@ -54,7 +54,8 @@ function Tile({ inc }: { inc: Incident }) {
       </div>
       <div className="px-[11px] py-[9px]">
         <div className="font-semibold text-cc-hi">
-          {label} <span className="font-mono text-xs text-cc-dim">{pct(inc.confidence_score)}</span>
+          {label}{" "}
+          {answerConfidence(inc) != null && <span className="font-mono text-xs text-cc-dim">{pct(answerConfidence(inc))}</span>}
         </div>
         <div className="font-mono text-[11px] text-cc-dim whitespace-nowrap overflow-hidden text-ellipsis">
           {inc.filename} · {inc.mode ? MODE_LABEL[inc.mode] : ""}
