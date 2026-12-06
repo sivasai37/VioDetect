@@ -1,0 +1,4 @@
+# Phase 5 (b): t2 on person-crop SigLIP2-B features only (text-initialised MIL; same settings as t2_textmil_siglip)
+backbones: [siglip_person]
+model: {type: text_mil, text_backbone: siglip_person, hidden: 128, input_dropout: 0.3, pullback: 1.0}
+train: {ensemble_k: 4}

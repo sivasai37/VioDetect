@@ -1,0 +1,4 @@
+# Phase 5 (b): q2 (so400m whole frame) + person-crop SigLIP2-B, attention-MIL (same settings as q2_mil_so400m)
+backbones: [siglip_so400m, siglip_person]
+model: {type: mil, hidden: 128, input_dropout: 0.3}
+train: {ensemble_k: 4, eval_segments: [16, 8]}

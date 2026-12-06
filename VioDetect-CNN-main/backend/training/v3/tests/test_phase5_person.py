@@ -61,3 +61,17 @@ def test_person_crop_encoder_crops_the_people_region():
     assert o["n_persons"].tolist() == [1, 1]
     assert (red > 0.9).all()
     assert torch.allclose(o["boxes"][0], torch.tensor([0.15, 0.3, 0.35, 0.7]), atol=0.02)
+
+
+def test_text_head_on_person_crops_uses_siglip_text_embeddings():
+    """text_backbone: siglip_person shares the SigLIP2-B text embeddings (same model encoded the crops)."""
+    from training.v3.head.model import build_model
+    from training.v3.head.text_prompts import text_path
+    if not text_path("siglip2_base_224").exists():
+        pytest.skip("SigLIP2-B text embeddings not encoded")
+    for layout, tb in ([[("siglip_person", 768)], "siglip_person"],
+                       [[("siglip", 768), ("siglip_person", 768)], "siglip"]):
+        in_dim = sum(d for _, d in layout)
+        m = build_model({"type": "text_mil", "text_backbone": tb, "hidden": 16}, in_dim, 14, 7, layout=layout)
+        out = m.eval()(torch.randn(2, 8, in_dim))
+        assert out["video_logits"].shape == (2, 14) and out["seg_anomaly"].shape == (2, 8)

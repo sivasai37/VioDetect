@@ -1,0 +1,5 @@
+# Phase 5 (b): t2 + person crops. Class decision on whole-frame SigLIP (as t2); the trunk (attention,
+# timeline, learned correction) also sees the person-crop embedding. Fast-mode candidate.
+backbones: [siglip, siglip_person]
+model: {type: text_mil, text_backbone: siglip, hidden: 128, input_dropout: 0.3, pullback: 1.0}
+train: {ensemble_k: 4}

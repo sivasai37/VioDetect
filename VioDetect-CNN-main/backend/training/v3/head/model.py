@@ -238,7 +238,9 @@ def build_model(model_cfg: dict, in_dim: int, num_classes: int, normal_index: in
         from training.v3.head.text_prompts import load_text_embeddings
         if layout is None:
             raise ValueError(f"model type {kind} needs the feature layout")
-        text = load_text_embeddings(BACKBONE_DIRS[cfg.get("text_backbone", "siglip")])
+        tb = cfg.get("text_backbone", "siglip")
+        # Person crops (Phase 5 b) are encoded by the same SigLIP2-B model, so they share its text embeddings.
+        text = load_text_embeddings(BACKBONE_DIRS["siglip" if tb == "siglip_person" else tb])
         cfg.update(normal_index=normal_index, layout=layout, text=text)
     model = MODELS[kind](in_dim=in_dim, num_classes=num_classes, **cfg)
     if hier:
