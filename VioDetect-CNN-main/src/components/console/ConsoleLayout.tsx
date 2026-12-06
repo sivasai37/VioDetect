@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from "react-router-dom";
 import { StatusBar } from "./StatusBar";
+import { useBrowserAlerts } from "@/hooks/useBrowserAlerts";
 
 export const NAV_ITEMS = [
   { to: "/", label: "Monitoring Wall", end: true },
@@ -47,6 +48,7 @@ function SideNav() {
 
 /** Shared frame of every console page: status bar on top, navigation on the left. */
 export function ConsoleLayout() {
+  useBrowserAlerts();
   return (
     <div className="console min-h-screen bg-cc-bg text-cc-text font-sans text-[13px] flex flex-col">
       <a

@@ -1,5 +1,6 @@
 import { CONFIG } from "@/config/env";
 import type { Incident, JobSummary, Mode, SystemStatus, TimingStats } from "@/types/console";
+import type { NotificationSettings } from "@/types";
 
 /** Absolute URL for a backend path such as "/history/3/video". */
 export function apiUrl(path: string): string {
@@ -34,6 +35,17 @@ export const consoleApi = {
   timing: () => getJson<TimingStats>("/api/v3/timing"),
   incidents: () => getJson<Incident[]>("/history"),
   incident: (id: number) => getJson<Incident>(`/history/${id}`),
+
+  settings: () => getJson<NotificationSettings>("/settings"),
+
+  async saveSettings(s: NotificationSettings): Promise<void> {
+    const r = await fetch(apiUrl("/settings"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(s),
+    });
+    if (!r.ok) throw new Error(`Saving failed (${r.status})`);
+  },
 
   async deleteIncident(id: number): Promise<{ deleted_files: { videos: number; snapshots: number } }> {
     const r = await fetch(apiUrl(`/history/${id}`), { method: "DELETE" });

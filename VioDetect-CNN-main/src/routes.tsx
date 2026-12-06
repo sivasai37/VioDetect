@@ -1,12 +1,9 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { ConsoleLayout } from "@/components/console/ConsoleLayout";
-import {
-  AlertConfiguration,
-  ConsoleNotFound,
-  IncidentLog,
-  LiveCamera,
-  OperationsDashboard,
-} from "@/pages/console/Pages";
+import { ConsoleNotFound, LiveCamera } from "@/pages/console/Pages";
+import { IncidentLog } from "@/pages/console/IncidentLog";
+import { OperationsDashboard } from "@/pages/console/OperationsDashboard";
+import { AlertConfiguration } from "@/pages/console/AlertConfiguration";
 import { MonitoringWall } from "@/pages/console/MonitoringWall";
 import { AnalyzeFootage } from "@/pages/console/AnalyzeFootage";
 import { IncidentDetail } from "@/pages/console/IncidentDetail";

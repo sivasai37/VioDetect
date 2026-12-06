@@ -234,17 +234,17 @@ def test_uncertain_flagged_alert_is_binary_gated_and_worded():
     a = answer("accurate", tier="uncertain", label=None, p_anom=0.99, thr=0.753, top1="Shooting")
     a["top3"][0]["p"] = 0.378
     got = alert_for(a)
-    assert got["category"] == "Suspicious activity (type uncertain — most likely Shooting, 38%)"
+    assert got["category"] == "Suspicious activity (most likely Shooting, 38%)"
     assert got["respect_settings_threshold"] is False and got["basis"] == "binary"
     assert got["confidence"] == 0.99 and got["threshold"] == 0.753
 
 
 def test_alert_text_for_binary_basis():
     from services.notification_service import alert_text
-    t = alert_text({"label": "Suspicious activity (type uncertain — most likely Shooting, 38%)", "confidence": 0.994,
+    t = alert_text({"label": "Suspicious activity (most likely Shooting, 38%)", "confidence": 0.994,
                     "basis": "binary", "threshold": 0.753, "mode": "accurate", "peak": None,
                     "filename": "videoplayback_7.mp4", "timestamp": "2026-12-06 23:18:16"})
-    assert t["subject"] == "VioDetect alert: Suspicious activity (type uncertain — most likely Shooting, 38%)"
+    assert t["subject"] == "VioDetect alert: Suspicious activity (most likely Shooting, 38%)"
     assert "Flagged violent: p = 0.99 (threshold 0.75)" in t["caption"]
     assert "Confidence:" not in t["caption"]
     c = alert_text({"label": "Robbery", "confidence": 0.664, "mode": "accurate", "peak": None,
@@ -264,7 +264,7 @@ def test_on_job_done_sends_uncertain_flagged(client_factory, monkeypatch):
     c, _, alerts = client_factory(UncertainEngine())
     analysed(c, "videoplayback_7.mp4", mode="accurate")
     assert len(alerts) == 1
-    assert alerts[0]["detected_category"].startswith("Suspicious activity (type uncertain — most likely Shooting")
+    assert alerts[0]["detected_category"] == "Suspicious activity (most likely Shooting, 60%)"
     assert alerts[0]["basis"] == "binary" and alerts[0]["respect_settings_threshold"] is False
 
 

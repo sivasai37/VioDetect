@@ -195,7 +195,7 @@ The `detections` row always stores the **top-1 class** in `detected_category`, s
 **Alerts** (`v3_engine.alert_for`, run after the detection row is saved)
 - **fast:** `binary.violent` → "Suspicious activity". The gate is the validated threshold (0.707), not the settings threshold.
 - **accurate:** a class or group answer other than NormalVideos → that label. The settings `confidence_threshold` applies to its calibrated confidence.
-- **"uncertain" never alerts.** *Changed 2026-12-06 in Phase 8.3:* a flagged uncertain answer (binary p ≥ the accurate threshold) now alerts as "Suspicious activity (type uncertain — most likely <top-1>, p%)", so a CRITICAL video does not go unalerted (`docs/v3_phase8_frontend_plan.md`).
+- **"uncertain" never alerts.** *Changed 2026-12-06 in Phase 8.3:* a flagged uncertain answer (binary p ≥ the accurate threshold) now alerts, and since 8.4 **every CRITICAL video alerts**: accurate results that are CRITICAL but not a class/group at or above the slider alert as "Suspicious activity (most likely <top-1>, p%)" (`docs/v3_phase8_frontend_plan.md`).
 - `VIODETECT_ALERTS=0` turns alert sending off, e.g. for tests on real videos. `VIODETECT_DB_PATH` and `VIODETECT_UPLOAD_DIR` point the server at another database or upload folder.
 
 **Tests** (`training/v3/tests/test_phase7_api.py`, Flask test client, fake engine, tmp DB)

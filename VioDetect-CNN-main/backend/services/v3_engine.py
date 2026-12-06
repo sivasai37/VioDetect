@@ -164,16 +164,24 @@ class V3Engine:
         return out
 
 
-def alert_for(result: Dict[str, Any]) -> Optional[Dict[str, Any]]:
-    """Which alert (if any) an answer raises (docs/v3_phase7_plan.md §4, decisions of 2026-12-06).
+def suspicious_label(top1: str, p: float) -> str:
+    """Fallback alert label (decision 2026-12-06): "Suspicious activity (most likely <top-1>, p%)"."""
+    name = "Normal" if top1 == NORMAL else top1
+    return f"{SUSPICIOUS} (most likely {name}, {p * 100:.0f}%)"
 
-    fast:     binary.violent (p_anomalous >= validated threshold) -> "Suspicious activity"; gate = that threshold.
-    accurate: class or group answer other than NormalVideos -> that label with its calibrated confidence;
-              the user's settings threshold applies.
-              "uncertain" + binary.violent -> "Suspicious activity (type uncertain — most likely <top-1>, p%)",
-              gated by the validated binary threshold like fast mode (a CRITICAL video must not go without an
-              alert). "uncertain" and not flagged -> no alert.
-    ``basis``: "binary" = confidence is p_anomalous; "class" = calibrated class/group confidence."""
+
+def alert_for(result: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """Which alert (if any) an answer raises. Decision 2026-12-06: **every CRITICAL video sends an alert**
+    (CRITICAL = legacy "Violent" = binary flag fired, or an accurate class/group answer other than NormalVideos).
+
+    fast:     flagged (p_anomalous >= validated threshold) -> "Suspicious activity"; slider not applied.
+    accurate: class/group other than NormalVideos -> that label if its calibrated confidence >= the slider,
+              else the ``fallback`` (notification_service applies the slider and switches to it);
+              any other CRITICAL result (uncertain, or "NormalVideos" while the flag fires) ->
+              "Suspicious activity (most likely <top-1>, p%)", slider not applied.
+              Not CRITICAL -> no alert.
+    ``basis``: "binary" = confidence is p_anomalous (with ``threshold``); "class" = calibrated confidence.
+    The 60 s cooldown per source applies to all of them (notification_service)."""
     b = result["binary"]
     if result["mode"] == "fast":
         if b["violent"]:
@@ -181,15 +189,16 @@ def alert_for(result: Dict[str, Any]) -> Optional[Dict[str, Any]]:
                     "respect_settings_threshold": False, "basis": "binary", "threshold": b.get("threshold")}
         return None
     d = result["decision"]
-    if d["tier"] in ("class", "group") and d["label"] != NORMAL:
+    named = d["tier"] in ("class", "group") and d["label"] != NORMAL
+    if not (named or b["violent"]):
+        return None
+    top = result["top3"][0]
+    fallback = {"category": suspicious_label(top["class"], float(top["p"])), "confidence": float(b["p_anomalous"]),
+                "basis": "binary", "threshold": b.get("threshold")}
+    if named:
         return {"category": d["label"], "confidence": float(d["confidence"]), "respect_settings_threshold": True,
-                "basis": "class"}
-    if d["tier"] == "uncertain" and b["violent"]:
-        top = result["top3"][0]
-        return {"category": f"{SUSPICIOUS} (type uncertain — most likely {top['class']}, {top['p'] * 100:.0f}%)",
-                "confidence": float(b["p_anomalous"]), "respect_settings_threshold": False, "basis": "binary",
-                "threshold": b.get("threshold")}
-    return None
+                "basis": "class", "fallback": fallback}
+    return {**fallback, "respect_settings_threshold": False}
 
 
 def on_job_done(job_id: str, result: Dict[str, Any], detection_id: int) -> None:
@@ -206,6 +215,7 @@ def on_job_done(job_id: str, result: Dict[str, Any], detection_id: int) -> None:
                                        detected_category=a["category"], confidence_score=a["confidence"],
                                        respect_settings_threshold=a["respect_settings_threshold"],
                                        basis=a.get("basis", "class"), threshold=a.get("threshold"),
+                                       fallback=a.get("fallback"),
                                        mode=result["mode"], peak=result.get("peak"),
                                        snapshot_path=(result.get("snapshot") or {}).get("path"),
                                        source=filename)

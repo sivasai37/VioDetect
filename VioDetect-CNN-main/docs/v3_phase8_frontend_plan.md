@@ -1,6 +1,6 @@
 # VioDetect v3 — Phase 8: control-room console for the v3 backend
 
-**Status (2026-12-06):** the 7-page mockup is approved with fixes. 8.1–8.3 are built.
+**Status (2026-12-06):** the 7-page mockup is approved with fixes. 8.1–8.4 are built.
 - Mockup canvas: https://claude.ai/artifact/H8nqKTSgMupwDHqQwMDsan
 
 ## Decisions
@@ -80,7 +80,7 @@
 - **Model load per job:** since 8.2 the engine records whether a job loaded its model, in `<upload>/<job_id>/_job.json`. The file is deleted with the video.
 - **Corrected fast median:** on the Phase 7 copies, the warm fast runs are 11.255 / 14.704 / 15.774 s, so the median is **14.7 s (3 runs)**. The mockup's 15.3 s was wrong.
 
-**8.3 Incident Detail (done)**
+**8.3 Incident Detail (done, 7d5a701)**
 - **Page `/incidents/:id`:**
   - **Player:** the stored video with CCTV overlays: SRC · file, ▶ PLAYBACK time / length, ANALYSED time · mode. There is a "Jump to peak" button.
   - **Timeline:** bars are coloured relative to the video's peak, and clicking a bar seeks the video there. The peak is outlined.
@@ -105,10 +105,32 @@
     - (b) an accurate class answer "NormalVideos" while the binary flag fires;
     - the 60 s cooldown also suppresses repeats by design.
 
-**8.4 Incident Log + Operations Dashboard + Alert Configuration**
-- **Incident Log:** filters for severity, mode, answer type, date and search; LEGACY tag; local times; paging.
-- **Operations Dashboard:** charts from real data only, with numbers computed in code.
-- **Alert Configuration:** channel yes/no table, destinations, threshold, cooldown, and the rules in plain words.
+**8.4 Incident Log + Operations Dashboard + Alert Configuration (done)**
+- **Alert rule (decision 2026-12-06): every CRITICAL video sends an alert.** The 60 s cooldown per source stays.
+  - **Fast:** flagged → "Suspicious activity" (unchanged).
+  - **Accurate:**
+    - a class/group answer with confidence ≥ the slider → that label;
+    - **any other CRITICAL result** (class/group below the slider, "NormalVideos" while the flag fires, or uncertain while flagged) → **"Suspicious activity (most likely <top-1>, p%)"**;
+    - not CRITICAL → no alert.
+  - **Implementation:**
+    - `alert_for` gives a named answer a `fallback`; `notification_service` switches to it below the slider instead of skipping.
+    - The flag line reads "Flagged violent: p = … (threshold …)", or "Violence flag: p = … (threshold …, not reached)" when the video is CRITICAL through its class alone.
+    - An exhaustive test checks CRITICAL ⇔ alert over tiers × flag × labels.
+  - **Wording:** this replaces 8.3's "type uncertain — …".
+- **Incident Log `/log`:**
+  - **Filters:** severity, mode (incl. Legacy), answer type, from/to (local days, inclusive), search (file, answer, classes), and "Clear filters".
+  - **Table:** LEGACY tag, local times, 25 rows per page. A row or its id opens the incident page.
+  - Uncertain rows show "Uncertain · most likely …" with no separate percentage.
+- **Operations Dashboard `/ops`:**
+  - **Tiles:** records, CRITICAL, and typical time per mode (warm median; cold and unrecorded runs listed apart).
+  - **Bars:** severity, records per local day (with v3 share), v3 by mode, by answer type, and top-1 class.
+  - Every panel has a table view. All numbers come from `src/lib/log.ts` `dashboardCounts` or `/api/v3/timing`.
+  - The charts are plain HTML bars (single series, no Recharts), so the earlier headless empty-chart problem doesn't apply.
+- **Alert Configuration `/alerts`:**
+  - **Channel table:** on/off switches; destination set, credentials and will-send shown as yes/no only, with the reason when it won't send.
+  - **Settings:** email receiver and chat id; the slider (with a note that below it a CRITICAL result still alerts); the cooldown, read-only.
+  - **Rules** in plain words, from `src/lib/alertRules.ts`, with live thresholds. Save posts to `/settings`.
+  - **Browser notifications:** they now work in the console. Each **new** CRITICAL v3 incident triggers one while a console page is open, the Browser channel is on and the browser allows it. There is an "allow" link to grant permission.
 
 **8.5 Cleanup**
 - Remove `/classic/*` and the old pages.

@@ -1,44 +1,6 @@
 import { Link } from "react-router-dom";
 import { PageTitle } from "@/components/console/ConsoleLayout";
 
-/**
- * Phase 8.1: the console's routes exist; each page is built in its own step. Until then the old page stays
- * reachable under /classic/... so nothing that worked before is lost.
- */
-function Upcoming({ title, step, classic }: { title: string; step: string; classic?: { to: string; label: string } }) {
-  return (
-    <>
-      <PageTitle>{title}</PageTitle>
-      <section className="bg-cc-panel border border-cc-line rounded-lg p-4 leading-relaxed" aria-label="Status of this page">
-        <p className="m-0 font-mono text-xs tracking-[0.06em] text-cc-amber">BUILT IN STEP {step}</p>
-        <p className="mt-2 mb-0 text-cc-soft">
-          This page is part of the new console and arrives in step {step}.
-          {classic && (
-            <>
-              {" "}
-              Until then, use the{" "}
-              <Link to={classic.to} className="text-cc-accent hover:text-[#B5E1FA]">
-                {classic.label}
-              </Link>
-              .
-            </>
-          )}
-        </p>
-      </section>
-    </>
-  );
-}
-
-export const IncidentLog = () => (
-  <Upcoming title="Incident Log" step="8.4" classic={{ to: "/classic/history", label: "classic history" }} />
-);
-export const OperationsDashboard = () => (
-  <Upcoming title="Operations Dashboard" step="8.4" classic={{ to: "/classic/analytics", label: "classic analytics" }} />
-);
-export const AlertConfiguration = () => (
-  <Upcoming title="Alert Configuration" step="8.4" classic={{ to: "/classic/settings", label: "classic settings" }} />
-);
-
 /** Placeholder until the live section (planned after 8.5). Same content as the approved mockup. */
 export function LiveCamera() {
   return (

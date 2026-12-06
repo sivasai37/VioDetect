@@ -75,13 +75,6 @@ describe("console shell", () => {
     expect(await screen.findByRole("heading", { level: 1, name: title })).toBeInTheDocument();
   });
 
-  it("unfinished pages say which step builds them and link to the classic page", async () => {
-    mockFetch({ "/api/v3/status": makeStatus() });
-    renderAt("/log");
-    expect(await screen.findByText("BUILT IN STEP 8.4")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "classic history" })).toHaveAttribute("href", "/classic/history");
-  });
-
   it("live camera page is an honest placeholder", async () => {
     mockFetch({ "/api/v3/status": makeStatus() });
     renderAt("/live");

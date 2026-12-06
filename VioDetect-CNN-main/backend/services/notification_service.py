@@ -49,8 +49,13 @@ def alert_text(a: Dict[str, Any]) -> Dict[str, str]:
     mode = {"fast": "fast (SigLIP2-B)", "accurate": "accurate (SigLIP2-so400m)"}.get(a.get("mode"), a.get("mode") or "legacy")
     if a.get("basis") == "binary":         # fast mode, and accurate "uncertain": p of the violent/crime flag
         thr = a.get("threshold")
-        conf_line = (f"Flagged violent: p = {float(a['confidence']):.2f}"
-                     + (f" (threshold {float(thr):.2f})" if thr is not None else ""))
+        p = float(a["confidence"])
+        if thr is None:
+            conf_line = f"Flagged violent: p = {p:.2f}"
+        elif p >= float(thr):
+            conf_line = f"Flagged violent: p = {p:.2f} (threshold {float(thr):.2f})"
+        else:                              # CRITICAL through a named crime class, flag itself below threshold
+            conf_line = f"Violence flag: p = {p:.2f} (threshold {float(thr):.2f}, not reached)"
     else:
         conf_line = f"Confidence: {float(a['confidence']) * 100:.1f}%"
     lines = [f"Detected: {a['label']}",
@@ -79,11 +84,12 @@ class NotificationService:
                        respect_settings_threshold: bool = True, mode: Optional[str] = None,
                        peak: Optional[Dict[str, Any]] = None, snapshot_path: Optional[str] = None,
                        source: Optional[str] = None, basis: str = "class",
-                       threshold: Optional[float] = None) -> threading.Thread:
+                       threshold: Optional[float] = None,
+                       fallback: Optional[Dict[str, Any]] = None) -> threading.Thread:
         """Dispatch in a background thread (returned, so callers/tests can join it)."""
         alert = {"filename": filename, "primary_prediction": primary_prediction, "label": detected_category,
                  "confidence": float(confidence_score), "mode": mode, "peak": peak, "snapshot_path": snapshot_path,
-                 "source": source or filename, "basis": basis, "threshold": threshold}
+                 "source": source or filename, "basis": basis, "threshold": threshold, "fallback": fallback}
         thread = threading.Thread(target=cls._process_alerts, args=(alert, respect_settings_threshold), daemon=True)
         thread.start()
         return thread
@@ -114,9 +120,17 @@ class NotificationService:
                 out["skipped"] = "no settings row"
                 return out
             if respect_settings_threshold and alert["confidence"] < float(settings["confidence_threshold"]):
-                out["skipped"] = "below settings threshold"
-                logger.info(f"Alert skipped: confidence {alert['confidence']:.2f} < {settings['confidence_threshold']}")
-                return out
+                fb = alert.get("fallback")
+                if not fb:
+                    out["skipped"] = "below settings threshold"
+                    logger.info(f"Alert skipped: confidence {alert['confidence']:.2f} < {settings['confidence_threshold']}")
+                    return out
+                # every CRITICAL video alerts (decision 2026-12-06): below the slider -> the generic label
+                logger.info(f"{alert['label']} {alert['confidence']:.2f} < slider {settings['confidence_threshold']}; "
+                            f"alerting as {fb['category']!r}")
+                alert.update(label=fb["category"], confidence=float(fb["confidence"]), basis=fb.get("basis", "binary"),
+                             threshold=fb.get("threshold"))
+                out["fallback"] = True
             want_email = int(settings["email_enabled"]) == 1 and bool(settings["email_receiver"])
             want_tg = int(settings["telegram_enabled"]) == 1 and bool(settings["telegram_chat_id"])
             if not (want_email or want_tg):
