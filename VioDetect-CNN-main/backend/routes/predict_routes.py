@@ -13,7 +13,7 @@ import time
 
 from flask import Blueprint, Response, jsonify
 
-from routes.v3_routes import v3, validate_upload
+from routes.v3_routes import public_result, v3, validate_upload
 from utils.logger import get_logger
 
 logger = get_logger(__name__)
@@ -45,7 +45,7 @@ def predict():
         if j["status"] == "done":
             res = j["result"]
             body = dict(res["legacy"])
-            body.update({"v3": res, "job_id": job_id})
+            body.update({"v3": public_result(res, job_id), "job_id": job_id})
             return jsonify(body)
         if j["status"] == "failed":
             status = 400 if (j["error"] or "").startswith("ValueError") else 500

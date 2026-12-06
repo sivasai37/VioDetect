@@ -27,7 +27,7 @@ import torch
 from config import Config
 from inference.bundles import MODES
 from inference.heads import HeadEnsemble
-from inference.video_features import SiglipVisionEncoder, extract_segments
+from inference.video_features import SiglipVisionEncoder, extract_segments, snapshot_jpeg
 from utils.logger import get_logger
 
 logger = get_logger(__name__)
@@ -132,6 +132,13 @@ class V3Engine:
         answer["timing_s"] = {"decode": round(f["timing_s"]["decode"], 2), "features": round(f["timing_s"]["encode"], 2),
                               "head": round(t_head, 3), "total": round(time.time() - t0, 2)}
         answer["legacy"] = legacy_block(answer)
+        if answer.get("peak"):
+            try:                                   # snapshot of the peak segment (alerts, Phase 8 UI)
+                snap = snapshot_jpeg(Path(path), answer["peak"]["segment"])
+                answer["_snapshot_jpeg"] = snap.pop("jpeg")
+                answer["snapshot"] = snap
+            except Exception:  # noqa: BLE001 -- a missing snapshot must not fail the analysis
+                logger.warning("Could not take the peak snapshot", exc_info=True)
         return answer
 
     def status(self) -> Dict[str, Any]:
@@ -174,6 +181,10 @@ def on_job_done(job_id: str, result: Dict[str, Any], detection_id: int) -> None:
         logger.info(f"Alert for job {job_id} not sent (VIODETECT_ALERTS=0): {a['category']} {a['confidence']:.2f}")
         return
     from services.notification_service import NotificationService
-    NotificationService.trigger_alerts(filename=result.get("filename", job_id), primary_prediction="Violent",
+    filename = result.get("filename", job_id)
+    NotificationService.trigger_alerts(filename=filename, primary_prediction="Violent",
                                        detected_category=a["category"], confidence_score=a["confidence"],
-                                       respect_settings_threshold=a["respect_settings_threshold"])
+                                       respect_settings_threshold=a["respect_settings_threshold"],
+                                       mode=result["mode"], peak=result.get("peak"),
+                                       snapshot_path=(result.get("snapshot") or {}).get("path"),
+                                       source=filename)

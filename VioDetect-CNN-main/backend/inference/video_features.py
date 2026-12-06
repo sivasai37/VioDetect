@@ -106,3 +106,17 @@ def extract_segments(path: Path, encoder: SiglipVisionEncoder, segment_index: Se
     return {"emb": emb.half().float().cpu(), "num_frames": int(n), "fps": float(fps),
             "segment_bounds": s["segment_bounds"], "decode_backend": backend,
             "timing_s": {"decode": t_decode, "encode": t_encode}}
+
+
+def snapshot_jpeg(path: Path, segment: int, quality: int = 85) -> Dict[str, object]:
+    """JPEG of the middle frame of one segment (of the 32-segment training layout), e.g. the timeline peak.
+    Returns {"jpeg": bytes, "frame": int, "t": seconds}."""
+    import cv2
+    n, fps = open_video(Path(path))
+    s = cs.segment_clip_indices(n, fps)
+    frame = int(s["clip_idx"][int(segment)][cs.CLIP_LEN // 2])
+    img, _ = read_frames(Path(path), np.array([frame]))
+    ok, buf = cv2.imencode(".jpg", cv2.cvtColor(img[0], cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, quality])
+    if not ok:
+        raise ValueError("JPEG encoding failed")
+    return {"jpeg": buf.tobytes(), "frame": frame, "t": round(frame / fps, 2) if fps else None}

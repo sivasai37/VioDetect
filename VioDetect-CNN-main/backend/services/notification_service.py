@@ -1,182 +1,195 @@
-import smtplib
-import urllib.request
-import urllib.parse
+"""
+notification_service.py
+=======================
+Email / Telegram alerts (browser notifications are raised by the frontend itself).
+
+Phase 7.5b (v3):
+* message = label + confidence + mode + peak time in the video + filename + timestamp;
+* the peak-segment snapshot (JPEG) is attached to the email and sent as a Telegram photo;
+* cooldown of ``Config.ALERT_COOLDOWN_S`` (60 s) per source: a second alert from the same source within the
+  cooldown is logged and not sent;
+* secrets only from environment variables (``SMTP_USERNAME``, ``SMTP_PASSWORD``, ``SMTP_SERVER``,
+  ``SMTP_PORT``, ``TELEGRAM_BOT_TOKEN``); the receiver address / chat id come from the settings table.
+
+Transports are class attributes (``smtp_factory``, ``http_open``) so tests can swap in fake senders.
+"""
+
 import json
+import smtplib
 import threading
-import sqlite3
-from email.mime.text import MIMEText
-from email.mime.multipart import MIMEMultipart
+import time
+import urllib.request
+import uuid
 from datetime import datetime
+from email.mime.image import MIMEImage
+from email.mime.multipart import MIMEMultipart
+from email.mime.text import MIMEText
+from pathlib import Path
+from typing import Any, Dict, Optional
+
 from config import Config
 from database.database import get_db_connection
 from utils.logger import get_logger
 
 logger = get_logger(__name__)
 
+
+def fmt_time(seconds: Optional[float]) -> str:
+    if seconds is None:
+        return "?"
+    s = int(round(float(seconds)))
+    return f"{s // 3600}:{s % 3600 // 60:02d}:{s % 60:02d}" if s >= 3600 else f"{s // 60}:{s % 60:02d}"
+
+
+def alert_text(a: Dict[str, Any]) -> Dict[str, str]:
+    """Subject + body of one alert. ``a``: label, confidence, mode, peak {t_start, t_end}, filename, timestamp."""
+    peak = a.get("peak") or {}
+    peak_s = (f"{fmt_time(peak.get('t_start'))}–{fmt_time(peak.get('t_end'))}"
+              if peak.get("t_start") is not None else "n/a")
+    mode = {"fast": "fast (SigLIP2-B)", "accurate": "accurate (SigLIP2-so400m)"}.get(a.get("mode"), a.get("mode") or "legacy")
+    lines = [f"Detected: {a['label']}",
+             f"Confidence: {float(a['confidence']) * 100:.1f}%",
+             f"Mode: {mode}",
+             f"Peak in video: {peak_s}",
+             f"File: {a['filename']}",
+             f"Time: {a['timestamp']}"]
+    return {"subject": f"VioDetect alert: {a['label']} ({float(a['confidence']) * 100:.0f}%)",
+            "body": "VioDetect alert\n\n" + "\n".join(lines) + "\n",
+            "caption": "🚨 VioDetect alert\n" + "\n".join(lines)}
+
+
 class NotificationService:
+    # transports (tests replace these with fakes)
+    smtp_factory = smtplib.SMTP
+    http_open = staticmethod(urllib.request.urlopen)
+
+    _last_sent: Dict[str, float] = {}
+    _cooldown_lock = threading.Lock()
+
     @classmethod
     def trigger_alerts(cls, filename: str, primary_prediction: str, detected_category: str, confidence_score: float,
-                       respect_settings_threshold: bool = True) -> None:
-        """
-        Asynchronously triggers email and/or Telegram notification alerts 
-        based on active settings and thresholds.
-        """
-        # Run in a background thread to prevent blocking the prediction REST API response.
-        thread = threading.Thread(
-            target=cls._process_alerts,
-            args=(filename, primary_prediction, detected_category, confidence_score, respect_settings_threshold)
-        )
-        thread.daemon = True
+                       respect_settings_threshold: bool = True, mode: Optional[str] = None,
+                       peak: Optional[Dict[str, Any]] = None, snapshot_path: Optional[str] = None,
+                       source: Optional[str] = None) -> threading.Thread:
+        """Dispatch in a background thread (returned, so callers/tests can join it)."""
+        alert = {"filename": filename, "primary_prediction": primary_prediction, "label": detected_category,
+                 "confidence": float(confidence_score), "mode": mode, "peak": peak, "snapshot_path": snapshot_path,
+                 "source": source or filename}
+        thread = threading.Thread(target=cls._process_alerts, args=(alert, respect_settings_threshold), daemon=True)
         thread.start()
+        return thread
 
     @classmethod
-    def _process_alerts(cls, filename: str, primary_prediction: str, detected_category: str, confidence_score: float,
-                        respect_settings_threshold: bool = True) -> None:
-        logger.info(f"[DEBUG ALERT] Prediction received - File: {filename}, Primary: {primary_prediction}, Category: {detected_category}, Confidence: {confidence_score:.4f}")
-        
-        if primary_prediction != "Violent":
-            logger.info(f"[DEBUG ALERT] Skipping alert trigger: Primary Prediction is not 'Violent' (was '{primary_prediction}')")
-            return
+    def _cooldown_ok(cls, source: str) -> bool:
+        """True (and the source's clock restarts) unless the source alerted within the cooldown."""
+        now = time.monotonic()
+        with cls._cooldown_lock:
+            last = cls._last_sent.get(source)
+            if last is not None and now - last < Config.ALERT_COOLDOWN_S:
+                return False
+            cls._last_sent[source] = now
+            return True
 
+    @classmethod
+    def _process_alerts(cls, alert: Dict[str, Any], respect_settings_threshold: bool = True) -> Dict[str, Any]:
+        """Returns what happened (for tests/logs): {"sent": [...], "skipped": reason}."""
+        out: Dict[str, Any] = {"sent": [], "skipped": None}
+        if alert["primary_prediction"] != "Violent":
+            out["skipped"] = "not violent"
+            return out
         try:
-            logger.info("[DEBUG ALERT] Loading notification settings from SQLite...")
-            # 1. Fetch current settings from database
             with get_db_connection() as conn:
-                cursor = conn.cursor()
-                cursor.execute("""
-                    SELECT email_enabled, telegram_enabled, browser_enabled, confidence_threshold, email_receiver, telegram_chat_id 
-                    FROM settings 
-                    WHERE id = 1
-                """)
-                settings = cursor.fetchone()
-
+                settings = conn.execute("SELECT email_enabled, telegram_enabled, browser_enabled, confidence_threshold, "
+                                        "email_receiver, telegram_chat_id FROM settings WHERE id = 1").fetchone()
             if not settings:
-                logger.warning("[DEBUG ALERT] No settings row found in database. Skipping alerts.")
-                return
-
-            threshold = float(settings["confidence_threshold"])
-            email_enabled = int(settings["email_enabled"])
-            telegram_enabled = int(settings["telegram_enabled"])
-            browser_enabled = int(settings["browser_enabled"])
-            email_receiver = settings["email_receiver"]
-            telegram_chat_id = settings["telegram_chat_id"]
-
-            logger.info(f"[DEBUG ALERT] Settings Loaded - Email: {email_enabled} (to: {email_receiver}), Telegram: {telegram_enabled} (chat: {telegram_chat_id}), Browser: {browser_enabled}, Threshold: {threshold:.4f}")
-
-            # Check if prediction confidence meets threshold
-            # v3 fast mode is gated by its validated binary threshold instead (respect_settings_threshold=False)
-            if respect_settings_threshold and confidence_score < threshold:
-                logger.info(f"[DEBUG ALERT] Confidence score {confidence_score:.4f} is below threshold {threshold:.4f}. Alerts skipped.")
-                return
-
-            logger.info(f"[DEBUG ALERT] Threshold passed: {confidence_score:.4f} >= {threshold:.4f}. Triggering notifications...")
-            timestamp_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-
-            # 2. Dispatch Email alert
-            if email_enabled == 1:
-                if email_receiver:
-                    logger.info(f"[DEBUG ALERT] Sending email alert to receiver: {email_receiver}...")
-                    cls._send_email(
-                        receiver=email_receiver,
-                        filename=filename,
-                        category=detected_category,
-                        confidence=confidence_score,
-                        timestamp=timestamp_str
-                    )
-                else:
-                    logger.warning("[DEBUG ALERT] Email notifications enabled, but recipient address is empty.")
-
-            # 3. Dispatch Telegram alert
-            if telegram_enabled == 1:
-                if telegram_chat_id:
-                    logger.info(f"[DEBUG ALERT] Sending Telegram bot message to chat: {telegram_chat_id}...")
-                    cls._send_telegram(
-                        chat_id=telegram_chat_id,
-                        filename=filename,
-                        category=detected_category,
-                        confidence=confidence_score,
-                        timestamp=timestamp_str
-                    )
-                else:
-                    logger.warning("[DEBUG ALERT] Telegram notifications enabled, but Chat ID is empty.")
-
-        except Exception as e:
-            logger.error(f"[DEBUG ALERT] Error processing notification alerts: {e}", exc_info=True)
+                out["skipped"] = "no settings row"
+                return out
+            if respect_settings_threshold and alert["confidence"] < float(settings["confidence_threshold"]):
+                out["skipped"] = "below settings threshold"
+                logger.info(f"Alert skipped: confidence {alert['confidence']:.2f} < {settings['confidence_threshold']}")
+                return out
+            want_email = int(settings["email_enabled"]) == 1 and bool(settings["email_receiver"])
+            want_tg = int(settings["telegram_enabled"]) == 1 and bool(settings["telegram_chat_id"])
+            if not (want_email or want_tg):
+                out["skipped"] = "no channel enabled"
+                return out
+            if not cls._cooldown_ok(alert["source"]):
+                out["skipped"] = "cooldown"
+                logger.info(f"Alert for source {alert['source']!r} suppressed (cooldown {Config.ALERT_COOLDOWN_S:.0f} s)")
+                return out
+            alert["timestamp"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            jpeg = None
+            if alert.get("snapshot_path") and Path(alert["snapshot_path"]).exists():
+                jpeg = Path(alert["snapshot_path"]).read_bytes()
+            if want_email and cls._send_email(settings["email_receiver"], alert, jpeg):
+                out["sent"].append("email")
+            if want_tg and cls._send_telegram(settings["telegram_chat_id"], alert, jpeg):
+                out["sent"].append("telegram")
+        except Exception as e:  # noqa: BLE001 -- alerts must never break the analysis
+            logger.error(f"Error processing notification alerts: {e}", exc_info=True)
+            out["skipped"] = f"error: {e}"
+        return out
 
     @classmethod
-    def _send_email(cls, receiver: str, filename: str, category: str, confidence: float, timestamp: str) -> None:
-        """Sends a warning alert email via SMTP client configuration."""
+    def _send_email(cls, receiver: str, alert: Dict[str, Any], jpeg: Optional[bytes]) -> bool:
         if not Config.SMTP_USERNAME or not Config.SMTP_PASSWORD:
-            logger.warning("SMTP credentials are not configured. Skipping email notification.")
-            return
-
+            logger.warning("SMTP credentials are not configured (env SMTP_USERNAME / SMTP_PASSWORD). Email skipped.")
+            return False
+        t = alert_text(alert)
         try:
             msg = MIMEMultipart()
             msg["From"] = Config.SMTP_USERNAME
             msg["To"] = receiver
-            msg["Subject"] = "🚨 AI Surveillance Threat Alert - Violence Detected"
-
-            body = f"""AI Surveillance Alert
-
-Threat Assessment: Violence Detected
-Category: {category}
-Confidence Score: {confidence * 100:.1f}%
-Source: {"Live Webcam Feed" if "Webcam" in filename else "Video File Upload"}
-Filename: {filename}
-Timestamp: {timestamp}
-"""
-            msg.attach(MIMEText(body, "plain"))
-
-            # Start connection
-            server = smtplib.SMTP(Config.SMTP_SERVER, Config.SMTP_PORT)
-            server.starttls()
-            server.login(Config.SMTP_USERNAME, Config.SMTP_PASSWORD)
-            server.sendmail(Config.SMTP_USERNAME, receiver, msg.as_string())
-            server.quit()
-            logger.info(f"Notification email alert successfully sent to: {receiver}")
-
-        except Exception as e:
-            logger.error(f"Failed to dispatch alert email to {receiver}: {e}", exc_info=True)
+            msg["Subject"] = t["subject"]
+            msg.attach(MIMEText(t["body"], "plain", "utf-8"))
+            if jpeg:
+                img = MIMEImage(jpeg, _subtype="jpeg")
+                img.add_header("Content-Disposition", "attachment", filename="peak_snapshot.jpg")
+                msg.attach(img)
+            server = cls.smtp_factory(Config.SMTP_SERVER, Config.SMTP_PORT, timeout=20)
+            try:
+                server.starttls()
+                server.login(Config.SMTP_USERNAME, Config.SMTP_PASSWORD)
+                server.sendmail(Config.SMTP_USERNAME, receiver, msg.as_string())
+            finally:
+                server.quit()
+            logger.info(f"Alert email sent to {receiver}")
+            return True
+        except Exception as e:  # noqa: BLE001
+            logger.error(f"Failed to send alert email to {receiver}: {e}", exc_info=True)
+            return False
 
     @classmethod
-    def _send_telegram(cls, chat_id: str, filename: str, category: str, confidence: float, timestamp: str) -> None:
-        """Sends a warning alert message via Telegram Bot API."""
+    def _send_telegram(cls, chat_id: str, alert: Dict[str, Any], jpeg: Optional[bytes]) -> bool:
         if not Config.TELEGRAM_BOT_TOKEN:
-            logger.warning("Telegram Bot Token is not configured. Skipping Telegram notification.")
-            return
-
+            logger.warning("Telegram bot token is not configured (env TELEGRAM_BOT_TOKEN). Telegram skipped.")
+            return False
+        caption = alert_text(alert)["caption"]
+        base = f"https://api.telegram.org/bot{Config.TELEGRAM_BOT_TOKEN}"
         try:
-            source = "Live Webcam Feed" if "Webcam" in filename else "Video File Upload"
-            text_message = (
-                f"🚨 *Violence Detected*\n\n"
-                f"• *Category*: {category}\n"
-                f"• *Confidence*: {confidence * 100:.1f}%\n"
-                f"• *Source*: {source}\n"
-                f"• *Filename*: {filename}\n"
-                f"• *Timestamp*: {timestamp}"
-            )
-
-            url = f"https://api.telegram.org/bot{Config.TELEGRAM_BOT_TOKEN}/sendMessage"
-            payload = {
-                "chat_id": chat_id,
-                "text": text_message,
-                "parse_mode": "Markdown"
-            }
-            
-            data = json.dumps(payload).encode("utf-8")
-            req = urllib.request.Request(
-                url,
-                data=data,
-                headers={"Content-Type": "application/json"},
-                method="POST"
-            )
-
-            with urllib.request.urlopen(req, timeout=5) as response:
-                res_data = json.loads(response.read().decode("utf-8"))
-                if res_data.get("ok"):
-                    logger.info(f"Telegram notification alert successfully sent to chat {chat_id}")
-                else:
-                    logger.error(f"Telegram API responded with error: {res_data}")
-
-        except Exception as e:
-            logger.error(f"Failed to dispatch Telegram message to chat {chat_id}: {e}", exc_info=True)
+            if jpeg:
+                boundary = uuid.uuid4().hex
+                parts = []
+                for name, value in (("chat_id", str(chat_id)), ("caption", caption)):
+                    parts.append(f"--{boundary}\r\nContent-Disposition: form-data; name=\"{name}\"\r\n\r\n"
+                                 f"{value}\r\n".encode("utf-8"))
+                parts.append(f"--{boundary}\r\nContent-Disposition: form-data; name=\"photo\"; "
+                             f"filename=\"peak_snapshot.jpg\"\r\nContent-Type: image/jpeg\r\n\r\n".encode("utf-8")
+                             + jpeg + b"\r\n")
+                parts.append(f"--{boundary}--\r\n".encode("utf-8"))
+                req = urllib.request.Request(f"{base}/sendPhoto", data=b"".join(parts), method="POST",
+                                             headers={"Content-Type": f"multipart/form-data; boundary={boundary}"})
+            else:
+                req = urllib.request.Request(f"{base}/sendMessage", method="POST",
+                                             data=json.dumps({"chat_id": chat_id, "text": caption}).encode("utf-8"),
+                                             headers={"Content-Type": "application/json"})
+            with cls.http_open(req, timeout=15) as response:
+                res = json.loads(response.read().decode("utf-8"))
+            if res.get("ok"):
+                logger.info(f"Telegram alert sent to chat {chat_id}")
+                return True
+            logger.error(f"Telegram API error: {res.get('description')}")
+            return False
+        except Exception as e:  # noqa: BLE001 -- the token is part of the URL: never log the request itself
+            logger.error(f"Failed to send Telegram alert to chat {chat_id}: {type(e).__name__}")
+            return False

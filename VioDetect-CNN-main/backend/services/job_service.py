@@ -77,11 +77,14 @@ def _now() -> str:
 
 class JobQueue:
     def __init__(self, processor: Processor, db_path: Optional[str] = None, upload_dir: Optional[str] = None,
-                 on_done: Optional[Callable[[str, Dict[str, Any], int], None]] = None, start: bool = True) -> None:
+                 on_done: Optional[Callable[[str, Dict[str, Any], int], None]] = None, start: bool = True,
+                 snapshot_dir: Optional[str] = None) -> None:
         self.processor = processor
         self.db_path = db_path
         self.upload_dir = Path(upload_dir or Config.UPLOAD_DIR)
         self.upload_dir.mkdir(parents=True, exist_ok=True)
+        self.snapshot_dir = Path(snapshot_dir or Config.SNAPSHOT_DIR)
+        self.snapshot_dir.mkdir(parents=True, exist_ok=True)
         self.on_done = on_done                       # e.g. alerts; called after the detection row is saved
         self._q: "queue.Queue[Optional[str]]" = queue.Queue()
         self._pending: list = []
@@ -148,6 +151,10 @@ class JobQueue:
         logger.info(f"Job {job_id} queued ({mode}, {filename}).")
         return job_id
 
+    def snapshot_path(self, job_id: str) -> Optional[Path]:
+        p = self.snapshot_dir / f"{job_id}.jpg"
+        return p if p.exists() else None
+
     def get(self, job_id: str) -> Optional[Dict[str, Any]]:
         with get_db_connection(self.db_path) as conn:
             row = conn.execute("SELECT * FROM analysis_jobs WHERE id = ?", (job_id,)).fetchone()
@@ -186,6 +193,12 @@ class JobQueue:
 
         try:
             result = self.processor(path, row["mode"], progress)
+            jpeg = result.pop("_snapshot_jpeg", None)
+            if jpeg:
+                snap = self.snapshot_dir / f"{job_id}.jpg"
+                snap.write_bytes(jpeg)
+                result.setdefault("snapshot", {})
+                result["snapshot"].update({"path": str(snap), "url": f"/api/v3/jobs/{job_id}/snapshot"})
             fields = detection_fields(result, time.time() - t0)
             det_id = HistoryService.save_detection(row["filename"],
                                                    fields.pop("primary_prediction"), fields.pop("detected_category"),

@@ -9,10 +9,11 @@ Upload rules (shared with /predict): allowed video extensions only; size limit `
 enforced by Flask (``MAX_CONTENT_LENGTH`` -> 413 JSON, see app.py).
 """
 
+import copy
 import os
 from typing import Optional, Tuple
 
-from flask import Blueprint, Response, current_app, jsonify, request, url_for
+from flask import Blueprint, Response, current_app, jsonify, request, send_file, url_for
 from werkzeug.utils import secure_filename
 
 from config import Config
@@ -43,11 +44,25 @@ def validate_upload() -> Tuple[Optional[object], Optional[str], Optional[Tuple[R
     return f, name, None
 
 
+def public_result(result: dict, job_id: str) -> dict:
+    """The answer as sent to clients: no local file paths; snapshot URL also after a restart."""
+    if result is None:
+        return None
+    r = copy.deepcopy(result)
+    snap = r.get("snapshot") or {}
+    snap.pop("path", None)
+    if v3()["queue"].snapshot_path(job_id) is not None:
+        snap["url"] = url_for("v3_bp.snapshot", job_id=job_id)
+    if snap:
+        r["snapshot"] = snap
+    return r
+
+
 def job_payload(job: dict) -> dict:
     out = {k: job.get(k) for k in ("id", "filename", "mode", "status", "stage", "progress", "error",
                                     "detection_id", "created_at", "started_at", "finished_at", "position_in_queue")}
     if job.get("status") == "done":
-        out["result"] = job.get("result")
+        out["result"] = public_result(job.get("result"), job["id"])
     return out
 
 
@@ -72,6 +87,14 @@ def job(job_id: str):
     if j is None:
         return jsonify({"error": "Unknown job id"}), 404
     return jsonify(job_payload(j))
+
+
+@v3_bp.route("/jobs/<job_id>/snapshot", methods=["GET"])
+def snapshot(job_id: str):
+    p = v3()["queue"].snapshot_path(job_id)
+    if p is None:
+        return jsonify({"error": "No snapshot for this job"}), 404
+    return send_file(p, mimetype="image/jpeg")
 
 
 @v3_bp.route("/models", methods=["GET"])

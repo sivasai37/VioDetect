@@ -17,6 +17,9 @@ class Config:
     V3_DEVICE = os.environ.get('VIODETECT_DEVICE', 'cuda')
     # Set VIODETECT_ALERTS=0 to run without sending email/Telegram alerts (e.g. tests on real videos)
     ALERTS_ENABLED = os.environ.get('VIODETECT_ALERTS', '1').lower() in ('1', 'true', 'yes')
+    ALERT_COOLDOWN_S = float(os.environ.get('VIODETECT_ALERT_COOLDOWN_S', 60))   # per source
+    # Peak-segment snapshots (alerts + UI); kept on D: next to the database, git-ignored
+    SNAPSHOT_DIR = os.environ.get('VIODETECT_SNAPSHOT_DIR', os.path.join(BASE_DIR, 'snapshots'))
 
     # Inference Settings
     NUM_CLASSES = 14

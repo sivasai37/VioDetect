@@ -72,6 +72,8 @@ torch_cache/
 backend/training/v3/data/archives/
 # Phase 7 app model bundles (rebuilt by backend/inference/make_bundles.py)
 backend/model/v3/
+# Peak-segment snapshots (Phase 7.5b): frames of uploaded videos, may show people - never commit
+backend/snapshots/
 backend/training/v3/data/download_state.json
 backend/training/v3/data/hub_listing.json
 
