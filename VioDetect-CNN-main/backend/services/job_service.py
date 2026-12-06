@@ -38,6 +38,7 @@ logger = get_logger(__name__)
 
 Processor = Callable[[Path, str, Callable[[str, float], None]], Dict[str, Any]]
 MODES = ("fast", "accurate")
+META_NAME = "_job.json"            # per-job timing record next to the kept upload
 
 
 def detection_fields(result: Dict[str, Any], processing_s: float) -> Dict[str, Any]:
@@ -172,6 +173,17 @@ class JobQueue:
                 j["position_in_queue"] = (self._pending.index(j["id"]) + 1) if j["id"] in self._pending else None
         return out
 
+    def _write_meta(self, job_id: str, mode: str, result: Dict[str, Any]) -> None:
+        """``<job folder>/_job.json``: timing facts the detections row has no column for (whether the job paid
+        the model load), so the Analyze page can report warm run times only. Deleted with the video."""
+        timing = result.get("timing_s") or {}
+        meta = {"mode": mode, "processing_s": result["processing_s"], "timing_s": timing,
+                "model_loaded_in_job": bool(timing.get("model_loaded_in_job", False))}
+        try:
+            (self.upload_dir / job_id / META_NAME).write_text(json.dumps(meta), encoding="utf-8")
+        except OSError:
+            logger.warning(f"Could not write {META_NAME} for job {job_id}", exc_info=True)
+
     def snapshot_path(self, job_id: str) -> Optional[Path]:
         p = self.snapshot_dir / f"{job_id}.jpg"
         return p if p.exists() else None
@@ -228,6 +240,7 @@ class JobQueue:
                 raise RuntimeError("could not save the detection row")
             result["processing_s"] = round(time.time() - t0, 3)
             result["filename"] = row["filename"]
+            self._write_meta(job_id, row["mode"], result)
             self._results[job_id] = result
             self._update(job_id, status="done", stage=None, progress=1.0, detection_id=det_id, finished_at=_now())
             logger.info(f"Job {job_id} done in {time.time() - t0:.1f}s (detection {det_id}).")

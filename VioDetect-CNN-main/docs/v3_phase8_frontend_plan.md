@@ -1,6 +1,6 @@
 # VioDetect v3 — Phase 8: control-room console for the v3 backend
 
-**Status (2026-12-06):** the 7-page mockup is approved with fixes. 8.1 is built.
+**Status (2026-12-06):** the 7-page mockup is approved with fixes. 8.1 and 8.2 are built.
 - Mockup canvas: https://claude.ai/artifact/H8nqKTSgMupwDHqQwMDsan
 
 ## Decisions
@@ -28,7 +28,7 @@
 - **Legacy rows:** the 39 legacy CNN rows are hidden from the Wall and feed, and shown in the Incident Log tagged LEGACY.
 - **Ground truth:** "Ground truth (test set)" appears only when the stored file is a known UCF-Crime test video.
 - **Honesty:** real data only. Every dashboard number is computed in code, never typed by hand.
-  - **Fast median:** report it over the runs after the warm-up fix (exclude the 47.8 s pre-warm-up run).
+  - **Fast median:** report it over the runs after the warm-up fix (exclude the 47.8 s pre-warm-up run). Done in 8.2.
   - **Thresholds:** shown per mode from the bundle manifests (fast 0.7067 → 0.71, accurate 0.7530 → 0.75; checked 2026-12-06).
   - **Detection rates:** the "92% caught at 10% false alarms" (fast) and "94% at 7%" (accurate) texts come from `docs/v3_phase7_backend.md` §7.3, Anomaly_Test.
     - fast: 129/140 caught, 15/150 false alarms;
@@ -38,7 +38,7 @@
 
 ## Steps (each: vitest + pytest → commit → browser checklist, then wait)
 
-**8.1 Foundations and backend (done)**
+**8.1 Foundations and backend (done, a87b912)**
 - **Backend:**
   - **Uploads kept:** a successfully analysed upload stays in `<UPLOAD_DIR>/<job_id>/`.
   - **Delete:** `DELETE /history/<id>` (and clear-all) deletes the row, its video and its snapshot, and unlinks the job. Unlinking matters because clearing all history resets ids.
@@ -60,12 +60,25 @@
   - **Code:** API client `api/consoleApi.ts`; hooks `useSystemStatus`, `useIncidents`, `useIncident`, `useRecentJobs`, and `useAnalysisJob` (upload, poll, resume after a reload via `localStorage`).
   - **Live Camera:** its placeholder page is done.
 
-**8.2 Monitoring Wall + Analyze Footage**
-- **Monitoring Wall:** tiles with real snapshots, the incident feed (no legacy rows), and the queue box.
-- **Analyze Footage:**
-  - upload, with FAST / ACCURATE cards (times computed from stored `processing_s`; test-set rates from counts);
-  - stage progress and resume after a reload;
-  - the incident page opens when the job is done.
+**8.2 Monitoring Wall + Analyze Footage (done)**
+- **Monitoring Wall `/`:**
+  - Up to 6 tiles of the newest v3 incidents. Each tile shows the real peak snapshot, or "no snapshot"; SRC id, PEAK time and local time; a severity tag and border; the answer, confidence, file and mode.
+  - An incident feed with the 15 newest, a severity legend, and a queue box (running job with progress, waiting count, last 5 jobs).
+  - Legacy rows are hidden. With no v3 rows the page says so.
+- **Analyze Footage `/analyze`:**
+  - **Upload:** drop zone or file picker, checked against the server's allowed types and 500 MB.
+  - **Mode cards** (FAST is the default):
+    - each card shows its own threshold from `/api/v3/status`;
+    - test-set rates computed from counts;
+    - measured times from **`GET /api/v3/timing`**.
+  - **Progress:** steps QUEUED (#position) → READING VIDEO → ANALYSING FRAMES → DECIDING, with a progress bar and elapsed time. It resumes after a reload. On failure it shows the error and an "Analyze another video" button. When the job is done, the incident page opens.
+  - **Interim incident page:** in 8.2 the incident page shows only a short summary: snapshot, answer, top-3 and ground truth.
+- **Measured times** (`backend/services/timing_service.py`; computed from the records, never typed):
+  - **warm runs:** give the median;
+  - **cold runs:** shown apart. A cold run either loaded the model during the job, or is a fast run from before the warm-up fix (cut-off 2026-12-06 13:55 UTC, between the 47.8 s and 11.3 s runs; §7.5);
+  - **unknown runs:** accurate runs from before 8.2, when model loading wasn't recorded. They are counted, but not in the median.
+- **Model load per job:** since 8.2 the engine records whether a job loaded its model, in `<upload>/<job_id>/_job.json`. The file is deleted with the video.
+- **Corrected fast median:** on the Phase 7 copies, the warm fast runs are 11.255 / 14.704 / 15.774 s, so the median is **14.7 s (3 runs)**. The mockup's 15.3 s was wrong.
 
 **8.3 Incident Detail**
 - **Player:** CCTV overlays; the timeline seeks when a segment is clicked; the peak is marked.

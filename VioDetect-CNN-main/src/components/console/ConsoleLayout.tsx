@@ -33,8 +33,11 @@ function SideNav() {
           {"tag" in item && <span className="font-mono text-[10px] text-cc-amber ml-1.5">{item.tag}</span>}
         </NavLink>
       ))}
-      <div className="mt-auto pt-4 text-[11px] text-cc-faint max-md:hidden">
-        <NavLink to="/about" className="text-cc-faint hover:text-cc-accent">
+      <div className="mt-auto pt-4 max-md:hidden">
+        <NavLink
+          to="/about"
+          className="block px-3 py-[11px] rounded-md text-[11px] text-cc-faint no-underline hover:text-cc-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-cc-accent"
+        >
           About VioDetect
         </NavLink>
       </div>

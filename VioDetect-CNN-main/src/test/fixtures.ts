@@ -1,5 +1,5 @@
 import { vi } from "vitest";
-import type { SystemStatus } from "@/types/console";
+import type { Incident, SystemStatus, TimingStats } from "@/types/console";
 
 export function makeStatus(over: Partial<SystemStatus> = {}): SystemStatus {
   return {
@@ -51,4 +51,71 @@ export function mockFetch(routes: Record<string, unknown | Handler>, fail = fals
   });
   vi.stubGlobal("fetch", fn);
   return fn;
+}
+
+
+export function makeIncident(over: Partial<Incident> = {}): Incident {
+  return {
+    id: 59,
+    filename: "Robbery102_x264.mp4",
+    primary_prediction: "Violent",
+    detected_category: "Stealing",
+    confidence_score: 0.66,
+    timestamp: "2026-12-06 13:58:43",
+    timestamp_utc: "2026-12-06T13:58:43Z",
+    mode: "accurate",
+    model_version: "app_q2_mil_so400m@19d90f3",
+    decision_tier: "class",
+    group_label: null,
+    duration_s: 61,
+    processing_s: 207.197,
+    legacy: false,
+    severity: "CRITICAL",
+    top3: [
+      { class: "Stealing", p: 0.66 },
+      { class: "Assault", p: 0.05 },
+      { class: "Abuse", p: 0.05 },
+    ],
+    timeline: [
+      { segment: 0, score: 0.074, t_start: 2, t_end: 4 },
+      { segment: 1, score: 0.997, t_start: 42, t_end: 44 },
+      { segment: 2, score: 0.658, t_start: 57, t_end: 59 },
+    ],
+    video_url: "/history/59/video",
+    snapshot_url: "/history/59/snapshot",
+    ...over,
+  };
+}
+
+export const legacyIncident = (id = 54): Incident =>
+  makeIncident({
+    id,
+    filename: "Live Webcam Frame",
+    primary_prediction: "Non-Violent",
+    detected_category: "NormalVideos",
+    confidence_score: 0.65,
+    mode: null,
+    model_version: null,
+    decision_tier: null,
+    legacy: true,
+    severity: "CLEAR",
+    top3: null,
+    timeline: null,
+    video_url: null,
+    snapshot_url: null,
+  });
+
+const empty = { n: 0, median_s: null, min_s: null, max_s: null };
+
+/** Real runs on the Phase 7 database copies (11.255 / 14.704 / 15.774 warm; 47.825 pre-warm-up; 2 accurate). */
+export function makeTiming(): TimingStats {
+  return {
+    fast: {
+      warm: { n: 3, median_s: 14.704, min_s: 11.255, max_s: 15.774 },
+      cold: { n: 1, median_s: 47.825, min_s: 47.825, max_s: 47.825 },
+      unknown: { n: 0 },
+    },
+    accurate: { warm: empty, cold: empty, unknown: { n: 2 } },
+    warmup_fix_utc: "2026-12-06T13:55:00Z",
+  };
 }

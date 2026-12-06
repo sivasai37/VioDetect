@@ -1,5 +1,5 @@
 import { CONFIG } from "@/config/env";
-import type { Incident, JobSummary, Mode, SystemStatus } from "@/types/console";
+import type { Incident, JobSummary, Mode, SystemStatus, TimingStats } from "@/types/console";
 
 /** Absolute URL for a backend path such as "/history/3/video". */
 export function apiUrl(path: string): string {
@@ -31,6 +31,7 @@ export const consoleApi = {
   status: () => getJson<SystemStatus>("/api/v3/status"),
   jobs: (limit = 20) => getJson<JobSummary[]>(`/api/v3/jobs?limit=${limit}`),
   job: (id: string) => getJson<JobSummary & { result?: unknown }>(`/api/v3/jobs/${encodeURIComponent(id)}`),
+  timing: () => getJson<TimingStats>("/api/v3/timing"),
   incidents: () => getJson<Incident[]>("/history"),
   incident: (id: number) => getJson<Incident>(`/history/${id}`),
 

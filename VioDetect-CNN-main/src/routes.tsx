@@ -2,14 +2,14 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { ConsoleLayout } from "@/components/console/ConsoleLayout";
 import {
   AlertConfiguration,
-  AnalyzeFootage,
   ConsoleNotFound,
   IncidentDetail,
   IncidentLog,
   LiveCamera,
-  MonitoringWall,
   OperationsDashboard,
 } from "@/pages/console/Pages";
+import { MonitoringWall } from "@/pages/console/MonitoringWall";
+import { AnalyzeFootage } from "@/pages/console/AnalyzeFootage";
 import Index from "./pages/Index";
 import Dashboard from "./pages/Dashboard";
 import History from "./pages/History";

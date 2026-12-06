@@ -1,5 +1,10 @@
 import { Link, useParams } from "react-router-dom";
 import { PageTitle } from "@/components/console/ConsoleLayout";
+import { useIncident } from "@/hooks/useConsole";
+import { apiUrl } from "@/api/consoleApi";
+import { MODE_LABEL, formatLocal, pct } from "@/lib/console";
+import { answerLabel, srcId } from "@/lib/incident";
+import { SeverityTag } from "./MonitoringWall";
 
 /**
  * Phase 8.1: the console's routes exist; each page is built in its own step. Until then the old page stays
@@ -29,15 +34,50 @@ function Upcoming({ title, step, classic }: { title: string; step: string; class
   );
 }
 
-export const MonitoringWall = () => (
-  <Upcoming title="Monitoring Wall" step="8.2" classic={{ to: "/classic/dashboard", label: "classic dashboard" }} />
-);
-export const AnalyzeFootage = () => (
-  <Upcoming title="Analyze Footage" step="8.2" classic={{ to: "/classic/dashboard", label: "classic dashboard (fast mode upload)" }} />
-);
+/** Interim (8.2): a short real summary, so a finished analysis lands somewhere useful. Full page in 8.3. */
 export function IncidentDetail() {
   const { id } = useParams();
-  return <Upcoming title={`Incident ${id ?? ""}`} step="8.3" classic={{ to: "/classic/history", label: "classic history" }} />;
+  const num = Number(id);
+  const { data: inc, isLoading, isError } = useIncident(Number.isFinite(num) ? num : undefined);
+  return (
+    <>
+      <PageTitle>{`Incident ${Number.isFinite(num) ? srcId(num) : id ?? ""}`}</PageTitle>
+      {isLoading && <p className="m-0 text-cc-dim">Loading…</p>}
+      {isError && <p className="m-0 text-cc-red">Incident not found.</p>}
+      {inc && (
+        <section className="bg-cc-panel border border-cc-line rounded-lg p-4 flex flex-wrap gap-4" aria-label="Summary">
+          {inc.snapshot_url && (
+            <img
+              src={apiUrl(inc.snapshot_url)}
+              alt={`Peak frame of ${srcId(inc.id)}`}
+              className="w-[240px] max-w-full rounded border border-cc-line2"
+            />
+          )}
+          <div className="flex flex-col gap-1.5 min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <SeverityTag severity={inc.severity} />
+              <span className="text-xl font-bold text-cc-hi">{answerLabel(inc)}</span>
+              <span className="font-mono text-cc-dim">{pct(inc.confidence_score)}</span>
+            </div>
+            <div className="font-mono text-xs text-cc-dim">
+              {inc.filename} · {inc.mode ? MODE_LABEL[inc.mode] : "LEGACY"} · {formatLocal(inc.timestamp_utc)}
+            </div>
+            {inc.top3 && (
+              <div className="text-xs text-cc-soft">
+                Top-3: {inc.top3.map((c) => `${c.class} ${pct(c.p)}`).join(" · ")}
+              </div>
+            )}
+            {inc.ground_truth && (
+              <div className="text-xs text-cc-amber">Ground truth (test set): {inc.ground_truth.class}</div>
+            )}
+            <p className="m-0 mt-2 font-mono text-[11px] text-cc-amber">
+              FULL INCIDENT PAGE (PLAYER, TIMELINE, REPORT, EXPORT, DELETE) ARRIVES IN STEP 8.3
+            </p>
+          </div>
+        </section>
+      )}
+    </>
+  );
 }
 export const IncidentLog = () => (
   <Upcoming title="Incident Log" step="8.4" classic={{ to: "/classic/history", label: "classic history" }} />

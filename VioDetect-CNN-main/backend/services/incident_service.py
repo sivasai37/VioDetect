@@ -128,7 +128,7 @@ class IncidentFiles:
         if filename and (folder / filename).is_file():
             return folder / filename
         if folder.is_dir():
-            files = [p for p in folder.iterdir() if p.is_file()]
+            files = [p for p in folder.iterdir() if p.is_file() and not p.name.startswith("_job")]
             if len(files) == 1:
                 return files[0]
         return None

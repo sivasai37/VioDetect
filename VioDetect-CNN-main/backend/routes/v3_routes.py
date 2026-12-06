@@ -6,6 +6,7 @@ v3_routes.py  (Phase 7.5)
 /api/v3/models    GET   which modes are loaded, their models, thresholds and GPU memory
 /api/v3/status    GET   console status bar: models, GPU, queue counts, alert channels as yes/no (8.1)
 /api/v3/jobs      GET   recent jobs, newest first (8.1)
+/api/v3/timing    GET   measured time per mode from the records: warm median, cold runs apart (8.2)
 
 Upload rules (shared with /predict): allowed video extensions only; size limit ``Config.MAX_UPLOAD_MB`` is
 enforced by Flask (``MAX_CONTENT_LENGTH`` -> 413 JSON, see app.py).
@@ -161,3 +162,12 @@ def jobs():
     except ValueError:
         return jsonify({"error": "limit must be an integer"}), 400
     return jsonify(v3()["queue"].recent(limit))
+
+
+@v3_bp.route("/timing", methods=["GET"])
+def timing():
+    """Measured time per mode from the stored records: warm median, cold runs apart (Phase 8.2)."""
+    from services.incident_service import IncidentFiles
+    from services.timing_service import timing_stats
+    q = v3()["queue"]
+    return jsonify(timing_stats(IncidentFiles(q.upload_dir, q.snapshot_dir, q.db_path)))

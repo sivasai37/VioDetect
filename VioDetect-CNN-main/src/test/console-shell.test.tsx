@@ -22,7 +22,7 @@ afterEach(() => vi.unstubAllGlobals());
 const PAGES: Array<[string, string]> = [
   ["/", "Monitoring Wall"],
   ["/analyze", "Analyze Footage"],
-  ["/incidents/7", "Incident 7"],
+  ["/incidents/7", "Incident SRC-0007"],
   ["/log", "Incident Log"],
   ["/ops", "Operations Dashboard"],
   ["/alerts", "Alert Configuration"],

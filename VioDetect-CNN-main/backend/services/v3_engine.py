@@ -116,6 +116,7 @@ class V3Engine:
                 torch.cuda.empty_cache()           # hand cached blocks back: 2 GB GPU shared by both modes
 
     def _process(self, path: Path, mode: str, progress: Callable[[str, float], None], t0: float) -> Dict[str, Any]:
+        cold = mode not in self._models           # this job pays the model load (accurate on first use)
         m = self.load(mode)
         ens, enc = m["ens"], m["enc"]
         try:
@@ -130,7 +131,8 @@ class V3Engine:
         answer["video"] = {"duration_s": round(f["num_frames"] / f["fps"], 2) if f["fps"] else None,
                            "fps": f["fps"], "frames": f["num_frames"]}
         answer["timing_s"] = {"decode": round(f["timing_s"]["decode"], 2), "features": round(f["timing_s"]["encode"], 2),
-                              "head": round(t_head, 3), "total": round(time.time() - t0, 2)}
+                              "head": round(t_head, 3), "total": round(time.time() - t0, 2),
+                              "model_loaded_in_job": cold, "model_load": m["load_s"] if cold else 0.0}
         answer["legacy"] = legacy_block(answer)
         if answer.get("peak"):
             try:                                   # snapshot of the peak segment (alerts, Phase 8 UI)

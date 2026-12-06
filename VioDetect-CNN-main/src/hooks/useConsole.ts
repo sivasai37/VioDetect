@@ -25,6 +25,10 @@ export function useIncident(id: number | undefined) {
   });
 }
 
+export function useTiming() {
+  return useQuery({ queryKey: ["v3-timing"], queryFn: consoleApi.timing, refetchInterval: 30000 });
+}
+
 export function useRecentJobs(intervalMs = 3000) {
   return useQuery({ queryKey: ["v3-jobs"], queryFn: () => consoleApi.jobs(10), refetchInterval: intervalMs });
 }

@@ -102,3 +102,15 @@ export interface Incident {
   snapshot_url: string | null;
   ground_truth?: { class: string; split: string; video_id: string } | null;
 }
+
+export interface TimingSummary {
+  n: number;
+  median_s: number | null;
+  min_s: number | null;
+  max_s: number | null;
+}
+
+/** GET /api/v3/timing: measured server time per mode from the records (backend/services/timing_service.py). */
+export type TimingStats = Record<Mode, { warm: TimingSummary; cold: TimingSummary; unknown: { n: number } }> & {
+  warmup_fix_utc: string;
+};
