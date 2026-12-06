@@ -72,3 +72,48 @@ Tests: `training/v3/tests/test_phase7_video.py` runs on CPU. It checks that samp
 ```
 python -m inference.parity_check --n 20 --modes fast,accurate --device cuda --out training\v3\logs\p72_parity.json
 ```
+
+## 7.3 Violent / non-violent threshold (validation only)
+
+**Score:** `p_anomalous` = 1 − calibrated p(NormalVideos), the same number the app computes. Here "violent" means *any* of the 13 crime classes, matching the old app's "Violent" label.
+
+**Validation:** the final protocol's out-of-fold predictions: 1,102 videos (808 anomalous, 294 Normal). Each is scored by the one ensemble member that did not train on it, at the mode's segment count and with the bundle's temperature. The temperature and the class/group thresholds were fitted on this same validation. An operating point "recall r" is the highest threshold whose validation recall is ≥ r. Code: `backend/inference/fit_binary.py`; results: `<run>/final/binary_<k>seg.json`.
+
+| mode | val AUC | recall target | threshold | val recall | **val false-alarm rate** (Normal flagged) | val precision | Fighting / Assault / Abuse / Shooting caught (val) |
+|---|---|---|---|---|---|---|---|
+| fast (t2, 16 seg) | 0.957 | 0.90 | 0.860 | 0.901 | 9.2% | 0.964 | 43/45, 44/47, 47/48, 26/27 |
+| | | **0.95** | **0.707** | 0.950 | **13.3%** | 0.952 | 43/45, 46/47, 48/48, 26/27 |
+| | | 0.98 | 0.525 | 0.980 | 30.6% | 0.898 | 44/45, 47/47, 48/48, 27/27 |
+| accurate (q2, 8 seg) | 0.976 | 0.90 | 0.883 | 0.901 | 5.4% | 0.978 | 44/45, 44/47, 44/48, 24/27 |
+| | | **0.95** | **0.753** | 0.950 | **10.2%** | 0.962 | 44/45, 46/47, 47/48, 26/27 |
+| | | 0.98 | 0.523 | 0.980 | 21.1% | 0.927 | 45/45, 47/47, 48/48, 27/27 |
+
+**Chosen: recall 0.95 for both modes.** The choice was made on validation, preferring to catch crimes over avoiding false alarms.
+- 0.90 → 0.95 catches 5 more crimes in 100 for +4–5 points of false alarms.
+- 0.95 → 0.98 adds 3 more in 100 but **doubles** the false alarms (fast 13% → 31%, accurate 10% → 21%).
+
+The choice is fixed in `inference/bundles.py` (`binary_target`) and written into each bundle's manifest (`binary_threshold`). The bundles were rebuilt; the previous ones are in `model/v3/_old/`.
+
+**Anomaly_Test, scored once after the choice** (290 videos: 140 anomalous, 150 Normal; ensemble probabilities as served by the app):
+
+| mode | AUC | threshold | recall | false-alarm rate | precision | flagged |
+|---|---|---|---|---|---|---|
+| fast | 0.966 | 0.707 | **0.921** (129/140) | **10.0%** (15/150) | 0.896 | 144 |
+| accurate | 0.985 | 0.753 | **0.936** (131/140) | **6.7%** (10/150) | 0.929 | 141 |
+
+Recall per class on Anomaly_Test (fast / accurate):
+- Abuse 2/2 / 2/2, Arrest 5/5 / 5/5, Arson 9/9 / 8/9, Assault 3/3 / 3/3, Burglary 13/13 / 13/13
+- Explosion 17/21 / 21/21, Fighting 5/5 / 5/5, RoadAccidents 22/23 / 21/23, Robbery 4/5 / 4/5
+- Shooting 21/23 / 22/23, Shoplifting 18/21 / 17/21, Stealing 5/5 / 5/5, Vandalism 5/5 / 5/5
+
+- **Test recall is slightly below the 0.95 target** (0.92 / 0.94), and the false-alarm rate is slightly lower than on validation. That is the direction expected: the app averages 4 members, which softens probabilities compared with the single-member validation scores.
+- **Shooting is detected as "something is wrong"** (21–22 of 23), even though its *class* is rarely right (Phase 5). The binary answer and the "Suspicious activity" alert are therefore useful for it.
+- **Precision depends on how common crimes are.** Validation is 73% anomalous and Anomaly_Test 48%, while real CCTV is mostly normal. With the same false-alarm rate, real-world precision will be much lower. The rate to quote is the **false-alarm rate**: about 1 in 10 normal videos for fast mode, and about 1 in 15 for accurate mode.
+
+Use in the app (plan §3–4): `binary.violent` = `p_anomalous ≥ threshold`. Fast mode alerts on it as **"Suspicious activity"**, with no class claim.
+
+```
+python -m inference.fit_binary            # validation operating points
+python -m inference.fit_binary --test     # Anomaly_Test, once, at MODES[...]["binary_target"]
+python -m inference.make_bundles --force  # writes the threshold into the bundles
+```

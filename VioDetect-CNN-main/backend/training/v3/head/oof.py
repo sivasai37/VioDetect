@@ -34,11 +34,12 @@ def member_paths(split_dir: Path, n_members: int):
 
 
 def oof_predictions(split_dir: Path, features_dir: Path, device, ids: Optional[Sequence[str]] = None,
-                    bank=None) -> Dict[str, Dict[str, np.ndarray]]:
+                    bank=None, segments: Optional[int] = None) -> Dict[str, Dict[str, np.ndarray]]:
     """video -> {"y", "probs", "seg"} for the run's validation (OOF) videos, optionally restricted to ``ids``.
+    ``segments``: score with k of the cached segments (same rule as eval_segments / the app); default all.
 
     Raises if a requested video has no OOF prediction (e.g. a test video)."""
-    from training.v3.head.train_head import predict          # local import: train_head imports distill -> oof
+    from training.v3.head.train_head import predict, subsample_index   # local: train_head imports distill -> oof
 
     split = json.loads((split_dir / "split.json").read_text(encoding="utf-8"))
     members = split["members"]
@@ -62,7 +63,10 @@ def oof_predictions(split_dir: Path, features_dir: Path, device, ids: Optional[S
             continue
         model, ck = load_member(p, device)
         idx = bank.indices(vids)
-        pred = predict(model, bank.x[idx], ck["config"], device)
+        x = bank.x[idx]
+        if segments:
+            x = x[:, subsample_index(x.shape[1], segments)]
+        pred = predict(model, x, ck["config"], device)
         y = bank.labels[idx].numpy()
         for i, v in enumerate(vids):
             out[v] = {"y": int(y[i]), "probs": pred["probs"][i].astype(np.float32),

@@ -128,7 +128,9 @@ def test_answer_matches_offline_decision(case):
             assert a["decision"]["tier"] == "top3_only" and a["decision"]["label"] is None
         else:
             assert (a["decision"]["tier"], a["decision"]["label"]) == (offline[i]["tier"], offline[i]["answer"])
-        assert a["binary"]["violent"] is None          # binary threshold is fitted in Phase 7.3
+        thr = ens.manifest["binary_threshold"]         # Phase 7.3 (validation)
+        assert a["binary"]["p_anomalous"] == pytest.approx(1 - p_cal[i, ens.normal_index])
+        assert a["binary"]["violent"] == (a["binary"]["p_anomalous"] >= thr)
 
 
 def test_timeline_uses_segment_times(case):

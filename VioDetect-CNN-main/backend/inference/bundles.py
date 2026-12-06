@@ -27,10 +27,12 @@ BUNDLE_FORMAT = 1
 MODES: Dict[str, dict] = {
     "fast": {"run": "app_fast_t2_siglip", "split": "final", "segments": 16,
              "calibration": "calibration.json", "operating_point": None,          # top-3 only (Phase 5 e)
-             "reference_predictions": "predictions_16seg.csv"},
+             "reference_predictions": "predictions_16seg.csv",
+             "binary_target": "0.95"},                     # chosen on validation (Phase 7.3)
     "accurate": {"run": "app_q2_mil_so400m", "split": "final", "segments": 8,
                  "calibration": "calibration_8seg.json", "operating_point": "0.80",
-                 "reference_predictions": "predictions_8seg.csv"},
+                 "reference_predictions": "predictions_8seg.csv",
+                 "binary_target": "0.95"},
 }
 
 

@@ -86,6 +86,16 @@ def build(mode: str, runs_dir: Path, root: Path, force: bool) -> Path:
         files["text_embeddings.pt"] = sha256_file(out / "text_embeddings.pt")
 
     op = spec["operating_point"]
+    binary = None
+    bpath = src / f"binary_{k}seg.json"
+    if spec.get("binary_target") and bpath.exists():
+        b = json.loads(bpath.read_text(encoding="utf-8"))
+        if abs(b["temperature"] - float(cal["temperature"])) > 1e-12 or b["segments"] != k:
+            raise ValueError(f"{bpath} was fitted with another temperature/segment count; refit it")
+        vp = b["val"]["points"][spec["binary_target"]]
+        binary = {"threshold": vp["threshold"], "target_recall": float(spec["binary_target"]),
+                  "fitted_on": "validation (out-of-fold, final protocol)", "file": bpath.name,
+                  "val": {k_: vp[k_] for k_ in ("recall", "false_alarm_rate", "precision")}}
     manifest = {
         "format": BUNDLE_FORMAT,
         "mode": mode,
@@ -112,7 +122,8 @@ def build(mode: str, runs_dir: Path, root: Path, force: bool) -> Path:
         "decision": ({"kind": "three_tier", "operating_point": op,
                       "thresholds": cal["operating_points"][op]["thresholds"]}
                      if op else {"kind": "top3_only"}),
-        "binary_threshold": None,                             # fitted on validation in Phase 7.3
+        "binary_threshold": binary["threshold"] if binary else None,
+        "binary": binary,                                     # Phase 7.3, inference/fit_binary.py
         "files": files,
     }
     (out / "manifest.json").write_text(json.dumps(manifest, indent=1), encoding="utf-8")
