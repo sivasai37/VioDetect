@@ -194,3 +194,12 @@ python -m training.v3.head.train_head --config training/v3/head/configs/study/p1
 python -m training.v3.head.report t2_textmil_siglip p1_textmil_person p2_textmil_siglip_person b4_mil_siglip p3_mil_siglip_person q2_mil_so400m p4_mil_so400m_person --subdir "fold*"
 python -m training.v3.head.report q2_mil_so400m p4_mil_so400m_person --subdir "fold*" --segments 8
 ```
+
+### Limit of the weak classes (2026-12-06)
+
+Step 4 (RWF-2000 / CCTV-Fights) is **not pursued**; see `v3_step4_datasets.md`. Both datasets need an access request. The weak classes are therefore limited by UCF-Crime itself:
+- Fighting, Assault, Abuse and Shooting each have **50 videos** in total.
+- An AR training fold has about 3/4 of them, minus the validation hold-out.
+- By comparison, Robbery and RoadAccidents have 150, and Burglary and Stealing 100.
+
+Neither person crops (b) nor a group → class head (d) moved Fighting or Assault beyond fold-to-fold noise. The app handles them through the three-tier output instead: when the model isn't sure it answers "uncertain" + top-3, or the Violence group, rather than a confident wrong class (Phase 5 e).
