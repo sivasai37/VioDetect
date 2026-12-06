@@ -224,8 +224,11 @@ MODELS = {"mil": TemporalMILHead, "linear": LinearProbe, "text_linear": TextInit
 TEXT_MODELS = ("text_linear", "text_mil")
 
 
-def build_model(model_cfg: dict, in_dim: int, num_classes: int, normal_index: int, layout=None) -> nn.Module:
+def build_model(model_cfg: dict, in_dim: int, num_classes: int, normal_index: int, layout=None,
+                text: Optional[dict] = None) -> nn.Module:
     """``layout``: [(backbone, dim), ...] in input order; needed by the text-initialised heads.
+    ``text``: text embeddings for the text heads; default = the cached file under head/text_embeddings
+    (the app passes the copy stored in its model bundle).
     ``hier: true`` wraps the head in a group -> class head (hier.py, Phase 5 d)."""
     cfg = dict(model_cfg)
     kind = cfg.pop("type")
@@ -238,9 +241,10 @@ def build_model(model_cfg: dict, in_dim: int, num_classes: int, normal_index: in
         from training.v3.head.text_prompts import load_text_embeddings
         if layout is None:
             raise ValueError(f"model type {kind} needs the feature layout")
-        tb = cfg.get("text_backbone", "siglip")
-        # Person crops (Phase 5 b) are encoded by the same SigLIP2-B model, so they share its text embeddings.
-        text = load_text_embeddings(BACKBONE_DIRS["siglip" if tb == "siglip_person" else tb])
+        if text is None:
+            tb = cfg.get("text_backbone", "siglip")
+            # Person crops (Phase 5 b) are encoded by the same SigLIP2-B model, so they share its text embeddings.
+            text = load_text_embeddings(BACKBONE_DIRS["siglip" if tb == "siglip_person" else tb])
         cfg.update(normal_index=normal_index, layout=layout, text=text)
     model = MODELS[kind](in_dim=in_dim, num_classes=num_classes, **cfg)
     if hier:
