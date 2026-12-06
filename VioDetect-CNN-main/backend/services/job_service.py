@@ -193,6 +193,7 @@ class JobQueue:
             if det_id is None:
                 raise RuntimeError("could not save the detection row")
             result["processing_s"] = round(time.time() - t0, 3)
+            result["filename"] = row["filename"]
             self._results[job_id] = result
             self._update(job_id, status="done", stage=None, progress=1.0, detection_id=det_id, finished_at=_now())
             logger.info(f"Job {job_id} done in {time.time() - t0:.1f}s (detection {det_id}).")

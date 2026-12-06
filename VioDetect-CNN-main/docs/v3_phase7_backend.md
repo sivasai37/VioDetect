@@ -151,3 +151,77 @@ python -m inference.make_bundles --force  # writes the threshold into the bundle
 - Happy path; failure path.
 - Three jobs: peak concurrency 1, FIFO order.
 - Restart recovery; result rebuilt from the DB.
+
+## 7.5 Routes, engine, alerts
+
+**Run (v3 environment, from `backend/`):** `venv-v3\Scripts\python app.py`.
+- TensorFlow is no longer imported. The old CNN files stay in `model/` and in `services/{model,prediction}_service.py`, unused.
+- The dev server runs without the reloader, so the models are never loaded twice.
+
+**Engine** (`services/v3_engine.py`, `V3Engine`)
+- **Fast mode** loads at start-up. **Accurate mode** loads on first use and then stays loaded.
+- Each load ends with a **warm-up pass** at the real batch shapes. Without it the first real job paid the GPU's first-call cost: the first fast job took 47.8 s, with 44 s spent in features; after the fix it took 11.3 s.
+- After every job the PyTorch cache is released (`empty_cache`), and so400m encodes 8 images per batch (SigLIP2-B: 16).
+- Only the job-queue worker calls the engine, so there is one GPU job at a time.
+
+**Endpoints**
+
+| route | behaviour |
+|---|---|
+| `POST /api/v3/analyze` | multipart `file` + `mode` (`fast` default \| `accurate`) → **202** `{job_id, status, position_in_queue, poll}` |
+| `GET /api/v3/jobs/<id>` | `{status, stage, progress, error, detection_id, position_in_queue, result}`; 404 for unknown ids |
+| `GET /api/v3/models` | loaded modes, model, segments, binary threshold, load/warm-up time, GPU memory, upload rules, measured time per video |
+| `POST /predict` | **fast mode** through the same queue, waits for it and returns the old 3 keys + `v3` (full answer) + `job_id`; 400 for unreadable videos, 504 + `job_id` after 30 min |
+| `POST /predict-frame` | **503** `{"error": "Live mode is being upgraded", ...}`. The frontend already catches non-OK responses here: it logs them and the webcam loop continues. |
+| `/history`, `/history/<id>` | rows now include the 8 v3 columns (`null` for old CNN rows) |
+| `/analytics` | adds `byMode` (old rows = `legacy_cnn`) and `byDecisionTier` |
+
+**Upload rules**
+- `.mp4 .avi .mov .mkv .webm .m4v .mpg .mpeg .wmv` are accepted. Anything else gets **415**, which lists the allowed types.
+- The limit is **500 MB** (`MAX_CONTENT_LENGTH`) → **413** JSON.
+- A file with an allowed extension that can't be decoded fails its job with "Could not read this video file" (400 on `/predict`).
+
+**Old response keys** (`legacy`, read by the current frontend)
+
+| mode | answer | Primary Prediction | Detected Category | Confidence Score |
+|---|---|---|---|---|
+| fast | p_anomalous ≥ 0.707 | Violent | **Suspicious activity** | p_anomalous |
+| fast | otherwise | Non-Violent | NormalVideos | 1 − p_anomalous |
+| accurate | class or group tier | Violent if p_anomalous ≥ 0.753 **or** the label isn't NormalVideos | class or group name | calibrated confidence |
+| accurate | uncertain | from p_anomalous | **Uncertain** | top-1 probability |
+
+The `detections` row always stores the **top-1 class** in `detected_category`, so analytics by category stays meaningful; the tier and group are in the new columns.
+
+**Alerts** (`v3_engine.alert_for`, run after the detection row is saved)
+- **fast:** `binary.violent` → "Suspicious activity". The gate is the validated threshold (0.707), not the settings threshold.
+- **accurate:** a class or group answer other than NormalVideos → that label. The settings `confidence_threshold` applies to its calibrated confidence.
+- **"uncertain" never alerts.**
+- `VIODETECT_ALERTS=0` turns alert sending off, e.g. for tests on real videos. `VIODETECT_DB_PATH` and `VIODETECT_UPLOAD_DIR` point the server at another database or upload folder.
+
+**Tests** (`training/v3/tests/test_phase7_api.py`, Flask test client, fake engine, tmp DB)
+- No TensorFlow import.
+- `/predict` returns the old format plus `v3` and saves the history row.
+- Full accurate job lifecycle; 404 for unknown jobs.
+- 400 / 415 / 413; `/predict-frame` 503.
+- An unreadable video gives 400; old rows still list.
+- Alert rules and the old response keys.
+- The full v3 suite passes: **85 tests**.
+
+**Real uploads through the HTTP API** (2026-12-06, port 5055)
+- Run on a **copy** of `database.db`, with `VIODETECT_ALERTS=0`. The live settings have email alerts on, and no email was sent. The live DB is unchanged: 39 rows, 0 jobs.
+- Both videos are from Anomaly_Test, so this is an integration check, not a new evaluation.
+
+| | `POST /predict` (fast), Fighting033 (36.8 s) | `POST /api/v3/analyze` mode=accurate, Robbery102 (60.9 s) |
+|---|---|---|
+| old keys | Violent / Suspicious activity / 0.99 | Violent / **Stealing** / 0.66 |
+| v3 answer | top3_only: Abuse 0.25, Arrest 0.23, Fighting 0.13; p_anomalous 0.987 | class tier **Stealing** 0.66 (wrong class, right group: Theft); p_anomalous 0.994 |
+| timeline peak | 35.7–36.8 s | 41.9–43.8 s |
+| server time | 47.8 s first job before the warm-up fix; **11.3 s** after it | 207 s on first use = so400m load + warm-up 110 s + features 93 s; **~95 s** once loaded |
+
+**GPU memory (MX450, 2,048 MiB)**
+- Fast mode only, after start-up: 197 MB allocated by PyTorch.
+- Both modes loaded: 1,029 MB allocated.
+- PyTorch's peak allocation during an accurate job: **1,232 MB** (1,389 MB before the batch-8 and empty-cache changes). Cache held after a job: 1,062 MB (before: 1,668 MB).
+- nvidia-smi (1 s samples) peaked at **1,916 MiB** in all three runs, before and after the change. The identical value suggests a Windows driver (WDDM) ceiling rather than the real need, so spilling into shared system memory cannot be ruled out; it would cost speed, not crash.
+- No run ran out of memory, and the accurate feature time stayed at 92–93 s.
+- **If more headroom is ever needed:** unload fast mode while an accurate job runs, or don't keep so400m resident between jobs. The second option costs ~2 min per accurate job.

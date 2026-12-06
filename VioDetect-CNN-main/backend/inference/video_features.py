@@ -43,7 +43,7 @@ def backbone_key(model_id: str) -> str:
 class SiglipVisionEncoder:
     """Vision tower only, at the pinned revision; fp16 on CUDA, fp32 on CPU."""
 
-    def __init__(self, model_id: str, revision: str, device: str = "cuda", batch_images: int = 16) -> None:
+    def __init__(self, model_id: str, revision: str, device: str = "cuda", batch_images: Optional[int] = None) -> None:
         from transformers import SiglipVisionModel
         self.key = backbone_key(model_id)
         cfg = bb.MODELS[self.key]
@@ -53,7 +53,8 @@ class SiglipVisionEncoder:
         self.image_size = cfg["image_size"]
         self.device = torch.device(device)
         self.dtype = torch.float16 if self.device.type == "cuda" else torch.float32
-        self.batch_images = batch_images
+        # 384 px (so400m): 8 images per GPU batch keeps the MX450 (2 GB) below ~1.9 GB in use (Phase 7.5)
+        self.batch_images = batch_images or (16 if self.image_size <= 224 else 8)
         t = time.time()
         self.model = SiglipVisionModel.from_pretrained(model_id, revision=revision, torch_dtype=self.dtype,
                                                        low_cpu_mem_usage=True).to(self.device).eval()
@@ -74,10 +75,11 @@ def _sync(device: torch.device) -> None:
 
 @torch.no_grad()
 def extract_segments(path: Path, encoder: SiglipVisionEncoder, segment_index: Sequence[int],
-                     chunk: int = 32) -> Dict[str, object]:
+                     chunk: int = 32, on_stage=None) -> Dict[str, object]:
     """Features of the given segment positions (of the 32-segment training layout) of one video.
 
-    Returns emb [k, D] float32 (fp16-rounded), plus num_frames, fps, segment_bounds [32, 2] and timings."""
+    Returns emb [k, D] float32 (fp16-rounded), plus num_frames, fps, segment_bounds [32, 2] and timings.
+    ``on_stage(stage, fraction)``: optional progress callback ("features" once decoding is done)."""
     t0 = time.time()
     n, fps = open_video(Path(path))
     s = cs.segment_clip_indices(n, fps)                                   # full layout, as in training
@@ -87,6 +89,8 @@ def extract_segments(path: Path, encoder: SiglipVisionEncoder, segment_index: Se
     frames, backend = read_frames(Path(path), unique)                     # uint8 [U, H, W, 3]
     rows = np.searchsorted(unique, idx.reshape(-1))
     t_decode = time.time() - t0
+    if on_stage is not None:
+        on_stage("features", 0.1)
 
     dev = encoder.device
     _sync(dev)

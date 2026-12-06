@@ -1,0 +1,179 @@
+"""
+v3_engine.py  (Phase 7.5)
+=========================
+The v3 analysis behind the job queue: video -> features (vision tower, fp16) -> head ensemble -> answer.
+
+* fast mode (t2, SigLIP2-B, 16 segments) is loaded at start-up; accurate mode (q2, so400m, 8 segments) is
+  loaded on first use and then stays loaded. Only the job-queue worker calls ``process``, so there is never
+  more than one analysis on the GPU.
+* The answer is ``HeadEnsemble.answer`` (docs/v3_phase7_backend.md 7.1/7.3) plus video info, timings and the
+  ``legacy`` block the current frontend reads (``Primary Prediction`` / ``Detected Category`` /
+  ``Confidence Score``).
+
+Legacy block (docs/v3_phase7_plan.md, decisions of 2026-12-06):
+  fast:     violent = p_anomalous >= threshold -> "Violent" / "Suspicious activity" / p_anomalous,
+            otherwise "Non-Violent" / "NormalVideos" / 1 - p_anomalous. No class claim.
+  accurate: class tier -> that class; group tier -> the group name; uncertain -> "Uncertain".
+            "Violent" if the binary rule fires or a non-Normal class/group answer is given.
+"""
+
+import threading
+import time
+from pathlib import Path
+from typing import Any, Callable, Dict, Optional, Sequence
+
+import torch
+
+from config import Config
+from inference.bundles import MODES
+from inference.heads import HeadEnsemble
+from inference.video_features import SiglipVisionEncoder, extract_segments
+from utils.logger import get_logger
+
+logger = get_logger(__name__)
+
+SUSPICIOUS = "Suspicious activity"
+NORMAL = "NormalVideos"
+
+
+def legacy_block(answer: Dict[str, Any]) -> Dict[str, Any]:
+    b = answer["binary"]
+    p_anom = float(b["p_anomalous"])
+    violent = bool(b["violent"])
+    d = answer["decision"]
+    if answer["mode"] == "fast":
+        if violent:
+            return {"Primary Prediction": "Violent", "Detected Category": SUSPICIOUS,
+                    "Confidence Score": round(p_anom, 2)}
+        return {"Primary Prediction": "Non-Violent", "Detected Category": NORMAL,
+                "Confidence Score": round(1 - p_anom, 2)}
+    if d["tier"] in ("class", "group"):
+        label, conf = d["label"], float(d["confidence"])
+        violent = violent or label != NORMAL
+    else:
+        label, conf = "Uncertain", float(answer["top3"][0]["p"])
+    return {"Primary Prediction": "Violent" if violent else "Non-Violent", "Detected Category": label,
+            "Confidence Score": round(conf, 2)}
+
+
+class V3Engine:
+    def __init__(self, device: Optional[str] = None, preload: Sequence[str] = ("fast",)) -> None:
+        dev = device or Config.V3_DEVICE
+        if dev == "cuda" and not torch.cuda.is_available():
+            logger.warning("CUDA not available; the v3 models run on CPU (much slower).")
+            dev = "cpu"
+        self.device = dev
+        self._models: Dict[str, Dict[str, Any]] = {}
+        self._lock = threading.Lock()
+        for mode in preload:
+            self.load(mode)
+
+    def load(self, mode: str) -> Dict[str, Any]:
+        if mode not in MODES:
+            raise ValueError(f"unknown mode {mode!r}")
+        with self._lock:
+            if mode not in self._models:
+                t = time.time()
+                ens = HeadEnsemble.for_mode(mode, device=self.device)
+                (_, contract), = ens.manifest["feature_contract"].items()
+                enc = SiglipVisionEncoder(contract["model_id"], contract["model_revision"], device=self.device)
+                t_w = time.time()
+                self._warm_up(ens, enc)
+                self._models[mode] = {"ens": ens, "enc": enc, "load_s": round(time.time() - t, 1),
+                                      "warmup_s": round(time.time() - t_w, 1)}
+                logger.info(f"v3 {mode} mode loaded in {time.time() - t:.1f}s ({contract['model_id']}); "
+                            f"GPU memory {self.gpu_memory()}")
+            return self._models[mode]
+
+    @staticmethod
+    @torch.no_grad()
+    def _warm_up(ens: HeadEnsemble, enc: SiglipVisionEncoder) -> None:
+        """One dummy pass at the real batch shapes, so the first upload does not pay the GPU's first-call
+        cost (measured 2026-12-06: first fast job 44 s of feature time vs ~10 s afterwards)."""
+        n = len(ens.manifest["segment_index"]) * 4                    # 4 frames per segment
+        x = torch.zeros(min(n, 32), 3, enc.image_size, enc.image_size, device=enc.device, dtype=enc.dtype)
+        enc.encode(x)
+        ens.predict(torch.zeros(1, ens.manifest["segments"], ens.manifest["in_dim"]))
+        if enc.device.type == "cuda":
+            torch.cuda.synchronize()
+
+    def gpu_memory(self) -> Optional[Dict[str, int]]:
+        if self.device != "cuda":
+            return None
+        free, total = torch.cuda.mem_get_info()
+        return {"allocated_mb": round(torch.cuda.memory_allocated() / 2**20),
+                "peak_allocated_mb": round(torch.cuda.max_memory_allocated() / 2**20),
+                "reserved_mb": round(torch.cuda.memory_reserved() / 2**20),
+                "device_used_mb": round((total - free) / 2**20), "device_total_mb": round(total / 2**20)}
+
+    def process(self, path: Path, mode: str, progress: Callable[[str, float], None]) -> Dict[str, Any]:
+        t0 = time.time()
+        progress("decode", 0.0)
+        try:
+            return self._process(path, mode, progress, t0)
+        finally:
+            if self.device == "cuda":
+                torch.cuda.empty_cache()           # hand cached blocks back: 2 GB GPU shared by both modes
+
+    def _process(self, path: Path, mode: str, progress: Callable[[str, float], None], t0: float) -> Dict[str, Any]:
+        m = self.load(mode)
+        ens, enc = m["ens"], m["enc"]
+        try:
+            f = extract_segments(Path(path), enc, ens.manifest["segment_index"], on_stage=progress)
+        except Exception as exc:  # noqa: BLE001 -- unreadable upload
+            raise ValueError(f"Could not read this video file ({type(exc).__name__}: {exc})") from exc
+        progress("head", 0.95)
+        t1 = time.time()
+        pred = ens.predict(f["emb"][None])
+        answer = ens.answer(pred, 0, segment_bounds=f["segment_bounds"], fps=f["fps"])
+        t_head = time.time() - t1
+        answer["video"] = {"duration_s": round(f["num_frames"] / f["fps"], 2) if f["fps"] else None,
+                           "fps": f["fps"], "frames": f["num_frames"]}
+        answer["timing_s"] = {"decode": round(f["timing_s"]["decode"], 2), "features": round(f["timing_s"]["encode"], 2),
+                              "head": round(t_head, 3), "total": round(time.time() - t0, 2)}
+        answer["legacy"] = legacy_block(answer)
+        return answer
+
+    def status(self) -> Dict[str, Any]:
+        out = {"device": self.device, "gpu_memory": self.gpu_memory(), "modes": {}}
+        for mode in MODES:
+            entry = {"loaded": mode in self._models}
+            if mode in self._models:
+                man = self._models[mode]["ens"].manifest
+                entry.update({"model": man["name"], "backbones": list(man["feature_contract"]),
+                              "segments": man["segments"], "decision": man["decision"]["kind"],
+                              "binary_threshold": man["binary_threshold"], "load_s": self._models[mode]["load_s"],
+                              "warmup_s": self._models[mode]["warmup_s"]})
+            out["modes"][mode] = entry
+        return out
+
+
+def alert_for(result: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """Which alert (if any) an answer raises (docs/v3_phase7_plan.md §4, decisions of 2026-12-06).
+
+    fast:     binary.violent (p_anomalous >= validated threshold) -> "Suspicious activity"; gate = that threshold.
+    accurate: class or group answer other than NormalVideos -> that label with its calibrated confidence;
+              the user's settings threshold applies. "uncertain" never alerts."""
+    if result["mode"] == "fast":
+        if result["binary"]["violent"]:
+            return {"category": SUSPICIOUS, "confidence": float(result["binary"]["p_anomalous"]),
+                    "respect_settings_threshold": False}
+        return None
+    d = result["decision"]
+    if d["tier"] in ("class", "group") and d["label"] != NORMAL:
+        return {"category": d["label"], "confidence": float(d["confidence"]), "respect_settings_threshold": True}
+    return None
+
+
+def on_job_done(job_id: str, result: Dict[str, Any], detection_id: int) -> None:
+    """JobQueue hook: send alerts for a finished analysis."""
+    a = alert_for(result)
+    if a is None:
+        return
+    if not Config.ALERTS_ENABLED:
+        logger.info(f"Alert for job {job_id} not sent (VIODETECT_ALERTS=0): {a['category']} {a['confidence']:.2f}")
+        return
+    from services.notification_service import NotificationService
+    NotificationService.trigger_alerts(filename=result.get("filename", job_id), primary_prediction="Violent",
+                                       detected_category=a["category"], confidence_score=a["confidence"],
+                                       respect_settings_threshold=a["respect_settings_threshold"])

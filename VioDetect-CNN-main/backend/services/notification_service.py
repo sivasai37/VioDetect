@@ -15,7 +15,8 @@ logger = get_logger(__name__)
 
 class NotificationService:
     @classmethod
-    def trigger_alerts(cls, filename: str, primary_prediction: str, detected_category: str, confidence_score: float) -> None:
+    def trigger_alerts(cls, filename: str, primary_prediction: str, detected_category: str, confidence_score: float,
+                       respect_settings_threshold: bool = True) -> None:
         """
         Asynchronously triggers email and/or Telegram notification alerts 
         based on active settings and thresholds.
@@ -23,13 +24,14 @@ class NotificationService:
         # Run in a background thread to prevent blocking the prediction REST API response.
         thread = threading.Thread(
             target=cls._process_alerts,
-            args=(filename, primary_prediction, detected_category, confidence_score)
+            args=(filename, primary_prediction, detected_category, confidence_score, respect_settings_threshold)
         )
         thread.daemon = True
         thread.start()
 
     @classmethod
-    def _process_alerts(cls, filename: str, primary_prediction: str, detected_category: str, confidence_score: float) -> None:
+    def _process_alerts(cls, filename: str, primary_prediction: str, detected_category: str, confidence_score: float,
+                        respect_settings_threshold: bool = True) -> None:
         logger.info(f"[DEBUG ALERT] Prediction received - File: {filename}, Primary: {primary_prediction}, Category: {detected_category}, Confidence: {confidence_score:.4f}")
         
         if primary_prediction != "Violent":
@@ -62,7 +64,8 @@ class NotificationService:
             logger.info(f"[DEBUG ALERT] Settings Loaded - Email: {email_enabled} (to: {email_receiver}), Telegram: {telegram_enabled} (chat: {telegram_chat_id}), Browser: {browser_enabled}, Threshold: {threshold:.4f}")
 
             # Check if prediction confidence meets threshold
-            if confidence_score < threshold:
+            # v3 fast mode is gated by its validated binary threshold instead (respect_settings_threshold=False)
+            if respect_settings_threshold and confidence_score < threshold:
                 logger.info(f"[DEBUG ALERT] Confidence score {confidence_score:.4f} is below threshold {threshold:.4f}. Alerts skipped.")
                 return
 

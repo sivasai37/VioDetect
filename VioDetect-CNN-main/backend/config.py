@@ -9,12 +9,14 @@ class Config:
     # Path Configurations
     BASE_DIR = os.path.dirname(os.path.abspath(__file__))
     MODEL_PATH = os.path.join(BASE_DIR, 'model', 'best_cnn_model.h5')
-    DB_PATH = os.path.join(BASE_DIR, 'database.db')
+    DB_PATH = os.environ.get('VIODETECT_DB_PATH', os.path.join(BASE_DIR, 'database.db'))
 
     # v3 app (Phase 7): uploads go to D: (never C:), one GPU job at a time
     UPLOAD_DIR = os.environ.get('VIODETECT_UPLOAD_DIR', r'D:\kiran\.tmp\uploads')
     MAX_UPLOAD_MB = int(os.environ.get('VIODETECT_MAX_UPLOAD_MB', 500))
     V3_DEVICE = os.environ.get('VIODETECT_DEVICE', 'cuda')
+    # Set VIODETECT_ALERTS=0 to run without sending email/Telegram alerts (e.g. tests on real videos)
+    ALERTS_ENABLED = os.environ.get('VIODETECT_ALERTS', '1').lower() in ('1', 'true', 'yes')
 
     # Inference Settings
     NUM_CLASSES = 14

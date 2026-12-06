@@ -56,13 +56,24 @@ def db(tmp_path):
     return str(p)
 
 
+def _pre_v3_db():
+    """The live DB as it was before the v3 migration: the oldest backup, else the live file if not migrated yet."""
+    backups = sorted(BACKEND.glob("database.db.bak-*"))
+    if backups:
+        return backups[0]
+    if LIVE_DB.exists():
+        with sqlite3.connect(LIVE_DB) as c:
+            if "mode" not in {r[1] for r in c.execute("PRAGMA table_info(detections)")}:
+                return LIVE_DB
+    pytest.skip("no pre-migration copy of the live database")
+
+
 def test_migration_on_copy_of_live_db_keeps_rows_and_backs_up(tmp_path):
-    if not LIVE_DB.exists():
-        pytest.skip("no live database.db")
+    src = _pre_v3_db()
     copy = tmp_path / "database.db"
-    shutil.copy2(LIVE_DB, copy)
+    shutil.copy2(src, copy)
     original = tmp_path / "original.db"
-    shutil.copy2(LIVE_DB, original)
+    shutil.copy2(src, original)
     before = _rows(copy)
 
     info = migrate_v3(str(copy))

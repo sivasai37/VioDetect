@@ -118,6 +118,16 @@ class AnalyticsService:
                         for row in recent_rows
                     ]
 
+                    # 7. v3 (Phase 7): analyses per mode and per decision tier (old CNN rows: mode NULL)
+                    cursor.execute("PRAGMA table_info(detections)")
+                    if "mode" in {r[1] for r in cursor.fetchall()}:
+                        cursor.execute("SELECT COALESCE(mode, 'legacy_cnn') AS m, COUNT(*) AS count "
+                                       "FROM detections GROUP BY m")
+                        stats["byMode"] = {r['m']: r['count'] for r in cursor.fetchall()}
+                        cursor.execute("SELECT decision_tier, COUNT(*) AS count FROM detections "
+                                       "WHERE decision_tier IS NOT NULL GROUP BY decision_tier")
+                        stats["byDecisionTier"] = {r['decision_tier']: r['count'] for r in cursor.fetchall()}
+
         except sqlite3.Error as e:
             logger.error(f"SQLite error calculating dashboard stats: {e}", exc_info=True)
             # Re-raise to let routes handle properly

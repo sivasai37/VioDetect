@@ -50,6 +50,12 @@ class HistoryService:
             return None
 
     @staticmethod
+    def _to_detection(row: sqlite3.Row) -> Detection:
+        """Old and v3 rows alike: the v3 columns are None for rows written by the old app."""
+        keys = set(row.keys())
+        return Detection(**{f: row[f] for f in Detection.__dataclass_fields__ if f in keys})
+
+    @staticmethod
     def get_all_detections() -> List[Dict[str, Any]]:
         """
         Retrieves all logged predictions sorted by timestamp descending.
@@ -57,7 +63,7 @@ class HistoryService:
         Returns:
             List[Dict[str, Any]]: List of serialized Detection objects.
         """
-        query = "SELECT id, filename, primary_prediction, detected_category, confidence_score, timestamp FROM detections ORDER BY timestamp DESC"
+        query = "SELECT * FROM detections ORDER BY timestamp DESC"
         results: List[Dict[str, Any]] = []
         try:
             with get_db_connection() as conn:
@@ -65,14 +71,7 @@ class HistoryService:
                 cursor.execute(query)
                 rows = cursor.fetchall()
                 for row in rows:
-                    detection = Detection(
-                        id=row['id'],
-                        filename=row['filename'],
-                        primary_prediction=row['primary_prediction'],
-                        detected_category=row['detected_category'],
-                        confidence_score=row['confidence_score'],
-                        timestamp=row['timestamp']
-                    )
+                    detection = HistoryService._to_detection(row)
                     results.append(detection.to_dict())
         except sqlite3.Error as db_err:
             logger.error(f"Failed to query detections history from SQLite: {db_err}", exc_info=True)
@@ -89,21 +88,14 @@ class HistoryService:
         Returns:
             Optional[Dict[str, Any]]: Serialized Detection dictionary if found, else None.
         """
-        query = "SELECT id, filename, primary_prediction, detected_category, confidence_score, timestamp FROM detections WHERE id = ?"
+        query = "SELECT * FROM detections WHERE id = ?"
         try:
             with get_db_connection() as conn:
                 cursor = conn.cursor()
                 cursor.execute(query, (detection_id,))
                 row = cursor.fetchone()
                 if row:
-                    detection = Detection(
-                        id=row['id'],
-                        filename=row['filename'],
-                        primary_prediction=row['primary_prediction'],
-                        detected_category=row['detected_category'],
-                        confidence_score=row['confidence_score'],
-                        timestamp=row['timestamp']
-                    )
+                    detection = HistoryService._to_detection(row)
                     return detection.to_dict()
         except sqlite3.Error as db_err:
             logger.error(f"Failed to query detection by ID {detection_id}: {db_err}", exc_info=True)
