@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useSystemStatus } from "@/hooks/useConsole";
-import { channelBadges, fmtThreshold, formatLocal, queueText, thresholdFor, zoneName, type Tone } from "@/lib/console";
+import { accurateState, channelBadges, fmtThreshold, gpuText, formatLocal, queueText, thresholdFor, zoneName, type Tone } from "@/lib/console";
 import type { Mode, SystemStatus } from "@/types/console";
 
 const TONE: Record<Tone, string> = { ok: "text-cc-green", warn: "text-cc-amber", off: "text-cc-dim" };
@@ -23,6 +23,14 @@ function ModeBadge({ s, mode }: { s: SystemStatus; mode: Mode }) {
   const m = s.modes[mode];
   const name = mode === "fast" ? "FAST" : "ACCURATE";
   const thr = `flags at p ≥ ${fmtThreshold(thresholdFor(s, mode))}`;
+  if (mode === "accurate") {
+    const a = accurateState(m);
+    return (
+      <span className={m?.loaded ? "text-cc-green" : "text-cc-dim"} title={a.title ? `${thr}. ${a.title}` : thr} data-testid="accurate-badge">
+        {m?.loaded ? "●" : "○"} {a.badge}
+      </span>
+    );
+  }
   if (m?.loaded)
     return (
       <span className="text-cc-green" title={thr}>
@@ -31,7 +39,7 @@ function ModeBadge({ s, mode }: { s: SystemStatus; mode: Mode }) {
     );
   return (
     <span className="text-cc-dim" title={thr}>
-      ○ {name} {mode === "accurate" ? "loads on first use" : "not loaded"}
+      ○ {name} not loaded
     </span>
   );
 }
@@ -70,10 +78,9 @@ export function StatusBar() {
           </div>
           <div data-testid="gpu">
             {s.gpu ? (
-              <>
-                GPU <span className="text-cc-hi">{s.gpu.used_mb.toLocaleString("en-US")}</span> /{" "}
-                {s.gpu.total_mb.toLocaleString("en-US")} MB
-              </>
+              <span title="models = memory held by the loaded models; GPU = the whole card, incl. the CUDA runtime">
+                {gpuText(s.gpu)}
+              </span>
             ) : (
               <>DEVICE <span className="text-cc-hi">{(s.device || "cpu").toUpperCase()}</span></>
             )}

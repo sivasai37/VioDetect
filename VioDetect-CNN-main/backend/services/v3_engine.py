@@ -4,8 +4,11 @@ v3_engine.py  (Phase 7.5)
 The v3 analysis behind the job queue: video -> features (vision tower, fp16) -> head ensemble -> answer.
 
 * fast mode (t2, SigLIP2-B, 16 segments) is loaded at start-up; accurate mode (q2, so400m, 8 segments) is
-  loaded on first use and then stays loaded. Only the job-queue worker calls ``process``, so there is never
-  more than one analysis on the GPU.
+  loaded on first use. Only the job-queue worker calls ``process``, so there is never more than one analysis
+  on the GPU.
+* Phase 8.5: accurate mode is unloaded again after ``idle_min`` minutes without an accurate job
+  (``unload_idle``, called by the job-queue worker between jobs; env VIODETECT_ACCURATE_IDLE_MIN, 0 = never).
+  Measured: it frees 832 MB of the MX450's 2,048 MB; the next accurate job loads it again (docs, 8.5).
 * The answer is ``HeadEnsemble.answer`` (docs/v3_phase7_backend.md 7.1/7.3) plus video info, timings and the
   ``legacy`` block the current frontend reads (``Primary Prediction`` / ``Detected Category`` /
   ``Confidence Score``).
@@ -17,6 +20,7 @@ Legacy block (docs/v3_phase7_plan.md, decisions of 2026-12-06):
             "Violent" if the binary rule fires or a non-Normal class/group answer is given.
 """
 
+import gc
 import threading
 import time
 from pathlib import Path
@@ -57,7 +61,10 @@ def legacy_block(answer: Dict[str, Any]) -> Dict[str, Any]:
 
 
 class V3Engine:
-    def __init__(self, device: Optional[str] = None, preload: Sequence[str] = ("fast",)) -> None:
+    UNLOADABLE = ("accurate",)                 # fast stays loaded: 197 MB, and every upload uses it
+
+    def __init__(self, device: Optional[str] = None, preload: Sequence[str] = ("fast",),
+                 idle_min: Optional[float] = None, clock: Callable[[], float] = time.monotonic) -> None:
         dev = device or Config.V3_DEVICE
         if dev == "cuda" and not torch.cuda.is_available():
             logger.warning("CUDA not available; the v3 models run on CPU (much slower).")
@@ -65,6 +72,10 @@ class V3Engine:
         self.device = dev
         self._models: Dict[str, Dict[str, Any]] = {}
         self._lock = threading.Lock()
+        self.idle_min = Config.ACCURATE_IDLE_MIN if idle_min is None else float(idle_min)
+        self._clock = clock
+        self._last_used: Dict[str, float] = {}
+        self._unloaded_idle: Dict[str, str] = {}   # mode -> local time it was unloaded (status bar)
         for mode in preload:
             self.load(mode)
 
@@ -81,6 +92,8 @@ class V3Engine:
                 self._warm_up(ens, enc)
                 self._models[mode] = {"ens": ens, "enc": enc, "load_s": round(time.time() - t, 1),
                                       "warmup_s": round(time.time() - t_w, 1)}
+                self._last_used[mode] = self._clock()
+                self._unloaded_idle.pop(mode, None)
                 logger.info(f"v3 {mode} mode loaded in {time.time() - t:.1f}s ({contract['model_id']}); "
                             f"GPU memory {self.gpu_memory()}")
             return self._models[mode]
@@ -106,14 +119,54 @@ class V3Engine:
                 "reserved_mb": round(torch.cuda.memory_reserved() / 2**20),
                 "device_used_mb": round((total - free) / 2**20), "device_total_mb": round(total / 2**20)}
 
+    def idle_unload_info(self, mode: str) -> Dict[str, Any]:
+        """Status-bar fields for an unloadable mode."""
+        if mode not in self.UNLOADABLE:
+            return {}
+        out: Dict[str, Any] = {"idle_unload_min": self.idle_min}
+        if mode in self._unloaded_idle:
+            out["unloaded_at"] = self._unloaded_idle[mode]
+        if mode in self._models and self.idle_min > 0:
+            left = self.idle_min * 60 - (self._clock() - self._last_used.get(mode, self._clock()))
+            out["unload_in_s"] = max(0, round(left))
+        return out
+
     def process(self, path: Path, mode: str, progress: Callable[[str, float], None]) -> Dict[str, Any]:
         t0 = time.time()
         progress("decode", 0.0)
         try:
             return self._process(path, mode, progress, t0)
         finally:
+            self._last_used[mode] = self._clock()
             if self.device == "cuda":
                 torch.cuda.empty_cache()           # hand cached blocks back: 2 GB GPU shared by both modes
+
+    def unload(self, mode: str, reason: str = "manual") -> bool:
+        """Drop a mode's models and give the GPU memory back. Only call between jobs (the queue worker does)."""
+        with self._lock:
+            m = self._models.pop(mode, None)
+            if m is None:
+                return False
+            del m
+            gc.collect()
+            if self.device == "cuda":
+                torch.cuda.empty_cache()
+            self._unloaded_idle[mode] = time.strftime("%Y-%m-%d %H:%M:%S")
+        logger.info(f"v3 {mode} mode unloaded ({reason}); GPU memory {self.gpu_memory()}")
+        return True
+
+    def unload_idle(self) -> list:
+        """Unload accurate mode when it has not been used for ``idle_min`` minutes (0 = never).
+        Called by the job-queue worker only while no job is running or waiting."""
+        if self.idle_min <= 0:
+            return []
+        now = self._clock()
+        done = []
+        for mode in self.UNLOADABLE:
+            if mode in self._models and now - self._last_used.get(mode, now) >= self.idle_min * 60:
+                if self.unload(mode, reason=f"idle {self.idle_min:g} min"):
+                    done.append(mode)
+        return done
 
     def _process(self, path: Path, mode: str, progress: Callable[[str, float], None], t0: float) -> Dict[str, Any]:
         cold = mode not in self._models           # this job pays the model load (accurate on first use)
@@ -146,7 +199,7 @@ class V3Engine:
     def status(self) -> Dict[str, Any]:
         out = {"device": self.device, "gpu_memory": self.gpu_memory(), "modes": {}}
         for mode in MODES:
-            entry = {"loaded": mode in self._models}
+            entry = {"loaded": mode in self._models, **self.idle_unload_info(mode)}
             if mode in self._models:
                 man = self._models[mode]["ens"].manifest
                 entry.update({"model": man["name"], "backbones": list(man["feature_contract"]),

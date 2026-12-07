@@ -46,7 +46,8 @@ def create_app(engine=None, db_path=None, upload_dir=None) -> Flask:
         engine = V3Engine(preload=("fast",))
     from services.job_service import JobQueue
     from services.v3_engine import on_job_done
-    queue = JobQueue(engine.process, db_path=db_path, upload_dir=upload_dir, on_done=on_job_done)
+    queue = JobQueue(engine.process, db_path=db_path, upload_dir=upload_dir, on_done=on_job_done,
+                     on_idle=getattr(engine, "unload_idle", None))
     app.extensions["viodetect_v3"] = {"engine": engine, "queue": queue}
 
     init_routes(app)

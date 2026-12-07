@@ -123,3 +123,30 @@ export function queueText(s: SystemStatus): string {
   if (queued) parts.push(`${queued} waiting`);
   return parts.join(" · ");
 }
+
+// ---------------------------------------------------------------------------------------------- GPU (8.5)
+const mb = (n: number) => n.toLocaleString("en-US");
+
+/** "models 1,029 MB · GPU 2,048 / 2,048 MB": model memory beside the whole card, so a full card isn't read as a leak. */
+export function gpuText(gpu: SystemStatus["gpu"]): string | null {
+  if (!gpu) return null;
+  const card = `GPU ${mb(gpu.used_mb)} / ${mb(gpu.total_mb)} MB`;
+  return gpu.models_mb != null ? `models ${mb(gpu.models_mb)} MB · ${card}` : card;
+}
+
+/** Accurate-mode badge text and the Analyze Footage note, from its idle-unload state. */
+export function accurateState(m: SystemStatus["modes"]["accurate"]): { badge: string; note: string | null; title: string } {
+  const idle = m?.idle_unload_min;
+  const rule = idle == null ? "" : idle > 0 ? `Unloads after ${idle} min without an accurate job.` : "Never unloaded (idle unload off).";
+  if (m?.loaded) {
+    const left = m.unload_in_s != null && idle ? ` · idle unload in ${Math.max(1, Math.ceil(m.unload_in_s / 60))} min` : "";
+    return { badge: `ACCURATE loaded${left}`, note: null, title: rule };
+  }
+  if (m?.unloaded_at)
+    return {
+      badge: "ACCURATE unloaded (idle) · next run loads it first",
+      note: `Unloaded after ${idle} min idle to free GPU memory: the next accurate run loads the model again first.`,
+      title: `${rule} Unloaded at ${m.unloaded_at}.`,
+    };
+  return { badge: "ACCURATE loads on first use", note: "Not loaded yet: the next accurate run also loads the model.", title: rule };
+}

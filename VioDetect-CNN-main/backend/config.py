@@ -15,6 +15,8 @@ class Config:
     UPLOAD_DIR = os.environ.get('VIODETECT_UPLOAD_DIR', r'D:\kiran\.tmp\uploads')
     MAX_UPLOAD_MB = int(os.environ.get('VIODETECT_MAX_UPLOAD_MB', 500))
     V3_DEVICE = os.environ.get('VIODETECT_DEVICE', 'cuda')
+    # Phase 8.5: unload accurate mode (832 MB on the 2 GB MX450) after this many idle minutes; 0 = never
+    ACCURATE_IDLE_MIN = float(os.environ.get('VIODETECT_ACCURATE_IDLE_MIN', 10))
     # Set VIODETECT_ALERTS=0 to run without sending email/Telegram alerts (e.g. tests on real videos)
     ALERTS_ENABLED = os.environ.get('VIODETECT_ALERTS', '1').lower() in ('1', 'true', 'yes')
     ALERT_COOLDOWN_S = float(os.environ.get('VIODETECT_ALERT_COOLDOWN_S', 60))   # per source

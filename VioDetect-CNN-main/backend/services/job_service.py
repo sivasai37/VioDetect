@@ -80,8 +80,13 @@ def _now() -> str:
 class JobQueue:
     def __init__(self, processor: Processor, db_path: Optional[str] = None, upload_dir: Optional[str] = None,
                  on_done: Optional[Callable[[str, Dict[str, Any], int], None]] = None, start: bool = True,
-                 snapshot_dir: Optional[str] = None) -> None:
+                 snapshot_dir: Optional[str] = None, on_idle: Optional[Callable[[], Any]] = None,
+                 idle_poll_s: float = 30.0) -> None:
         self.processor = processor
+        # Phase 8.5: called by the worker between jobs, only when no job is waiting (e.g. engine.unload_idle).
+        # It runs with the queue lock held, so no job can be queued while it works.
+        self.on_idle = on_idle
+        self.idle_poll_s = idle_poll_s
         self.db_path = db_path
         self.upload_dir = Path(upload_dir or Config.UPLOAD_DIR)
         self.upload_dir.mkdir(parents=True, exist_ok=True)
@@ -209,9 +214,24 @@ class JobQueue:
         return job
 
     # ------------------------------------------------------------------ worker
+    def _idle(self) -> None:
+        if self.on_idle is None:
+            return
+        with self._lock:
+            if self._pending or not self._q.empty():
+                return
+            try:
+                self.on_idle()
+            except Exception:  # noqa: BLE001 -- an unload failure must not stop the worker
+                logger.error("on_idle hook failed", exc_info=True)
+
     def _worker(self) -> None:
         while True:
-            job_id = self._q.get()
+            try:
+                job_id = self._q.get(timeout=self.idle_poll_s if self.on_idle else None)
+            except queue.Empty:
+                self._idle()
+                continue
             if job_id is None:
                 return
             with self._lock:

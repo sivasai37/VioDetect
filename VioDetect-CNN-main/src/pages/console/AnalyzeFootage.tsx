@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { PageTitle } from "@/components/console/ConsoleLayout";
 import { useAnalysisJob, useSystemStatus, useTiming } from "@/hooks/useConsole";
-import { MODE_LABEL, fmtThreshold, formatClock, modeTestSummary, pct, thresholdFor } from "@/lib/console";
+import { MODE_LABEL, accurateState, fmtThreshold, formatClock, modeTestSummary, pct, thresholdFor } from "@/lib/console";
 import { parseLocal } from "@/lib/incident";
 import type { JobSummary, Mode, SystemStatus, TimingStats } from "@/types/console";
 
@@ -50,7 +50,7 @@ function ModeCard({ mode, checked, onPick, status, timing, disabled }: {
   disabled: boolean;
 }) {
   const test = modeTestSummary(mode);
-  const notLoaded = mode === "accurate" && status && !status.modes.accurate?.loaded;
+  const loadNote = mode === "accurate" && status ? accurateState(status.modes.accurate).note : null;
   return (
     <label
       className={`block px-4 py-3.5 rounded-lg border cursor-pointer has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-cc-accent ${
@@ -84,7 +84,7 @@ function ModeCard({ mode, checked, onPick, status, timing, disabled }: {
             {line}
           </span>
         ))}
-        {notLoaded && <span className="block text-cc-amber">Not loaded yet: the next accurate run also loads the model.</span>}
+        {loadNote && <span className="block text-cc-amber">{loadNote}</span>}
       </span>
     </label>
   );

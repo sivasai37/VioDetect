@@ -6,6 +6,9 @@ export type DecisionTier = "class" | "group" | "uncertain" | "top3_only";
 
 export interface ModeStatus {
   loaded: boolean;
+  idle_unload_min?: number; // accurate only (8.5): unloaded after this many idle minutes, 0 = never
+  unload_in_s?: number; // accurate, while loaded: seconds until the idle unload
+  unloaded_at?: string; // accurate: local server time it was unloaded for being idle
   model?: string;
   segments?: number;
   decision?: string;
@@ -35,7 +38,8 @@ export interface SystemStatus {
   online: boolean;
   server_time_utc: string;
   device: string;
-  gpu: { used_mb: number; total_mb: number } | null;
+  /** used_mb = whole card (CUDA runtime + libraries + models); models_mb = model memory only (8.5). */
+  gpu: { used_mb: number; total_mb: number; models_mb?: number | null } | null;
   modes: Partial<Record<Mode, ModeStatus>>;
   queue: { queued: number; running: RunningJob | null };
   alerts: {

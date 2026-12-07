@@ -150,7 +150,7 @@
   - Every page was checked in tests for: one h1, the skip link, alt text on images, and names on buttons.
 - **Tests:** `src/test/phase85.test.tsx`.
 
-**8.5 GPU memory (item 7): measured, plan only, not built**
+**8.5 GPU memory (item 7): measured, then plan A built (go 2026-12-08)**
 
 Run 2026-12-07 21:13–21:33 (`backend/inference/gpu_memory_check.py`, output `training/v3/logs/p85_gpu_memory.json`). MX450, 2,048 MB. Video: `Normal_Videos_003_x264.mp4`. No database. The frontend tests and build were running on the CPU at the same time, so the **load times are inflated**; the memory numbers are not affected.
 
@@ -169,7 +169,7 @@ Run 2026-12-07 21:13–21:33 (`backend/inference/gpu_memory_check.py`, output `t
 - Having both loaded did not slow fast mode on this run (14.1 s with accurate loaded vs 15.6 s alone, one run each).
 - **Cost of unloading:** the next accurate job loads the model again. That took 30.5 s on an idle machine (7.2) and 113–142 s here, while the CPU was busy.
 
-**Proposal (wait for go):**
+**Options considered** (A chosen by the user on 2026-12-08, with the status-bar text):
 - **A (recommended), idle unload:**
   - After the last accurate job, a timer unloads accurate mode after **N minutes idle**: default 10, env `VIODETECT_ACCURATE_IDLE_MIN`, 0 = never.
   - It never unloads while an accurate job is running or queued. It unloads under the engine lock, between jobs of the single worker.
@@ -178,30 +178,53 @@ Run 2026-12-07 21:13–21:33 (`backend/inference/gpu_memory_check.py`, output `t
 - **B, unload after every accurate job:** frees memory soonest, but every accurate run pays the load.
 - **C, manual "Unload accurate" button:** `POST /api/v3/models/accurate/unload`, refused while a job runs. Can be added to A.
 - **Also:** the status bar should show the model memory beside the card total, e.g. "models 1,029 MB · GPU 2,048 / 2,048 MB", so a full card isn't mistaken for a leak.
-- **Tests (when built):**
-  - fake engine + fake clock: unloads after N idle minutes; not while a job runs or waits; the next job is marked cold; `0` disables it;
-  - `/api/v3/status` shows `loaded: false`.
+
+**Built (plan A):**
+- `Config.ACCURATE_IDLE_MIN`: env `VIODETECT_ACCURATE_IDLE_MIN`, default 10, 0 = never.
+- `V3Engine`:
+  - `process` records when each mode was last used;
+  - `unload_idle()` unloads accurate (del + gc + `empty_cache`) once it has been unused for N minutes;
+  - `unload(mode)` does the work; fast is never unloaded;
+  - the next accurate job loads the model again and is recorded as cold ("incl. model load"), as before.
+- `JobQueue(on_idle=engine.unload_idle)`:
+  - the single worker wakes every 30 s when no job is queued and calls the hook;
+  - it skips the hook when a job is pending;
+  - it holds the queue lock during the hook, so no job can be queued while it unloads;
+  - jobs and the unload run on the same thread, so an unload can never overlap a job.
+- `/api/v3/status`:
+  - `gpu.models_mb` (torch allocations) beside `used_mb` / `total_mb` (whole card);
+  - for accurate: `idle_unload_min`, `unload_in_s` while loaded, `unloaded_at` after an idle unload.
+- **Console:**
+  - The status bar reads "models X MB · GPU Y / 2,048 MB".
+  - The accurate badge reads "ACCURATE loaded · idle unload in N min", or "ACCURATE unloaded (idle) · next run loads it first".
+  - Analyze Footage's accurate card warns that the next run loads the model again.
+- **Tests:** `backend/training/v3/tests/test_phase85_gpu.py` (fake clock and models, no GPU) and `src/test/gpu-idle.test.tsx`.
 
 ## Out-of-domain testing (2026-12-06/07)
 
 The user ran their own videos from the internet through the console (live database, rows read read-only on 2026-12-07). These clips aren't from UCF-Crime: different cameras, resolution, editing and subjects.
 
-| row | file | mode | stored answer | top-3 | length | processing |
+| row | file (content, from the user) | mode | stored answer | top-3 | length | processing |
 |---|---|---|---|---|---|---|
-| SRC-0055 | videoplayback_6.mp4 | fast | Violent, p 0.98 | Explosion 32%, RoadAccidents 19%, Robbery 10% | 16.8 s | 16.2 s |
-| SRC-0058 | videoplayback.mp4 | fast | Violent, p 1.00 | Explosion 72%, Arson 12%, Vandalism 4% | 8.1 s | 10.7 s |
-| SRC-0059 | videoplayback_6.mp4 | accurate | Violent · Uncertain, most likely Explosion 27% | Explosion 27%, RoadAccidents 26%, Arrest 20% | 16.8 s | 197.6 s |
-| SRC-0061 | videoplayback_2.mp4 | fast | Violent, p 0.94 | Explosion 67%, Arson 7%, NormalVideos 6% | 4.9 s | 18.4 s |
-| SRC-0062 | videoplayback_1.mp4 | fast | Violent, p 0.98 | RoadAccidents 23%, Fighting 22%, Arrest 11% | 12.6 s | 11.1 s |
+| SRC-0055 | videoplayback_6.mp4 (WHAS11 news dash-cam road accident) | fast | Violent, p 0.98 | Explosion 32%, RoadAccidents 19%, Robbery 10% | 16.8 s | 16.2 s |
+| SRC-0058 | videoplayback.mp4 (fire / fireworks explosion) | fast | Violent, p 1.00 | Explosion 72%, Arson 12%, Vandalism 4% | 8.1 s | 10.7 s |
+| SRC-0059 | videoplayback_6.mp4 (road accident, as above) | accurate | Violent · Uncertain, most likely Explosion 27% | Explosion 27%, RoadAccidents 26%, Arrest 20% | 16.8 s | 197.6 s |
+| SRC-0061 | videoplayback_2.mp4 (explosion, dust cloud) | fast | Violent, p 0.94 | Explosion 67%, Arson 7%, NormalVideos 6% | 4.9 s | 18.4 s |
+| SRC-0062 | videoplayback_1.mp4 (police fight in a crowd) | fast | Violent, p 0.98 | RoadAccidents 23%, Fighting 22%, Arrest 11% | 12.6 s | 11.1 s |
 | SRC-0063 | video_2026-12-07_20-50-06.mp4 (singing) | fast | flagged, p 0.72 vs threshold 0.707 (as read in the console) | – | – | job 20:52:11–20:52:26 |
 | SRC-0064 | video_2026-12-07_20-50-06.mp4 (singing) | accurate | Violent · Uncertain, most likely Shooting 31% (flag p 0.88 vs 0.753, as read in the console) | Shooting 31%, Assault 17%, Explosion 17% | 35.9 s | 209.4 s |
 
-- **Correctly flagged:** the user's explosion, police fight, gun range and road accident clips. These are rows 55, 58, 59, 61 and 62; which file is which clip was not recorded.
+- **Correctly flagged:** fire/fireworks explosion (58), dust-cloud explosion (61), police fight (62), and the dash-cam road accident (55 fast, 59 accurate). They were flagged, but the class picked was not always right:
+  - The road accident is ranked Explosion first in both modes, with RoadAccidents second (19% fast, 26% accurate).
+  - The police fight is ranked RoadAccidents 23% just above Fighting 22%.
+  - Accurate mode answered "uncertain" for the road accident, so it made no wrong class claim.
+- **Gun range** (`videoplayback_7.mp4`, rows 56/57 and 60, deleted by the user): the stored answer is gone. Before the delete, this doc recorded (8.3) that row #60 was accurate, uncertain, Shooting 38% first, flagged Violent. The fast result was not recorded.
+- **Cyberabad traffic police road video** (`videoplayback_5.mp4`, fast, deleted by the user): the result was not recorded.
 - **False alarm:** the singing video was flagged in both modes:
   - fast p 0.72, just over 0.707;
   - accurate p 0.88, uncertain, "most likely Shooting 31%".
 - **Data notes:**
-  - SRC-0063 is no longer in the `detections` table; its job record has `detection_id` cleared, as a delete leaves it.
+  - SRC-0063 was deleted by the user after the test (confirmed 2026-12-08); its job record remains with `detection_id` cleared.
   - The flag p isn't a database column: it is kept with the job result in memory. So the two p values for the singing video are the ones read in the console on the day.
   - Rows 56, 57 and 60 were deleted by the user and aren't listed.
 

@@ -127,6 +127,7 @@ venv-v3\Scripts\python app.py
 | `VIODETECT_ALERTS=0` | run without sending any alert (tests, demos) |
 | `VIODETECT_DB_PATH`, `VIODETECT_UPLOAD_DIR`, `VIODETECT_SNAPSHOT_DIR` | use another database / upload / snapshot folder |
 | `VIODETECT_MAX_UPLOAD_MB` (500), `VIODETECT_ALERT_COOLDOWN_S` (60), `VIODETECT_DEVICE` (`cuda`) | limits and device |
+| `VIODETECT_ACCURATE_IDLE_MIN` (10) | unload accurate mode after this many minutes without an accurate job, to free ~830 MB of GPU memory; `0` = never |
 
 The alert receiver address, Telegram chat id, channels and confidence threshold are set on the console's **Alert Configuration** page.
 
@@ -197,7 +198,6 @@ Old URLs `/dashboard`, `/history`, `/analytics` and `/settings` redirect to the 
 ## Future Improvements
 
 - v3 live mode with a rolling buffer (plan in `docs/v3_phase8_frontend_plan.md`).
-- Free GPU memory by unloading accurate mode when idle (plan in `docs/v3_phase8_frontend_plan.md`, 8.5).
 - Optional WhatsApp alerts via Twilio, after a sandbox trial.
 
 ---

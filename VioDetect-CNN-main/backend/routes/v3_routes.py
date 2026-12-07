@@ -147,7 +147,9 @@ def status():
         "online": True,
         "server_time_utc": _time.strftime("%Y-%m-%dT%H:%M:%SZ", _time.gmtime()),
         "device": st.get("device"),
-        "gpu": ({"used_mb": gpu.get("device_used_mb"), "total_mb": gpu.get("device_total_mb")} if gpu else None),
+        # used_mb = whole card (CUDA runtime + libraries + models); models_mb = torch allocations only (8.5)
+        "gpu": ({"used_mb": gpu.get("device_used_mb"), "total_mb": gpu.get("device_total_mb"),
+                 "models_mb": gpu.get("allocated_mb")} if gpu else None),
         "modes": st.get("modes", {}),
         "queue": v3()["queue"].counts(),
         "alerts": channel_status(),
