@@ -43,7 +43,7 @@ function Tile({ inc }: { inc: Incident }) {
             loading="lazy"
           />
         ) : (
-          <div className="absolute inset-0 flex items-center justify-center text-[11px] text-[#5C6E7E]">no snapshot</div>
+          <div className="absolute inset-0 flex items-center justify-center text-[11px] text-cc-faint">no snapshot</div>
         )}
         <div className={`${overlay} top-1.5 left-1.5 text-cc-hi`}>{srcId(inc.id)}</div>
         {peak && <div className={`${overlay} top-1.5 right-1.5 text-cc-hi`}>PEAK {formatClock(peak.t_start)}</div>}
@@ -191,8 +191,8 @@ export function MonitoringWall() {
       <PageTitle aside={data ? `RECENT INCIDENTS · v3 ANALYSES ONLY · ${rows.length}` : undefined}>Monitoring Wall</PageTitle>
       <div className="flex flex-wrap gap-3.5 items-start">
         <div className="flex-[3_1_560px] min-w-0 flex flex-col gap-3">
-          {isLoading && <p className="m-0 text-cc-dim">Loading incidents…</p>}
-          {isError && <p className="m-0 text-cc-red">Could not load incidents from the backend.</p>}
+          {isLoading && <p role="status" className="m-0 text-cc-dim">Loading incidents…</p>}
+          {isError && <p role="alert" className="m-0 text-cc-red">Could not load incidents from the backend.</p>}
           {data && rows.length === 0 && (
             <section className="bg-cc-panel border border-cc-line rounded-lg p-4 text-cc-soft">
               No v3 analyses yet.{" "}

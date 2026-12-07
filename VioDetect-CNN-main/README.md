@@ -46,8 +46,9 @@ VioDetect is an **AI violence and crime detection system** for surveillance vide
 ### Frontend
 
 - React 18, Vite, TypeScript
-- Tailwind CSS, shadcn/ui components, lucide-react icons
-- React Router, TanStack React Query, Recharts
+- Tailwind CSS, shadcn/ui components
+- React Router, TanStack React Query
+- Vitest + Testing Library (`npm test`)
 
 ---
 
@@ -64,7 +65,7 @@ backend/
   model/v3/{fast,accurate}/ model bundles (built locally, git-ignored)
   training/v3/              v3 data, feature extraction, head training, tests
   requirements-v3.txt
-src/                        React dashboard (pages, components, hooks, api)
+src/                        React console (pages/console, components/console, hooks, lib, api)
 docs/                       v3 design, results and backend docs
 ```
 
@@ -127,7 +128,7 @@ venv-v3\Scripts\python app.py
 | `VIODETECT_DB_PATH`, `VIODETECT_UPLOAD_DIR`, `VIODETECT_SNAPSHOT_DIR` | use another database / upload / snapshot folder |
 | `VIODETECT_MAX_UPLOAD_MB` (500), `VIODETECT_ALERT_COOLDOWN_S` (60), `VIODETECT_DEVICE` (`cuda`) | limits and device |
 
-The alert receiver address, Telegram chat id, channels and confidence threshold are set in the dashboard's **Settings** page.
+The alert receiver address, Telegram chat id, channels and confidence threshold are set on the console's **Alert Configuration** page.
 
 **Tests:** `venv-v3\Scripts\python -m pytest training\v3\tests` runs on CPU, with fake models and senders, on temporary databases.
 
@@ -172,35 +173,31 @@ npm run dev
 ```
 
 - Open the URL printed in the terminal (`vite.config.ts` uses port 8080).
+- If the dev server hangs on this machine, use `npm run build` then `npx vite preview` instead.
 - The frontend calls the backend at `http://127.0.0.1:5000`; set `VITE_API_URL` to change that.
 
 ---
 
-## Using the Dashboard
+## Using the Console
 
 1. Start the backend (`venv-v3\Scripts\python app.py` in `backend/`) and wait for "setup complete".
-2. Start the frontend (`npm run dev`) and open the **Dashboard**.
-3. **Upload Video Analysis:**
-   - Drop or select a video; the analysis runs in **fast** mode (about 10–20 s).
-   - The result shows **Violent / Non-Violent**, the category ("Suspicious activity" or "NormalVideos" in fast mode) and the confidence.
-   - Accurate mode, top-3, the timeline and the snapshot are available through `/api/v3/*`. They arrive in the dashboard with the Phase 8 frontend update.
-4. **History**, **Analytics** and **Settings** work as before; v3 analyses appear in history and analytics.
-5. **Live webcam:** temporarily unavailable. The panel's requests return 503, and the dashboard keeps working.
+2. Start the frontend and open the console. The status bar shows the loaded modes, GPU memory, the queue and the alert channels.
+3. **Analyze Footage:** drop a video, choose **fast** (about 13 s on the MX450) or **accurate** (about 1.5 min), and follow the progress.
+4. **Monitoring Wall:** one tile per analysed video, CRITICAL / REVIEW / CLEAR. Click a tile for the **Incident Detail** page: player, anomaly timeline with peak, answer, top-3, snapshot, print, JSON export and delete.
+5. **Incident Log** (search and filters), **Operations Dashboard** (counts and measured times, all computed from the records) and **Alert Configuration** (Telegram, e-mail, browser).
+6. **Live Camera:** being upgraded; record a clip and use Analyze Footage.
+7. **About** (`/about`): what the models do, measured numbers and known limits.
 
----
+Old URLs `/dashboard`, `/history`, `/analytics` and `/settings` redirect to the console pages.
 
-## Design & UX
-
-- Dark background (`#0f172a`) with neon cyan accents (`#22d3ee`), glass cards and glow rings.
-- **Landing:** Hero, About, Features, How It Works, Crime Types, Tech Stack.
-- **Dashboard:** upload card, live detection panel, recent detections, metrics.
+**Limits:** the models learned from UCF-Crime CCTV only. Internet clips can be flagged wrongly (a singing video was flagged in both modes); see "Out-of-domain testing" in `docs/v3_phase8_frontend_plan.md`. Thresholds stay as chosen on validation. Design and decisions: `docs/v3_phase8_frontend_plan.md`.
 
 ---
 
 ## Future Improvements
 
-- Phase 8 dashboard: mode choice, progress bar, top-3 with confidence, group / "uncertain" answers, timeline with peak, snapshot.
-- v3 live mode with a rolling buffer.
+- v3 live mode with a rolling buffer (plan in `docs/v3_phase8_frontend_plan.md`).
+- Free GPU memory by unloading accurate mode when idle (plan in `docs/v3_phase8_frontend_plan.md`, 8.5).
 - Optional WhatsApp alerts via Twilio, after a sandbox trial.
 
 ---

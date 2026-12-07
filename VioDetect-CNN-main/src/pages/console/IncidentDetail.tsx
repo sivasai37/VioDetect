@@ -15,7 +15,17 @@ import {
 import { apiUrl, consoleApi } from "@/api/consoleApi";
 import { useIncident, useSystemStatus } from "@/hooks/useConsole";
 import { MODE_LABEL, SEVERITY_COLOR, fmtThreshold, formatClock, formatLocal, pct, thresholdFor } from "@/lib/console";
-import { GROUP_MEMBERS, answerConfidence, answerLabel, flagProbability, peakOf, srcId } from "@/lib/incident";
+import {
+  GROUP_MEMBERS,
+  answerConfidence,
+  answerLabel,
+  flagProbability,
+  peakOf,
+  srcId,
+  timelineClock,
+  timelineLabels,
+  videoPlayable,
+} from "@/lib/incident";
 import type { Incident, TimelineSegment } from "@/types/console";
 import { SeverityTag } from "./MonitoringWall";
 
@@ -48,17 +58,25 @@ function barColor(score: number, max: number) {
   return r >= 0.9 ? "#F0524D" : r >= 0.5 ? "#F5B341" : "#2B5A78";
 }
 
-function Timeline({ segments, onSeek }: { segments: TimelineSegment[]; onSeek: (t: number) => void }) {
+function Timeline({ segments, duration, onSeek }: {
+  segments: TimelineSegment[];
+  duration: number | null;
+  onSeek: ((t: number) => void) | null;
+}) {
   const peak = peakOf(segments)!;
   const max = peak.score;
-  const every = segments.length > 10 ? 2 : 1;
+  const clock = timelineClock(segments, duration);
+  const labels = timelineLabels(segments, duration);
   const cols = { gridTemplateColumns: `repeat(${segments.length}, minmax(0, 1fr))` };
   return (
-    <div className="px-3.5 pt-3 pb-4">
+    <div className="px-3.5 pt-3 pb-4 break-inside-avoid">
       <div className="flex justify-between flex-wrap gap-1.5 text-xs text-cc-dim mb-2">
-        <span>Anomaly timeline: relative score per segment, not a probability. Click a bar to jump there.</span>
+        <span>
+          Anomaly timeline: relative score per segment, not a probability.
+          {onSeek ? " Click a bar to jump there." : ""}
+        </span>
         <span className="font-mono text-cc-red">
-          PEAK {formatClock(peak.t_start)}–{formatClock(peak.t_end)}
+          PEAK {clock(peak.t_start)}–{clock(peak.t_end)}
         </span>
       </div>
       <div className="grid gap-1 items-end h-24 border-b border-cc-line2" style={cols} data-testid="timeline">
@@ -66,9 +84,10 @@ function Timeline({ segments, onSeek }: { segments: TimelineSegment[]; onSeek: (
           <button
             key={s.segment}
             type="button"
-            onClick={() => onSeek(s.t_start)}
-            aria-label={`Segment ${formatClock(s.t_start)} to ${formatClock(s.t_end)}, score ${s.score.toFixed(2)}${s === peak ? ", peak" : ""}`}
-            className="h-full flex items-end p-0 border-0 bg-transparent cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-cc-accent"
+            onClick={() => onSeek?.(s.t_start)}
+            disabled={!onSeek}
+            aria-label={`Segment ${clock(s.t_start)} to ${clock(s.t_end)}, score ${s.score.toFixed(2)}${s === peak ? ", peak" : ""}`}
+            className="h-full flex items-end p-0 border-0 bg-transparent cursor-pointer disabled:cursor-default focus-visible:outline focus-visible:outline-2 focus-visible:outline-cc-accent"
           >
             <span
               className="block w-full"
@@ -82,10 +101,10 @@ function Timeline({ segments, onSeek }: { segments: TimelineSegment[]; onSeek: (
           </button>
         ))}
       </div>
-      <div className="font-mono grid gap-1 text-[10px] text-cc-dim mt-1" style={cols} aria-hidden="true">
+      <div className="font-mono grid gap-1 text-[10px] text-cc-dim mt-1 whitespace-nowrap" style={cols} aria-hidden="true" data-testid="timeline-labels">
         {segments.map((s, i) => (
           <span key={s.segment} className={s === peak ? "text-cc-hi" : ""}>
-            {s === peak ? `${formatClock(s.t_start)} ▲` : i % every === 0 ? formatClock(s.t_start) : ""}
+            {labels[i]}
           </span>
         ))}
       </div>
@@ -94,12 +113,18 @@ function Timeline({ segments, onSeek }: { segments: TimelineSegment[]; onSeek: (
 }
 
 // ------------------------------------------------------------------------------------------ player
+export const UNPLAYABLE_TEXT = "This video format can't play in the browser — snapshot and timeline only";
+
 function Footage({ inc }: { inc: Incident }) {
   const video = useRef<HTMLVideoElement>(null);
   const [t, setT] = useState(0);
   const [dur, setDur] = useState<number | null>(inc.duration_s);
+  // null until the browser has tried the file; false = a codec it can't show (8.5 item 6)
+  const [playable, setPlayable] = useState<boolean | null>(null);
   const peak = peakOf(inc.timeline);
   const color = SEVERITY_COLOR[inc.severity];
+  const snap = inc.snapshot_url ? apiUrl(inc.snapshot_url) : null;
+  const canPlay = !!inc.video_url && playable !== false;
 
   const seek = (s: number) => {
     if (video.current) {
@@ -110,36 +135,67 @@ function Footage({ inc }: { inc: Incident }) {
 
   return (
     <section aria-label="Footage" className="flex-[3_1_560px] min-w-0 bg-cc-panel border border-cc-line rounded-lg overflow-hidden">
-      <div className="relative aspect-[4/3] max-h-[460px] bg-cc-well flex items-center justify-center" style={{ borderBottom: `2px solid ${color}` }}>
-        {inc.video_url ? (
+      {/* Full panel width, fixed height; the video is centred inside it (object-contain). The overlays sit at
+          the top so they never cover the native control bar at the bottom (8.5 items 1 and 2). */}
+      <div
+        className="relative w-full h-[clamp(240px,52vh,460px)] bg-cc-well flex items-center justify-center print:hidden"
+        style={{ borderBottom: `2px solid ${color}` }}
+        data-testid="player-box"
+      >
+        {canPlay ? (
           <video
             ref={video}
-            src={apiUrl(inc.video_url)}
+            src={apiUrl(inc.video_url!)}
             controls
             preload="metadata"
-            className="w-full h-full object-contain print:hidden"
+            className="block w-full h-full object-contain"
             onTimeUpdate={(e) => setT(e.currentTarget.currentTime)}
-            onLoadedMetadata={(e) => Number.isFinite(e.currentTarget.duration) && setDur(e.currentTarget.duration)}
+            onError={() => setPlayable(false)}
+            onLoadedMetadata={(e) => {
+              const v = e.currentTarget;
+              if (Number.isFinite(v.duration)) setDur(v.duration);
+              setPlayable(videoPlayable({ type: "loadedmetadata", videoWidth: v.videoWidth }));
+            }}
             aria-label={`Stored video ${inc.filename}`}
           />
+        ) : inc.video_url ? (
+          <div className="w-full h-full flex flex-col items-center justify-center gap-3 p-4" data-testid="unplayable">
+            {snap && <img src={snap} alt={`Peak frame of ${srcId(inc.id)} (video can't play)`} className="max-h-[70%] max-w-full object-contain rounded" />}
+            <p role="status" className="m-0 text-center text-sm text-cc-amber">
+              {UNPLAYABLE_TEXT}
+            </p>
+          </div>
         ) : (
-          <div className="text-[#5C6E7E] text-center text-xs leading-relaxed px-4">
+          <div className="text-cc-faint text-center text-xs leading-relaxed px-4">
             {inc.legacy ? "No stored video: legacy CNN record." : "No stored video for this incident."}
           </div>
         )}
-        <div className={`${overlay} top-2.5 left-3`}>
+        <div className={`${overlay} top-2.5 left-3 max-w-[60%] truncate`}>
           {srcId(inc.id)} · {inc.filename}
         </div>
-        {inc.video_url && (
+        <div className={`${overlay} top-[36px] left-3 text-cc-soft`} data-testid="analysed-overlay">
+          ANALYSED {formatLocal(inc.timestamp_utc)} · {inc.mode ? MODE_LABEL[inc.mode] : "LEGACY"}
+        </div>
+        {canPlay && (
           <div className={`${overlay} top-2.5 right-3`} data-testid="playback">
             ▶ PLAYBACK {formatClock(t)} / {formatClock(dur)}
           </div>
         )}
-        <div className={`${overlay} bottom-12 left-3 text-cc-soft`}>
-          ANALYSED {formatLocal(inc.timestamp_utc)} · {inc.mode ? MODE_LABEL[inc.mode] : "LEGACY"}
-        </div>
       </div>
-      {inc.video_url && peak && (
+      {/* Print: the peak snapshot instead of a black video box (8.5 item 3). */}
+      <div className="hidden print:block px-3.5 pt-3 break-inside-avoid" data-testid="print-snapshot">
+        {snap ? (
+          <figure className="m-0">
+            <img src={snap} alt={`Peak frame of ${srcId(inc.id)} (print)`} className="block max-h-[85mm] max-w-full object-contain mx-auto" />
+            <figcaption className="text-[11px] mt-1 text-center">
+              Peak frame{peak ? ` · ${timelineClock(inc.timeline ?? [], inc.duration_s)(inc.details?.snapshot?.t ?? peak.t_start)}` : ""}
+            </figcaption>
+          </figure>
+        ) : (
+          <p className="m-0 text-xs">No snapshot stored for this incident.</p>
+        )}
+      </div>
+      {canPlay && peak && (
         <div className="px-3.5 pt-3 print:hidden">
           <button
             type="button"
@@ -150,7 +206,9 @@ function Footage({ inc }: { inc: Incident }) {
           </button>
         </div>
       )}
-      {inc.timeline?.length ? <Timeline segments={inc.timeline} onSeek={seek} /> : null}
+      {inc.timeline?.length ? (
+        <Timeline segments={inc.timeline} duration={dur ?? inc.duration_s} onSeek={canPlay ? seek : null} />
+      ) : null}
     </section>
   );
 }
@@ -235,7 +293,7 @@ function Report({ inc }: { inc: Incident }) {
       ) : null}
 
       <section aria-label="Snapshot and facts" className="bg-cc-panel border border-cc-line rounded-lg p-3.5 flex flex-wrap gap-3.5">
-        <div className="flex-[0_0_160px]">
+        <div className="flex-[0_0_160px] print:hidden">
           {inc.snapshot_url ? (
             <img
               src={apiUrl(inc.snapshot_url)}
@@ -243,7 +301,7 @@ function Report({ inc }: { inc: Incident }) {
               className="w-40 rounded border border-cc-line2 block"
             />
           ) : (
-            <div className="w-40 h-[120px] bg-cc-well border border-cc-line2 rounded flex items-center justify-center text-[11px] text-[#5C6E7E]">
+            <div className="w-40 h-[120px] bg-cc-well border border-cc-line2 rounded flex items-center justify-center text-[11px] text-cc-faint">
               no snapshot
             </div>
           )}
@@ -381,16 +439,16 @@ export function IncidentDetail() {
           </span>
         )}
       </div>
-      {!valid && <p className="m-0 text-cc-red">Not a valid incident id.</p>}
-      {isLoading && <p className="m-0 text-cc-dim">Loading…</p>}
+      {!valid && <p role="alert" className="m-0 text-cc-red">Not a valid incident id.</p>}
+      {isLoading && <p role="status" className="m-0 text-cc-dim">Loading…</p>}
       {isError && (
-        <p className="m-0 text-cc-red">
+        <p role="alert" className="m-0 text-cc-red">
           Incident not found. It may have been deleted. <Link to="/log" className="text-cc-accent">Open the Incident Log</Link>.
         </p>
       )}
       {inc && (
         <div className="flex flex-wrap gap-3.5">
-          <Footage inc={inc} />
+          <Footage key={inc.id} inc={inc} />
           <Report inc={inc} />
         </div>
       )}

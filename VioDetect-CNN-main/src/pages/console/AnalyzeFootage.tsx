@@ -147,7 +147,7 @@ function Progress({ job, startedAt, error, onReset }: {
       <ol className="font-mono m-0 p-0 list-none grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
         {STEPS.map((s, i) => {
           const state = failed && i === cur ? "failed" : i < cur ? "done" : i === cur ? "current" : "todo";
-          const cls = { done: "text-cc-green", current: "text-cc-hi", todo: "text-[#5C6E7E]", failed: "text-cc-red" }[state];
+          const cls = { done: "text-cc-green", current: "text-cc-hi", todo: "text-cc-faint", failed: "text-cc-red" }[state];
           const mark = { done: "✓", current: "●", todo: "○", failed: "✕" }[state];
           return (
             <li key={s.key} className={cls} aria-current={state === "current" ? "step" : undefined}>

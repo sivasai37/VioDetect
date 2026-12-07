@@ -102,8 +102,8 @@ export function IncidentLog() {
         )}
       </form>
 
-      {isLoading && <p className="m-0 text-cc-dim">Loading…</p>}
-      {isError && <p className="m-0 text-cc-red">Could not load the Incident Log from the backend.</p>}
+      {isLoading && <p role="status" className="m-0 text-cc-dim">Loading…</p>}
+      {isError && <p role="alert" className="m-0 text-cc-red">Could not load the Incident Log from the backend.</p>}
 
       {data && (
         <div className="overflow-x-auto bg-cc-panel border border-cc-line rounded-lg">

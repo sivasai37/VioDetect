@@ -132,10 +132,87 @@
   - **Rules** in plain words, from `src/lib/alertRules.ts`, with live thresholds. Save posts to `/settings`.
   - **Browser notifications:** they now work in the console. Each **new** CRITICAL v3 incident triggers one while a console page is open, the Browser channel is on and the browser allows it. There is an "allow" link to grant permission.
 
-**8.5 Cleanup**
-- Remove `/classic/*` and the old pages.
-- Rewrite the landing page, with no ResNet50/V2 texts, and sweep out stale texts.
-- Accessibility pass.
+**8.5 Fixes from the 8.3 + 8.4 browser check, cleanup (done)**
+- **Fixes (user's browser check, 2026-12-07):**
+  1. **Player overlay:** "ANALYSED … · MODE" moved from the bottom (over the native controls and time) to the top-left, under the file name.
+  2. **Player width:** the box no longer uses `aspect-[4/3]` + `max-h` (that shrank its width and left an empty strip on the right). It is full panel width with a fixed height, and the video is centred (`object-contain`).
+  3. **Print:** the video box is replaced by the peak snapshot (with its time). Report, top-3, timeline and facts stay. The small report thumbnail is hidden in print so the image isn't printed twice. Page set to A4 with 10 mm margins; sections don't split.
+  4. **Timeline labels:** under 20 s, times have one decimal ("1.3 s"); a label that would repeat the previous one is left blank. The peak always shows its time with ▲. `timelineLabels` in `src/lib/incident.ts`.
+  5. **Ops tiles:** a value in words ("no warm run yet") uses a smaller text font; numbers keep the large mono font.
+  6. **Codec the browser can't play:** on a video `error`, or metadata with no picture (`videoWidth` 0, e.g. HEVC in Chrome), the box shows the snapshot and "This video format can't play in the browser — snapshot and timeline only". Seeking is turned off.
+- **Cleanup:**
+  - `/classic/*` routes removed. Removed: old pages (Dashboard, History, Analytics, Settings, Index, NotFound) and their components (landing, layout, dashboard, analytics, ThemeToggle, NavLink, glass-card), plus `usePrediction`, `useHistory`, `useAnalytics`, `useNotification`, `useWebcam`, `api/predictionApi`, `constants`, `App.css`, unused CSS utilities and old types.
+  - Lint: 10 errors → 0. 6 were in removed files. Fixed: 2 empty interfaces in shadcn ui, the `require()` in `tailwind.config.ts`, and eslint now skips `backend/` (it was linting the Python venvs).
+- **`/about`:** now a console page (`src/pages/console/About.tsx`). It holds only measured numbers from `docs/v3_phase7_backend.md` and `docs/v3_phase5_results.md`: times, thresholds, Anomaly_Test AUC / recall / false alarms, calibrated answers, and limits (domain shift, weak classes). No ResNet50 / V2 texts. README, `index.html` meta and the README console section were updated.
+- **Accessibility:**
+  - Load errors use `role="alert"` and loading lines `role="status"`.
+  - `#5C6E7E` text (contrast 3.1–3.8:1) was replaced by `cc-faint` (4.6–5.0:1).
+  - Every page was checked in tests for: one h1, the skip link, alt text on images, and names on buttons.
+- **Tests:** `src/test/phase85.test.tsx`.
+
+**8.5 GPU memory (item 7): measured, plan only, not built**
+
+Run 2026-12-07 21:13–21:33 (`backend/inference/gpu_memory_check.py`, output `training/v3/logs/p85_gpu_memory.json`). MX450, 2,048 MB. Video: `Normal_Videos_003_x264.mp4`. No database. The frontend tests and build were running on the CPU at the same time, so the **load times are inflated**; the memory numbers are not affected.
+
+| state | torch allocated | torch reserved | status bar "GPU" (`mem_get_info`, whole card) | nvidia-smi |
+|---|---|---|---|---|
+| nothing loaded | – | – | – | 0 MB |
+| fast loaded | 197 MB | 300 MB | 1,683 MB | 1,268 MB |
+| after a fast analysis (peak 291 MB) | 197 | 226 | 1,609 | 1,194 |
+| fast + accurate loaded | 1,029 | 1,302 | **2,048 (full)** | 1,916 |
+| after an accurate analysis (peak 1,233 MB) | 1,029 | 1,050 | 2,048 | 1,502 |
+| **accurate unloaded** (del + gc + `empty_cache`) | **197** | 226 | **1,609** | **710** |
+| accurate loaded again | 1,029 | 1,302 | 2,048 | 1,850 |
+
+- The models themselves take **197 MB (fast)** and **832 MB (accurate)**. The rest of the status-bar number is the CUDA runtime and libraries (cuDNN/cuBLAS), not the models. That is why the bar reads 2,048 / 2,048 with both loaded.
+- **Unloading accurate works:** torch goes back to 197 MB, the status bar to 1,609 MB and nvidia-smi to 710 MB.
+- Having both loaded did not slow fast mode on this run (14.1 s with accurate loaded vs 15.6 s alone, one run each).
+- **Cost of unloading:** the next accurate job loads the model again. That took 30.5 s on an idle machine (7.2) and 113–142 s here, while the CPU was busy.
+
+**Proposal (wait for go):**
+- **A (recommended), idle unload:**
+  - After the last accurate job, a timer unloads accurate mode after **N minutes idle**: default 10, env `VIODETECT_ACCURATE_IDLE_MIN`, 0 = never.
+  - It never unloads while an accurate job is running or queued. It unloads under the engine lock, between jobs of the single worker.
+  - Fast stays loaded: it is only 197 MB, and unloading it would make every upload wait.
+  - The status bar shows "ACCURATE: unloaded (idle) · next run loads it first". Analyze Footage warns that the first accurate run is slower. Ops already counts such runs as "incl. model load".
+- **B, unload after every accurate job:** frees memory soonest, but every accurate run pays the load.
+- **C, manual "Unload accurate" button:** `POST /api/v3/models/accurate/unload`, refused while a job runs. Can be added to A.
+- **Also:** the status bar should show the model memory beside the card total, e.g. "models 1,029 MB · GPU 2,048 / 2,048 MB", so a full card isn't mistaken for a leak.
+- **Tests (when built):**
+  - fake engine + fake clock: unloads after N idle minutes; not while a job runs or waits; the next job is marked cold; `0` disables it;
+  - `/api/v3/status` shows `loaded: false`.
+
+## Out-of-domain testing (2026-12-06/07)
+
+The user ran their own videos from the internet through the console (live database, rows read read-only on 2026-12-07). These clips aren't from UCF-Crime: different cameras, resolution, editing and subjects.
+
+| row | file | mode | stored answer | top-3 | length | processing |
+|---|---|---|---|---|---|---|
+| SRC-0055 | videoplayback_6.mp4 | fast | Violent, p 0.98 | Explosion 32%, RoadAccidents 19%, Robbery 10% | 16.8 s | 16.2 s |
+| SRC-0058 | videoplayback.mp4 | fast | Violent, p 1.00 | Explosion 72%, Arson 12%, Vandalism 4% | 8.1 s | 10.7 s |
+| SRC-0059 | videoplayback_6.mp4 | accurate | Violent · Uncertain, most likely Explosion 27% | Explosion 27%, RoadAccidents 26%, Arrest 20% | 16.8 s | 197.6 s |
+| SRC-0061 | videoplayback_2.mp4 | fast | Violent, p 0.94 | Explosion 67%, Arson 7%, NormalVideos 6% | 4.9 s | 18.4 s |
+| SRC-0062 | videoplayback_1.mp4 | fast | Violent, p 0.98 | RoadAccidents 23%, Fighting 22%, Arrest 11% | 12.6 s | 11.1 s |
+| SRC-0063 | video_2026-12-07_20-50-06.mp4 (singing) | fast | flagged, p 0.72 vs threshold 0.707 (as read in the console) | – | – | job 20:52:11–20:52:26 |
+| SRC-0064 | video_2026-12-07_20-50-06.mp4 (singing) | accurate | Violent · Uncertain, most likely Shooting 31% (flag p 0.88 vs 0.753, as read in the console) | Shooting 31%, Assault 17%, Explosion 17% | 35.9 s | 209.4 s |
+
+- **Correctly flagged:** the user's explosion, police fight, gun range and road accident clips. These are rows 55, 58, 59, 61 and 62; which file is which clip was not recorded.
+- **False alarm:** the singing video was flagged in both modes:
+  - fast p 0.72, just over 0.707;
+  - accurate p 0.88, uncertain, "most likely Shooting 31%".
+- **Data notes:**
+  - SRC-0063 is no longer in the `detections` table; its job record has `detection_id` cleared, as a delete leaves it.
+  - The flag p isn't a database column: it is kept with the job result in memory. So the two p values for the singing video are the ones read in the console on the day.
+  - Rows 56, 57 and 60 were deleted by the user and aren't listed.
+
+**Why (domain shift):**
+- The models learned "normal" from UCF-Crime's NormalVideos: mostly fixed, low-resolution CCTV of streets, shops and rooms.
+- A close-up, edited music video with stage lights and fast cuts looks like none of that. Anything unlike that "normal" pushes `p_anomalous` up.
+- Then the class head picks the nearest crime class it knows, here Shooting / Explosion, likely from flashes and fast motion.
+- The same shift helps on the true crimes above (they are unusual too), so those flags are partly "this isn't normal CCTV" and not only "this is a crime".
+- The measured false-alarm rates (10.0% fast, 6.7% accurate) hold for UCF-Crime-like footage only. On other footage they can be much higher.
+
+**Thresholds stay as chosen on validation** (fast 0.707, accurate 0.753, recall 0.95; 7.3). They are not tuned on these demo videos. Tuning on a handful of hand-picked clips would overfit to them and make the reported test numbers meaningless. The About page states this limit.
 
 ## Live section (plan only, after 8.5)
 - **L1 Webcam rolling buffer:** the browser sends about 2 frames a second. The backend keeps the last ~16 s and runs fast mode about every 5 s on that window. On detection the tile turns red and an alert is sent.

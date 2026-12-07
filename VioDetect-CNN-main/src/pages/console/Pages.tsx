@@ -7,8 +7,8 @@ export function LiveCamera() {
     <div className="flex flex-col gap-3.5 max-w-[1080px]">
       <PageTitle>Live Camera</PageTitle>
       <div className="relative aspect-video max-h-[480px] bg-cc-well border border-cc-line2 rounded-lg flex flex-col items-center justify-center gap-2.5 text-center p-5">
-        <div className="font-mono absolute top-3 left-3.5 text-xs text-[#5C6E7E]">CAM —</div>
-        <div className="font-mono absolute top-3 right-3.5 text-xs text-[#5C6E7E]">○ NOT RECORDING</div>
+        <div className="font-mono absolute top-3 left-3.5 text-xs text-cc-faint">CAM —</div>
+        <div className="font-mono absolute top-3 right-3.5 text-xs text-cc-faint">○ NOT RECORDING</div>
         <div className="font-mono text-sm tracking-[0.2em] text-cc-amber">LIVE MODE IS BEING UPGRADED</div>
         <p className="max-w-[520px] text-cc-soft leading-relaxed m-0">
           The v3 models analyse video clips, not single frames. Live analysis returns with a rolling buffer. Until then,

@@ -130,54 +130,12 @@
   }
 }
 
-@layer utilities {
-  .hero-gradient {
-    background: var(--hero-gradient);
-  }
-
-  .card-shadow {
-    box-shadow: var(--card-shadow);
-  }
-
-  .card-shadow-hover {
-    box-shadow: var(--card-shadow-hover);
-  }
-
-  .card-shadow-hover-success {
-    box-shadow: var(--card-shadow-hover-success);
-  }
-
-  .card-shadow-hover-alert {
-    box-shadow: var(--card-shadow-hover-alert);
-  }
-
-  .text-gradient-primary {
-    @apply bg-clip-text text-transparent;
-    background-image: linear-gradient(135deg, hsl(var(--primary)), #38bdf8);
-  }
-
-  .glass {
-    @apply bg-card/85 dark:bg-card/65 backdrop-blur-xl border border-border shadow-sm;
-  }
-
-  .neon-ring {
-    box-shadow:
-      0 0 0 1px hsl(var(--primary) / 0.35),
-      0 0 20px hsl(var(--primary) / 0.15);
-  }
-
-  .grid-overlay {
-    background-image:
-      linear-gradient(to right, currentColor 1px, transparent 1px),
-      linear-gradient(to bottom, currentColor 1px, transparent 1px);
-    background-size: 48px 48px;
-    opacity: 0.03;
-    mask-image: radial-gradient(600px circle at 50% 10%, black 35%, transparent 70%);
-  }
-}
-
 /* Phase 8.3: printing an incident (Print button) — light paper, no status bar / nav / video controls */
 @media print {
+  /* 8.5: one A4 page where possible — snapshot instead of the video box, small margins, no split sections */
+  @page { size: A4 portrait; margin: 10mm; }
+  .console main { padding: 0 !important; gap: 8px !important; }
+  .console section, .console article > div { break-inside: avoid; }
   .console, .console main { background: #fff !important; color: #111 !important; }
   .console section, .console article > div { background: #fff !important; border-color: #999 !important; }
   .console .text-cc-hi, .console .text-white, .console .text-cc-text, .console .text-cc-soft { color: #111 !important; }

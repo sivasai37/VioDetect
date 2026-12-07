@@ -10,11 +10,20 @@ import type { Severity, TimingStats } from "@/types/console";
 
 const s1 = (s: number | null) => (s == null ? "—" : s >= 100 ? `${Math.round(s)} s` : `${s.toFixed(1)} s`);
 
+/** A tile value is a number ("12.9 s", "64", "—") or words ("no warm run yet"); words get a smaller font (8.5 item 5). */
+export const isNumericValue = (v: string) => /^(\d|—$)/.test(v);
+
 function Tile({ title, value, note, testId }: { title: string; value: string; note: string; testId: string }) {
+  const numeric = isNumericValue(value);
   return (
     <div className="flex-[1_1_200px] bg-cc-panel border border-cc-line rounded-lg px-4 py-3" data-testid={testId}>
       <div className="font-mono text-[11px] text-cc-dim tracking-[0.06em]">{title}</div>
-      <div className="font-mono text-[26px] text-cc-hi mt-0.5">{value}</div>
+      <div
+        className={numeric ? "font-mono text-[26px] text-cc-hi mt-0.5" : "text-[15px] leading-snug text-cc-soft mt-2 mb-1.5"}
+        data-testid={`${testId}-value`}
+      >
+        {value}
+      </div>
       <div className="text-xs text-cc-soft">{note}</div>
     </div>
   );
@@ -108,8 +117,8 @@ export function OperationsDashboard() {
   return (
     <>
       <PageTitle aside="COUNTED FROM THE INCIDENT LOG · NO ESTIMATES">Operations Dashboard</PageTitle>
-      {isLoading && <p className="m-0 text-cc-dim">Loading…</p>}
-      {isError && <p className="m-0 text-cc-red">Could not load the records from the backend.</p>}
+      {isLoading && <p role="status" className="m-0 text-cc-dim">Loading…</p>}
+      {isError && <p role="alert" className="m-0 text-cc-red">Could not load the records from the backend.</p>}
       {c && (
         <>
           <div className="flex flex-wrap gap-3">

@@ -63,6 +63,49 @@ export function peakOf(timeline: TimelineSegment[] | null | undefined): Timeline
   return timeline.reduce((best, s) => (s.score > best.score ? s : best), timeline[0]);
 }
 
+/** Videos shorter than this get timeline times with one decimal (a 4 s video has 16 segments of 0.25 s). */
+export const SHORT_VIDEO_S = 20;
+
+/** Time formatter for a timeline: mm:ss, or seconds with one decimal ("1.5 s") for videos under 20 s. */
+export function timelineClock(segments: TimelineSegment[], duration?: number | null): (t: number) => string {
+  const end = duration ?? (segments.length ? segments[segments.length - 1].t_end : null);
+  if (end != null && end < SHORT_VIDEO_S) return (t) => `${t.toFixed(1)} s`;
+  return (t) => {
+    const s = Math.floor(t);
+    return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+  };
+}
+
+/**
+ * Labels under the timeline bars (8.5 fix: a 4 s video showed "00:00 00:00 00:01 00:01").
+ * The peak always gets its time and a ▲. Other bars: every 2nd bar when there are more than 10, and a
+ * label is left blank when it would repeat the previous label shown.
+ */
+export function timelineLabels(segments: TimelineSegment[], duration?: number | null): string[] {
+  const fmt = timelineClock(segments, duration);
+  const peak = peakOf(segments);
+  const every = segments.length > 10 ? 2 : 1;
+  let last = "";
+  return segments.map((s, i) => {
+    const text = fmt(s.t_start);
+    if (s === peak) {
+      last = text;
+      return `${text} ▲`;
+    }
+    if (i % every !== 0 || text === last) return "";
+    last = text;
+    return text.replace(/ s$/, "");          // bars are narrow: "1.5", the unit is in the heading
+  });
+}
+
+/**
+ * Whether the browser can show the stored video. A codec the browser can't decode either fires an
+ * error (code 3 decode / 4 not supported) or loads with no picture (videoWidth 0, e.g. HEVC in Chrome).
+ */
+export function videoPlayable(ev: { type: "error" } | { type: "loadedmetadata"; videoWidth: number }): boolean {
+  return ev.type === "loadedmetadata" && ev.videoWidth > 0;
+}
+
 /** Wall and feed show v3 analyses only; legacy CNN rows are listed in the Incident Log. */
 export const v3Only = (rows: Incident[] | undefined) => (rows ?? []).filter((r) => !r.legacy);
 

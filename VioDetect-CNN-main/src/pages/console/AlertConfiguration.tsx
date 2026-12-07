@@ -93,7 +93,7 @@ export function AlertConfiguration() {
   return (
     <div className="flex flex-col gap-3.5 max-w-[1080px]">
       <PageTitle>Alert Configuration</PageTitle>
-      {isError && <p className="m-0 text-cc-red">Could not load the settings from the backend.</p>}
+      {isError && <p role="alert" className="m-0 text-cc-red">Could not load the settings from the backend.</p>}
       {status && !serverOn && (
         <p className="m-0 text-cc-amber" role="status">
           Alerts are paused on the server (VIODETECT_ALERTS=0). Nothing is sent until the backend runs without it.
