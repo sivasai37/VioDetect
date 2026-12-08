@@ -1,0 +1,78 @@
+[
+ {
+  "step": "0 nothing loaded",
+  "nvidia_smi_used_mb": 0,
+  "nvidia_smi_total_mb": 2048
+ },
+ {
+  "step": "1 fast loaded (start-up)",
+  "nvidia_smi_used_mb": 1268,
+  "nvidia_smi_total_mb": 2048,
+  "allocated_mb": 197,
+  "peak_allocated_mb": 262,
+  "reserved_mb": 300,
+  "device_used_mb": 1683,
+  "load_s": 427.6
+ },
+ {
+  "step": "2 after one fast analysis",
+  "nvidia_smi_used_mb": 1194,
+  "nvidia_smi_total_mb": 2048,
+  "allocated_mb": 197,
+  "peak_allocated_mb": 291,
+  "reserved_mb": 226,
+  "device_used_mb": 1609,
+  "total_s": 15.55,
+  "p": 0.4871081213832382
+ },
+ {
+  "step": "3 fast + accurate loaded",
+  "nvidia_smi_used_mb": 1916,
+  "nvidia_smi_total_mb": 2048,
+  "allocated_mb": 1029,
+  "peak_allocated_mb": 1205,
+  "reserved_mb": 1302,
+  "device_used_mb": 2048,
+  "load_s": 113.4
+ },
+ {
+  "step": "4 after one accurate analysis",
+  "nvidia_smi_used_mb": 1502,
+  "nvidia_smi_total_mb": 2048,
+  "allocated_mb": 1029,
+  "peak_allocated_mb": 1233,
+  "reserved_mb": 1050,
+  "device_used_mb": 2048,
+  "total_s": 99.2,
+  "p": 0.2919943723668197
+ },
+ {
+  "step": "5 fast analysis while accurate loaded",
+  "nvidia_smi_used_mb": 1534,
+  "nvidia_smi_total_mb": 2048,
+  "allocated_mb": 1029,
+  "peak_allocated_mb": 1122,
+  "reserved_mb": 1050,
+  "device_used_mb": 2048,
+  "total_s": 14.08
+ },
+ {
+  "step": "6 accurate unloaded (del + gc + empty_cache)",
+  "nvidia_smi_used_mb": 710,
+  "nvidia_smi_total_mb": 2048,
+  "allocated_mb": 197,
+  "peak_allocated_mb": 1122,
+  "reserved_mb": 226,
+  "device_used_mb": 1609
+ },
+ {
+  "step": "7 accurate reloaded",
+  "nvidia_smi_used_mb": 1850,
+  "nvidia_smi_total_mb": 2048,
+  "allocated_mb": 1029,
+  "peak_allocated_mb": 1205,
+  "reserved_mb": 1302,
+  "device_used_mb": 2048,
+  "load_s": 141.6
+ }
+]
