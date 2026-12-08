@@ -164,6 +164,53 @@ Resume after an early stop works as in Step 8.
 
 ---
 
+## Live windows: features for the live threshold (Phase 9.4b)
+
+This run produces the data that the live-camera threshold is fitted on.
+
+- **Videos:** only the 1,102 **validation** videos: 808 anomalous and 294 normal, about 43 GB, streamed from Hugging Face. The Anomaly_Test videos are not in it.
+- **Windows:** each video is cut into 16-s windows at most 15 s apart, 13,399 windows in all.
+- **Each window is processed exactly as the app's live path does it:**
+  - capture: 8 fps, 320×240, JPEG quality 85, encoded and decoded;
+  - frame picking: the app's own `live_frames.window_layout`;
+  - features: SigLIP2-B at the pinned revision, fp16 vision tower.
+- **Verbatim code:** the notebook writes the backend's own files unchanged (`inference/live_frames.py`, `live_windows.py`, `video_features.py`, `vision_weights.py` and the `training/v3/extract/` sampling code). Nothing is reimplemented.
+- **Output:** only window features and window metadata: video id, window start, frames per window, JPEG size and sampling gap.
+
+Same account, token and settings as above (Steps 1, 2, 4, 5).
+
+| You run | Mode | Time (**estimate**) | You download |
+|---|---|---|---|
+| Timing test | `MODE = "timing"` (20 videos: 10 anomalous, 10 normal; 1 GPU) | ~10–20 min (incl. ~0.4 GB model download) | `live_run_summary_*.json` (and the small `live_windows_v3_timing.tar`) |
+| Full run | `MODE = "full"` (1,102 videos, 13,399 windows, both GPUs) | at most ~3.7 h; the timing test gives the real figure | `live_windows_v3_full_s0.tar` + `live_windows_v3_full_s1.tar` (about 170 MB each) |
+
+1. **Import** `D:\kiran\VioDetect-CNN-main\VioDetect-CNN-main\backend\training\v3\kaggle\viodetect_v3_live_windows.ipynb` as a *new* notebook (Step 3). Name it `viodetect-v3-live-windows`.
+2. **Session options:** GPU **T4 x2**, Internet **On** (Step 4). **Secrets:** tick `HF_TOKEN` (Step 5).
+3. **Timing test:** leave `MODE = "timing"`, then click **Run All**. What you should see:
+   - **Section 3:** `transformers 4.53.3`, `decord 0.6.0`, `CUDA: True | GPUs: 2`.
+   - **Section 6:**
+     - It starts with one `prepared ...vision_fp16...` line: the model is downloaded once and its fp16 vision copy is built.
+     - Then it prints one progress line per minute, like `[7/20] OK Fighting033_x264 | 5 windows (0 skipped) in 2.1s | wait 0.3s`.
+   - **Section 7:** a JSON summary per shard with `s_per_window`, `errors`, `skipped_windows` and `env`.
+4. **Send me the whole output of section 7**, then **Stop session** (power icon). I check the numbers and turn `s_per_window` into a full-run estimate before you start it.
+5. **Full run (only after we agree on the estimate):**
+   - Set `MODE = "full"`, then **Save Version** → **Save & Run All (Commit)**.
+   - Both GPUs work in parallel (`SHARDS = 2`), and each writes its own `.tar`.
+   - You can close the browser.
+6. When it shows **Succeeded**: open the **Output** tab and download **both** `live_windows_v3_full_s0.tar` and `live_windows_v3_full_s1.tar`, plus the `live_run_summary_*.json` files.
+7. **If it stopped early** (`"stopped_early": true`, or failed downloads listed in `errors`): resume as in Step 8, with this notebook's own output attached under **Add Input → Your Work**. Finished videos are skipped, and only the missing ones are processed.
+8. Put both tars in `D:\kiran\VioDetect-CNN-main\VioDetect-CNN-main\backend\training\v3\` and tell me. I then do the following, without fitting anything yet:
+   - **Unpack:** into `features\live_windows\` (git-ignored).
+   - **Verify:** every video and window against `kaggle\live_window_list.json`, plus shapes `[windows, 16, 768]`, model revision, segment positions and capture settings: `python -m inference.fit_live verify`.
+   - **Parity check:** recompute 20 random windows on the MX450 from the local copies of the same videos, and compare per window the feature cosine and the p difference, as in the 7.2 check: `python -m inference.fit_live parity --n 20`.
+   - **Report** both results to you before any fitting.
+
+The fit runs on the CPU only after you approve the parity result (`fit_live fit`), and the threshold is written into `live_threshold.json` only after you approve it (`fit_live apply`).
+
+**Two very short videos.** Two anomalous validation videos (RoadAccidents027 and RoadAccidents065) are shorter than 4 s (3.47 s and 3.9 s). The app refuses live windows shorter than 4 s, so these two get no window. The summary lists them as `skipped_windows`, which is expected and not an error.
+
+---
+
 ## Troubleshooting
 
 | Symptom | Fix |

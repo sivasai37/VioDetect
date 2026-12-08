@@ -18,14 +18,14 @@ import statistics
 import time
 from pathlib import Path
 
-import cv2
 import numpy as np
 import torch
 
+from inference import live_windows as lw
 from services.v3_engine import V3Engine
 
 V3 = Path(__file__).resolve().parents[1] / "training" / "v3"
-FPS, WINDOW_S, QUALITY = 8.0, 16.0, 85
+WINDOW_S = lw.WINDOW_S
 
 
 def windows(n_videos: int, seed: int = 0):
@@ -43,19 +43,10 @@ def windows(n_videos: int, seed: int = 0):
 
 
 def window_jpegs(path: Path, start_s: float):
+    """One 16-s window as the browser sends it (the shared capture code, inference/live_windows.py)."""
     import decord
     vr = decord.VideoReader(str(path))
-    fps = vr.get_avg_fps() or 30.0
-    times = start_s + np.arange(int(WINDOW_S * FPS)) / FPS
-    idx = np.clip(np.round(times * fps).astype(int), 0, len(vr) - 1)
-    frames = vr.get_batch(list(idx)).asnumpy()
-    blobs = []
-    for f in frames:
-        f = cv2.resize(f, (320, 240), interpolation=cv2.INTER_AREA) if f.shape[:2] != (240, 320) else f
-        ok, b = cv2.imencode(".jpg", cv2.cvtColor(f, cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, QUALITY])
-        blobs.append(b.tobytes())
-    stamps = (1_700_000_000_000 + times * 1000).tolist()
-    return blobs, stamps
+    return lw.window_jpegs(vr, lw.capture_times(start_s, len(vr) / (vr.get_avg_fps() or 30.0)))
 
 
 def main() -> None:
