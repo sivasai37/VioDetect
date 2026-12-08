@@ -4,7 +4,8 @@ v3_routes.py  (Phase 7.5)
 /api/v3/analyze   POST  multipart ``file`` (+ ``mode`` = fast | accurate)  -> 202 {job_id, ...}
 /api/v3/jobs/<id> GET   status / stage / progress / result
 /api/v3/models    GET   which modes are loaded, their models, thresholds and GPU memory
-/api/v3/status    GET   console status bar: models, GPU, queue counts, alert channels as yes/no (8.1)
+/api/v3/status    GET   console status bar: models, GPU, queue counts, alert channels as yes/no (8.1), live block (9.2)
+/api/v3/live/analyze POST one live tick: JPEG frames + timestamps -> fast-mode answer; 409 busy, never queued (9.2)
 /api/v3/jobs      GET   recent jobs, newest first (8.1)
 /api/v3/timing    GET   measured time per mode from the records: warm median, cold runs apart (8.2)
 
@@ -154,6 +155,7 @@ def status():
         "queue": v3()["queue"].counts(),
         "alerts": channel_status(),
         "upload": {"max_mb": Config.MAX_UPLOAD_MB, "allowed_extensions": sorted(ALLOWED_EXTENSIONS)},
+        "live": live_status(st),
     })
 
 
@@ -173,3 +175,44 @@ def timing():
     from services.timing_service import timing_stats
     q = v3()["queue"]
     return jsonify(timing_stats(IncidentFiles(q.upload_dir, q.snapshot_dir, q.db_path)))
+
+
+# ---------------------------------------------------------------------------------------------- live (9.2)
+def live_status(st: dict) -> Optional[dict]:
+    """Status-bar / Live page facts: busy reason (uploads first) and the live threshold (fitted or not)."""
+    svc = v3().get("live")
+    if svc is None:
+        return None
+    from inference.live_config import live_threshold
+    fast_thr = ((st.get("modes") or {}).get("fast") or {}).get("binary_threshold")
+    lt = live_threshold(float(fast_thr)) if fast_thr is not None else None
+    return {"busy": svc.busy_reason(), "threshold": lt and lt["threshold"],
+            "threshold_fitted": bool(lt and lt["fitted"]), "threshold_source": lt and lt["source"],
+            "mode": "fast", "cooldown_s": svc.cooldown_s}
+
+
+@v3_bp.route("/live/analyze", methods=["POST"])
+def live_analyze():
+    """One live tick: multipart ``frames`` (JPEG parts, capture order), ``timestamps`` (JSON list of ms),
+    ``source`` (camera name), ``kind`` (webcam | sim). 200 answer; 409 busy (never queued); 400 bad input."""
+    import json as _json
+    from inference.live_frames import LiveInputError
+    from services.v3_engine import LiveBusy
+    svc = v3().get("live")
+    if svc is None:
+        return jsonify({"error": "Live analysis is not available on this server"}), 503
+    try:
+        stamps = _json.loads(request.form.get("timestamps", "[]"))
+        if not isinstance(stamps, list) or not all(isinstance(t, (int, float)) for t in stamps):
+            raise ValueError("timestamps must be a JSON list of numbers (ms)")
+        blobs = [f.read() for f in request.files.getlist("frames")]
+        result = svc.analyze(blobs, stamps, request.form.get("source", ""), request.form.get("kind", ""))
+    except LiveBusy as exc:
+        reason = str(exc) or "gpu_busy"
+        text = {"upload_running": "An upload analysis is running; live analysis is paused.",
+                "upload_waiting": "Upload analyses are waiting; live analysis is paused.",
+                "gpu_busy": "The GPU is busy with another analysis."}.get(reason, "Busy.")
+        return jsonify({"busy": reason, "error": text}), 409
+    except (LiveInputError, ValueError) as exc:
+        return jsonify({"error": str(exc)}), 400
+    return jsonify(result)

@@ -53,7 +53,10 @@ def timing_stats(files: IncidentFiles) -> Dict[str, Any]:
     for r in rows:
         if r["mode"] not in groups:
             continue
-        kind = classify(r["mode"], r["timestamp"] or "", files.job_record(r.get("job_id")))
+        meta = files.job_record(r.get("job_id"))
+        if meta and meta.get("live"):              # Phase 9.2: live ticks are not upload runs
+            continue
+        kind = classify(r["mode"], r["timestamp"] or "", meta)
         groups[r["mode"]][kind].append(float(r["processing_s"]))
     return {m: {"warm": _summary(g["warm"]), "cold": _summary(g["cold"]), "unknown": {"n": len(g["unknown"])}}
             for m, g in groups.items()} | {"warmup_fix_utc": WARMUP_FIX_UTC.replace(" ", "T") + "Z"}

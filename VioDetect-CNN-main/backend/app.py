@@ -49,6 +49,9 @@ def create_app(engine=None, db_path=None, upload_dir=None) -> Flask:
     queue = JobQueue(engine.process, db_path=db_path, upload_dir=upload_dir, on_done=on_job_done,
                      on_idle=getattr(engine, "unload_idle", None))
     app.extensions["viodetect_v3"] = {"engine": engine, "queue": queue}
+    if hasattr(engine, "analyze_live"):           # Phase 9.2: live camera ticks (fast mode only)
+        from services.live_service import LiveService
+        app.extensions["viodetect_v3"]["live"] = LiveService(engine, queue)
 
     init_routes(app)
 

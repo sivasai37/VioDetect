@@ -13,7 +13,12 @@ Status: approved 2026-12-08, with the decisions below. Steps 9.1–9.5 (9.6 opti
    - report flagged ticks / total ticks; the threshold is not changed;
    - if false alarms are high, propose an optional "2 flagged ticks in a row" rule with its measured effect, and wait for a decision.
 7. **(B) Simulated feed:** its alerts say **"[SIMULATED]"** (Telegram, e-mail, browser), and its incidents show **"Simulated feed"** on the incident page.
-8. **(C) Validation caveat:** live windows (16 s) differ from the full-video setting the threshold was fitted on (validation, whole videos, 16 of 32 segments over the whole video). **Live results are less validated than upload results.** The page and the docs say so.
+8. **Live threshold (decision 2026-12-08, after 9.1):** the live flag threshold is a **separate value**:
+   - kept in `backend/inference/live_threshold.json`;
+   - until it is fitted it is the fast threshold (0.707), reported everywhere as **"not yet fitted"**;
+   - new step **9.4b** fits it on 16-s windows of **validation** videos only (normal and anomalous, several windows per video), at the same target recall as fast mode (0.95), with the 7.3 method. The number of windows and the estimated GPU time are reported first, before running;
+   - test-set windows are used **once**, in 9.5, to report the result.
+9. **(C) Validation caveat:** live windows (16 s) differ from the full-video setting the threshold was fitted on (validation, whole videos, 16 of 32 segments over the whole video). **Live results are less validated than upload results.** The page and the docs say so.
 
 ## How it works
 - **One path for both sources.** The webcam (L1) and the simulated feed (L2) both run in the browser: frames are captured from a `<video>` element into a 16-s rolling buffer. A tick sends the buffer to the backend, which analyses it in **fast mode only**.
@@ -71,6 +76,7 @@ Status: approved 2026-12-08, with the decisions below. Steps 9.1–9.5 (9.6 opti
 - **9.2 Live endpoint and incidents:** H.264 clip, snapshot, job record, cooldown per camera, alerts through the existing rules, "[SIMULATED]".
 - **9.3 Simulated feed backend:** list and stream Anomaly_Test videos; ground truth on simulated incidents.
 - **9.4 Frontend `/live`:** capture, ring buffer, scheduler (15 / 10 s / back-to-back), tile and overlays, readout, p chart, latency, both tabs, the validation caveat (C).
+- **9.4b Live threshold:** fit on 16-s windows of validation videos only (see decision 8). Plan, window count and estimated GPU time first, then wait.
 - **9.5 Real end-to-end on the MX450:**
   - database copy and `VIODETECT_ALERTS=0`;
   - measured latency (at least 20 ticks per source);
@@ -108,3 +114,39 @@ Status: approved 2026-12-08, with the decisions below. Steps 9.1–9.5 (9.6 opti
 - 4 of the 6 normal-video windows in this run were flagged (p 0.72, 0.74, 0.75, 0.79 at threshold 0.707).
 - On whole Anomaly_Test videos the false-alarm rate is 10.0% (7.3).
 - Six windows are too few to quote as a rate. 9.5 measures it as decided (A), and the threshold stays as it is until then.
+
+## 9.2 Results (2026-12-08)
+**Endpoint** `POST /api/v3/live/analyze` (multipart: `frames` as JPEG parts in capture order, `timestamps` as a JSON list of ms, `source`, `kind` = webcam | sim):
+- **200:** p, live threshold and whether it is fitted, flagged, top-3, timeline, window, server timings, and `incident` = created | cooldown | null.
+- **409:** `busy` = `upload_running` | `upload_waiting` | `gpu_busy`. Never queued; the GPU is not touched when uploads are running or waiting.
+- **400:** bad source name, kind, timestamps or frames. **503:** no live engine.
+- **`/api/v3/status`** gains `live`: busy reason, live threshold, `threshold_fitted`, `threshold_source`, cooldown.
+
+**Incidents** (`backend/services/live_service.py`):
+- A flagged tick creates at most one incident per camera per 60 s.
+- The window is written as H.264 MP4 (PyAV `libx264`, `clip.mp4`) plus the peak JPEG, with an `analysis_jobs` row and a `_job.json` holding `live` (camera, kind, simulated, capture times, threshold source).
+- The incident page gets `details.live`. A simulated incident takes its ground truth from `live.ground_truth` (set in 9.3).
+- Live runs are kept out of the upload timing statistics. Delete removes the clip and snapshot.
+- Alerts use the normal rules, with the cooldown keyed on the camera name. Simulated feeds put "[SIMULATED]" in the subject, body and Telegram caption, plus a "not a real camera" line.
+
+**Live threshold:** `backend/inference/live_threshold.json` holds `threshold: null`, `fitted: false`. So the fast threshold 0.707 is used and reported as "not yet fitted".
+
+**Tests:** `backend/training/v3/tests/test_phase92_live.py` (18).
+
+**Model load time (item 2 of the 9.2 review), measured 2026-12-08, nothing changed:**
+- **Two fresh processes in a row.** Free RAM before each: 0.7 and then 1.6 GB of 7.8 GB. Chrome about 1.3 GB, VS Code about 0.85 GB, Windows services; Memory Compression at 0.4 GB.
+- Windows Update (`TiWorker`) and Defender (`MsMpEng`) were active.
+
+| stage | run 1 | run 2 |
+|---|---|---|
+| import torch + transformers | 36.3 s | 14.7 s |
+| CUDA context | 2.9 s | 1.2 s |
+| fast heads | 1.3 s | 0.2 s |
+| SigLIP2-B weights → GPU | 43.1 s | 13.9 s |
+| warm-up pass | 14.4 s | 7.6 s |
+| heads + weights + warm-up ("load") | 58.8 s | 21.8 s |
+
+- **Cause:** memory pressure and a cold file cache. With too little free RAM, Windows drops the file cache and pages, so cold reads of the libraries and weights become slow. Background Update and Defender scans add to it.
+- **How the measurements compare:** the 7.2 value (10.9 s) was a warm machine. The 139.9 s in the 9.1 timing run had the same conditions, probably worse.
+- **The warm-up pass:** it is a real analysis of 32 frames. On a warm GPU it takes about 5 s, and it adds 2–9 s when cold.
+- **Not changed.** Options for later: start the backend with fewer apps open; exclude the venv and the model cache from Defender scanning (your decision).

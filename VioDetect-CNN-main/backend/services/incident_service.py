@@ -216,6 +216,8 @@ def get_incident(detection_id: int, files: IncidentFiles, ground_truth: Optional
     # answer details not in the detections row: binary p + threshold, peak, snapshot time, video, groups.
     # None for legacy rows and for analyses before 8.3 (not recorded then).
     out["details"] = ({k: rec.get(k) for k in ("binary", "decision", "groups", "peak", "video", "snapshot",
-                                               "model", "model_loaded_in_job", "timing_s")} if rec else None)
-    out["ground_truth"] = (ground_truth or GROUND_TRUTH).lookup(files.video(row.get("job_id"), row.get("filename")))
+                                               "model", "model_loaded_in_job", "timing_s", "live")} if rec else None)
+    live_gt = ((rec or {}).get("live") or {}).get("ground_truth")      # simulated feed: the source video's class
+    out["ground_truth"] = live_gt or (ground_truth or GROUND_TRUTH).lookup(
+        files.video(row.get("job_id"), row.get("filename")))
     return out

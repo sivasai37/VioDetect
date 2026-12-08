@@ -1,0 +1,5 @@
+{
+ "threshold": null,
+ "fitted": false,
+ "note": "Live (16-s window) flag threshold. null = not yet fitted: the fast-mode threshold (fitted on whole videos) is used. Step 9.4b fits it on 16-s windows of validation videos only (docs/v3_phase9_live_plan.md)."
+}

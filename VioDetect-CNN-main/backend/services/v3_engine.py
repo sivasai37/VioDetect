@@ -318,6 +318,7 @@ def on_job_done(job_id: str, result: Dict[str, Any], detection_id: int) -> None:
         return
     from services.notification_service import NotificationService
     filename = result.get("filename", job_id)
+    live = result.get("live") or {}                # Phase 9.2: live ticks: cooldown per camera, [SIMULATED]
     NotificationService.trigger_alerts(filename=filename, primary_prediction="Violent",
                                        detected_category=a["category"], confidence_score=a["confidence"],
                                        respect_settings_threshold=a["respect_settings_threshold"],
@@ -325,4 +326,5 @@ def on_job_done(job_id: str, result: Dict[str, Any], detection_id: int) -> None:
                                        fallback=a.get("fallback"),
                                        mode=result["mode"], peak=result.get("peak"),
                                        snapshot_path=(result.get("snapshot") or {}).get("path"),
-                                       source=filename)
+                                       source=live.get("source") or filename,
+                                       simulated=bool(live.get("simulated")))

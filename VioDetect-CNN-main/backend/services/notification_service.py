@@ -66,9 +66,12 @@ def alert_text(a: Dict[str, Any]) -> Dict[str, str]:
              f"Time: {a['timestamp']}"]
     subject = (f"VioDetect alert: {a['label']}" if a.get("basis") == "binary"
                else f"VioDetect alert: {a['label']} ({float(a['confidence']) * 100:.0f}%)")
-    return {"subject": subject,
-            "body": "VioDetect alert\n\n" + "\n".join(lines) + "\n",
-            "caption": "🚨 VioDetect alert\n" + "\n".join(lines)}
+    sim = "[SIMULATED] " if a.get("simulated") else ""    # Phase 9.2: simulated CCTV feed, never a real camera
+    if sim:
+        lines.insert(0, "Source: simulated CCTV feed (a stored test video), not a real camera")
+    return {"subject": sim + subject,
+            "body": sim + "VioDetect alert\n\n" + "\n".join(lines) + "\n",
+            "caption": "🚨 " + sim + "VioDetect alert\n" + "\n".join(lines)}
 
 
 class NotificationService:
@@ -85,11 +88,12 @@ class NotificationService:
                        peak: Optional[Dict[str, Any]] = None, snapshot_path: Optional[str] = None,
                        source: Optional[str] = None, basis: str = "class",
                        threshold: Optional[float] = None,
-                       fallback: Optional[Dict[str, Any]] = None) -> threading.Thread:
+                       fallback: Optional[Dict[str, Any]] = None, simulated: bool = False) -> threading.Thread:
         """Dispatch in a background thread (returned, so callers/tests can join it)."""
         alert = {"filename": filename, "primary_prediction": primary_prediction, "label": detected_category,
                  "confidence": float(confidence_score), "mode": mode, "peak": peak, "snapshot_path": snapshot_path,
-                 "source": source or filename, "basis": basis, "threshold": threshold, "fallback": fallback}
+                 "source": source or filename, "basis": basis, "threshold": threshold, "fallback": fallback,
+                 "simulated": bool(simulated)}
         thread = threading.Thread(target=cls._process_alerts, args=(alert, respect_settings_threshold), daemon=True)
         thread.start()
         return thread
