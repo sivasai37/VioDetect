@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { PageTitle } from "@/components/console/ConsoleLayout";
+import { PANEL, PageTitle, SECTION_TITLE } from "@/components/console/ConsoleLayout";
 import { useIncidents, useTiming } from "@/hooks/useConsole";
 import { SEVERITY_COLOR, zoneName } from "@/lib/console";
 import { dashboardCounts, type Count } from "@/lib/log";
@@ -16,21 +16,21 @@ export const isNumericValue = (v: string) => /^(\d|—$)/.test(v);
 function Tile({ title, value, note, testId }: { title: string; value: string; note: string; testId: string }) {
   const numeric = isNumericValue(value);
   return (
-    <div className="flex-[1_1_200px] bg-cc-panel border border-cc-line rounded-lg px-4 py-3" data-testid={testId}>
-      <div className="font-mono text-[11px] text-cc-dim tracking-[0.06em]">{title}</div>
+    <div className={`${PANEL} flex-[1_1_220px] px-5 py-4`} data-testid={testId}>
+      <div className="text-[13px] font-semibold text-cc-dim">{title}</div>
       <div
-        className={numeric ? "font-mono text-[26px] text-cc-hi mt-0.5" : "text-[15px] leading-snug text-cc-soft mt-2 mb-1.5"}
+        className={numeric ? "font-mono text-[28px] text-cc-hi mt-1" : "text-[16px] leading-snug text-cc-soft mt-2 mb-1.5"}
         data-testid={`${testId}-value`}
       >
         {value}
       </div>
-      <div className="text-xs text-cc-soft">{note}</div>
+      <div className="text-[13px] text-cc-soft">{note}</div>
     </div>
   );
 }
 
 /** One-series horizontal bars: label | bar | value. Text in text colours; the bar carries the colour. */
-function Bars({ rows, color = "#7CC8F2", unit = "", colorOf }: {
+function Bars({ rows, color = "var(--cc-bartop)", unit = "", colorOf }: {
   rows: Count[];
   color?: string;
   unit?: string;
@@ -38,16 +38,16 @@ function Bars({ rows, color = "#7CC8F2", unit = "", colorOf }: {
 }) {
   const max = Math.max(1, ...rows.map((r) => r.n));
   return (
-    <div className="flex flex-col gap-[6px]" role="list">
+    <div className="flex flex-col gap-2" role="list">
       {rows.map((r) => (
         <div
           key={r.key}
           role="listitem"
-          className="grid grid-cols-[minmax(90px,150px)_1fr_40px] gap-2.5 items-center"
+          className="grid grid-cols-[minmax(110px,170px)_minmax(0,1fr)_44px] gap-3 items-center"
           title={`${r.label}: ${r.n}${unit}`}
         >
-          <span className="text-cc-soft truncate">{r.label}</span>
-          <span className="h-2.5 bg-[#16222D] rounded-[4px]" aria-hidden="true">
+          <span className="text-cc-soft [overflow-wrap:anywhere]">{r.label}</span>
+          <span className="h-2.5 bg-cc-track rounded-[4px]" aria-hidden="true">
             {r.n > 0 && (
               <span
                 className="block h-2.5 rounded-[4px]"
@@ -64,11 +64,11 @@ function Bars({ rows, color = "#7CC8F2", unit = "", colorOf }: {
 
 function Panel({ title, children, rows, note }: { title: string; children: React.ReactNode; rows: Count[]; note?: string }) {
   return (
-    <section aria-label={title} className="flex-[1_1_380px] min-w-0 bg-cc-panel border border-cc-line rounded-lg p-3.5 flex flex-col gap-3">
-      <h2 className="font-mono m-0 text-xs text-cc-dim tracking-[0.06em]">{title}</h2>
+    <section aria-label={title} className={`${PANEL} flex-[1_1_400px] min-w-0 p-5 flex flex-col gap-3`}>
+      <h2 className={SECTION_TITLE}>{title}</h2>
       {children}
-      {note && <p className="m-0 text-[11px] text-cc-faint">{note}</p>}
-      <details className="text-xs text-cc-dim">
+      {note && <p className="m-0 text-[13px] text-cc-dim">{note}</p>}
+      <details className="text-[13px] text-cc-dim">
         <summary className="cursor-pointer">Table view</summary>
         <table className="mt-2 border-collapse">
           <tbody>
@@ -116,41 +116,41 @@ export function OperationsDashboard() {
 
   return (
     <>
-      <PageTitle aside="COUNTED FROM THE INCIDENT LOG · NO ESTIMATES">Operations Dashboard</PageTitle>
+      <PageTitle aside="Counted from the Incident Log · no estimates">Operations Dashboard</PageTitle>
       {isLoading && <p role="status" className="m-0 text-cc-dim">Loading…</p>}
       {isError && <p role="alert" className="m-0 text-cc-red">Could not load the records from the backend.</p>}
       {c && (
         <>
-          <div className="flex flex-wrap gap-3">
-            <Tile testId="kpi-records" title="RECORDS" value={String(c.total)} note={`${c.v3} v3 · ${c.legacy} legacy CNN`} />
+          <div className="flex flex-wrap gap-5">
+            <Tile testId="kpi-records" title="Records" value={String(c.total)} note={`${c.v3} v3 · ${c.legacy} legacy CNN`} />
             <Tile
               testId="kpi-critical"
-              title="CRITICAL"
+              title="Critical"
               value={String(c.severity.CRITICAL.all)}
               note={`${c.severity.CRITICAL.v3} v3 · ${c.severity.CRITICAL.legacy} legacy`}
             />
-            <Tile testId="kpi-fast" title="FAST · TYPICAL TIME" value={tt.fast.value} note={tt.fast.note} />
-            <Tile testId="kpi-accurate" title="ACCURATE · TYPICAL TIME" value={tt.accurate.value} note={tt.accurate.note} />
+            <Tile testId="kpi-fast" title="Fast · typical time" value={tt.fast.value} note={tt.fast.note} />
+            <Tile testId="kpi-accurate" title="Accurate · typical time" value={tt.accurate.value} note={tt.accurate.note} />
           </div>
 
-          <div className="flex flex-wrap gap-3">
-            <Panel title={`SEVERITY · ALL ${c.total} RECORDS`} rows={sevRows}>
+          <div className="flex flex-wrap gap-5">
+            <Panel title={`Severity · all ${c.total} records`} rows={sevRows}>
               <Bars rows={sevRows} colorOf={(k) => SEVERITY_COLOR[k as Severity]} />
             </Panel>
             <Panel
-              title={`RECORDS PER DAY (${zoneName()})`}
+              title={`Records per day (${zoneName()})`}
               rows={c.perDay.map((d) => ({ ...d, label: `${d.label}${c.perDayV3[d.key] ? ` (${c.perDayV3[d.key]} v3)` : ""}` }))}
             >
               <Bars rows={c.perDay.map((d) => ({ ...d, label: `${d.label}${c.perDayV3[d.key] ? ` · ${c.perDayV3[d.key]} v3` : ""}` }))} />
             </Panel>
-            <Panel title={`v3 ANALYSES · MODE (${c.v3})`} rows={c.byMode}>
+            <Panel title={`v3 analyses · mode (${c.v3})`} rows={c.byMode}>
               <Bars rows={c.byMode} />
             </Panel>
-            <Panel title="v3 ANALYSES · ANSWER TYPE" rows={c.byType}>
+            <Panel title="v3 analyses · answer type" rows={c.byType}>
               <Bars rows={c.byType} />
             </Panel>
             <Panel
-              title="v3 ANALYSES · TOP-1 CLASS"
+              title="v3 analyses · top-1 class"
               rows={c.topClass}
               note={`Fast mode stores its top-1 class but does not claim it.${
                 c.fastNormalFirstButFlagged

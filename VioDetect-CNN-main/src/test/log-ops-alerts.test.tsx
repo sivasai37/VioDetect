@@ -41,7 +41,7 @@ describe("Incident Log", () => {
   it("table with LEGACY tag, uncertain wording, paging and filters; a row opens the incident", async () => {
     mockFetch({ "/api/v3/status": makeStatus(), "/history/60": many[0], "/history": many, "/api/v3/jobs": [] });
     renderAt("/log");
-    expect(await screen.findByText(/32 RECORDS · 2 v3 · 30 LEGACY · TIMES IN/)).toBeInTheDocument();
+    expect(await screen.findByText(/32 records · 2 v3 · 30 legacy · times in/)).toBeInTheDocument();
     expect(screen.getAllByTestId("log-row")).toHaveLength(25);
     expect(screen.getByTestId("log-count")).toHaveTextContent("Showing 1–25 of 32");
     const first = screen.getAllByTestId("log-row")[0];
@@ -52,10 +52,10 @@ describe("Incident Log", () => {
     fireEvent.click(screen.getByRole("button", { name: "Next ›" }));
     expect(screen.getAllByTestId("log-row")).toHaveLength(7);
 
-    fireEvent.change(screen.getByLabelText("MODE"), { target: { value: "accurate" } });
+    fireEvent.change(screen.getByLabelText("Mode"), { target: { value: "accurate" } });
     expect(screen.getAllByTestId("log-row")).toHaveLength(2);
     expect(screen.getByTestId("log-count")).toHaveTextContent("Showing 1–2 of 2 matching");
-    fireEvent.change(screen.getByLabelText("SEARCH"), { target: { value: "nothing-like-this" } });
+    fireEvent.change(screen.getByLabelText("Search"), { target: { value: "nothing-like-this" } });
     expect(screen.getByText("No incidents match these filters.")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
     expect(screen.getAllByTestId("log-row")).toHaveLength(25);
@@ -76,7 +76,7 @@ describe("Operations Dashboard", () => {
     expect(screen.getByTestId("kpi-fast")).toHaveTextContent("median of 3 runs (11.3 s–15.8 s)");
     expect(screen.getByTestId("kpi-fast")).toHaveTextContent("1 before the warm-up fix: 47.8 s, not in the median");
     expect(screen.getByTestId("kpi-accurate")).toHaveTextContent("no warm run yet");
-    expect(screen.getByRole("region", { name: "SEVERITY · ALL 32 RECORDS" })).toHaveTextContent("CRITICAL");
+    expect(screen.getByRole("region", { name: "Severity · all 32 records" })).toHaveTextContent("CRITICAL");
     expect(screen.getAllByText("Table view").length).toBe(5);
   });
 
@@ -103,8 +103,8 @@ describe("Alert Configuration", () => {
     });
     renderAt("/alerts");
     const tg = await screen.findByTestId("row-telegram");
-    await waitFor(() => expect(tg).toHaveTextContent("YES"));
-    expect(screen.getByTestId("row-email")).toHaveTextContent("NO · set SMTP_USERNAME / SMTP_PASSWORD");
+    await waitFor(() => expect(tg).toHaveTextContent("Yes"));
+    expect(screen.getByTestId("row-email")).toHaveTextContent("No · set SMTP_USERNAME / SMTP_PASSWORD");
     expect(await screen.findByTestId("slider-value")).toHaveTextContent("60%");
     expect(screen.getByText("60 s")).toBeInTheDocument();
     const rules = screen.getByTestId("rules");

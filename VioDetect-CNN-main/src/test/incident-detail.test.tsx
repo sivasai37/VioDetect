@@ -36,7 +36,8 @@ describe("Incident Detail", () => {
   it("player with overlays, timeline that seeks, report, top-3, snapshot, ground truth", async () => {
     mockFetch({ "/api/v3/status": makeStatus(), "/history/59": withDetails() });
     renderAt("/incidents/59");
-    expect(await screen.findByRole("heading", { level: 1, name: "Incident SRC-0059 · Robbery102_x264.mp4" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Incident SRC-0059" })).toBeInTheDocument();
+    expect(await screen.findByTestId("incident-file")).toHaveTextContent("Robbery102_x264.mp4");
     const video = screen.getByLabelText("Stored video Robbery102_x264.mp4");
     expect(video).toHaveAttribute("src", "http://127.0.0.1:5000/history/59/video");
     expect(screen.getByTestId("playback")).toHaveTextContent("▶ PLAYBACK 00:00 / 01:01");
@@ -49,12 +50,12 @@ describe("Incident Detail", () => {
     fireEvent.click(screen.getByRole("button", { name: "Jump to peak (00:42)" }));
 
     expect(screen.getByTestId("answer")).toHaveTextContent("Stealing 66%");
-    expect(screen.getByText("ANSWER · CLASS (CALIBRATED)")).toBeInTheDocument();
+    expect(screen.getByText("Answer · class (calibrated)")).toBeInTheDocument();
     expect(screen.getByTestId("flag-line")).toHaveTextContent("Flagged violent / crime: p = 0.99 (threshold 0.75)");
     expect(screen.getByTestId("ground-truth")).toHaveTextContent("Ground truth (test set): Robbery");
-    expect(screen.getByRole("heading", { name: "Top-3" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Top-3 classes" })).toBeInTheDocument();
     expect(screen.getByAltText("Peak frame of SRC-0059")).toHaveAttribute("src", "http://127.0.0.1:5000/history/59/snapshot");
-    expect(screen.getByText("peak frame · 00:43")).toBeInTheDocument();
+    expect(screen.getAllByText("Peak frame · 00:43")).toHaveLength(2);   // facts + print-only figure
     expect(screen.getByText("207.2 s (incl. model load)")).toBeInTheDocument();
   });
 

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AppRoutes, REDIRECTS } from "@/routes";
@@ -50,21 +50,32 @@ describe("console shell", () => {
   it("status bar shows real status, thresholds per mode, and channels as yes/no only", async () => {
     mockFetch({ "/api/v3/status": makeStatus() });
     renderAt("/");
-    expect(await screen.findByText("SYSTEM ONLINE")).toBeInTheDocument();
-    expect(screen.getByText("● FAST loaded")).toHaveAttribute("title", "flags at p ≥ 0.71");
-    expect(screen.getByText("○ ACCURATE loads on first use")).toHaveAttribute("title", "flags at p ≥ 0.75");
+    // 8.6: one row of chips; details in tooltips and the System details panel
+    expect(await screen.findByText("Online")).toBeInTheDocument();
+    expect(screen.getByTestId("fast-badge")).toHaveAttribute("title", "Fast loaded, flags at p ≥ 0.71");
+    expect(screen.getByTestId("fast-badge")).toHaveTextContent("Fast ●loaded");
+    expect(screen.getByTestId("accurate-badge")).toHaveAttribute("title", "flags at p ≥ 0.75");
+    expect(screen.getByTestId("accurate-badge")).toHaveTextContent("ACCURATE loads on first use");
     expect(screen.getByTestId("gpu")).toHaveTextContent("GPU 1,037 / 2,048 MB");
-    expect(screen.getByTestId("queue")).toHaveTextContent("QUEUE idle");
+    expect(screen.getByTestId("queue")).toHaveTextContent("Queue idle");
     const alerts = screen.getByTestId("alerts");
-    expect(alerts).toHaveTextContent("TELEGRAM ON");
-    expect(alerts).toHaveTextContent("EMAIL ON · NO SMTP CREDENTIALS");
-    expect(alerts).toHaveTextContent("BROWSER ON");
+    expect(alerts).toHaveTextContent("Alerts2 ✓1 ⚠");
+    expect(alerts).toHaveAttribute("title", "TELEGRAM ON · EMAIL ON · NO SMTP CREDENTIALS · BROWSER ON");
+    expect(screen.queryByTestId("system-details")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /System details/ }));
+    const details = screen.getByRole("region", { name: "System details" });
+    expect(details).toHaveTextContent("⚠ EMAIL ON · NO SMTP CREDENTIALS");
+    expect(details).toHaveTextContent("✓ TELEGRAM ON");
+    expect(details).toHaveTextContent("flags at p ≥ 0.71");
+    expect(screen.getByRole("button", { name: /System details/ })).toHaveAttribute("aria-expanded", "true");
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByTestId("system-details")).not.toBeInTheDocument();
   });
 
-  it("shows BACKEND OFFLINE when the server is unreachable", async () => {
+  it("shows Backend offline when the server is unreachable", async () => {
     mockFetch({}, true);
     renderAt("/");
-    expect(await screen.findByText("BACKEND OFFLINE")).toBeInTheDocument();
+    expect(await screen.findByText("Backend offline")).toBeInTheDocument();
     expect(screen.queryByTestId("models")).not.toBeInTheDocument();
   });
 

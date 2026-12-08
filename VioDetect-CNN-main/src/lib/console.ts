@@ -51,10 +51,11 @@ export const pct = (p: number | null | undefined, digits = 0) =>
   p == null || !Number.isFinite(p) ? "—" : `${(p * 100).toFixed(digits)}%`;
 
 // ---------------------------------------------------------------------------------------------- severity
+/** CSS variables (8.6): the shade follows the theme (src/index.css); the hue is red / amber / green in both. */
 export const SEVERITY_COLOR: Record<Severity, string> = {
-  CRITICAL: "#F0524D",
-  REVIEW: "#F5B341",
-  CLEAR: "#3DD68C",
+  CRITICAL: "var(--cc-red)",
+  REVIEW: "var(--cc-amber)",
+  CLEAR: "var(--cc-green)",
 };
 
 /** Approved 2026-12-06. The backend computes severity (incident_service.severity); this is the legend text. */
@@ -82,6 +83,8 @@ export function modeTestSummary(mode: Mode) {
 }
 
 export const MODE_LABEL: Record<Mode, string> = { fast: "FAST", accurate: "ACCURATE" };
+/** Sentence-case mode name for running text (8.6). */
+export const MODE_NAME: Record<Mode, string> = { fast: "Fast", accurate: "Accurate" };
 
 /** The alert/flag threshold of a mode, from the live status (bundle manifest). Never hard-coded. */
 export function thresholdFor(status: SystemStatus | undefined, mode: Mode): number | undefined {
@@ -132,6 +135,18 @@ export function gpuText(gpu: SystemStatus["gpu"]): string | null {
   if (!gpu) return null;
   const card = `GPU ${mb(gpu.used_mb)} / ${mb(gpu.total_mb)} MB`;
   return gpu.models_mb != null ? `models ${mb(gpu.models_mb)} MB · ${card}` : card;
+}
+
+/** Status-bar chip (8.6): the whole card only, "GPU 1,609 / 2,048 MB"; model memory is in the tooltip and details. */
+export function gpuCardText(gpu: SystemStatus["gpu"]): string | null {
+  return gpu ? `GPU ${mb(gpu.used_mb)} / ${mb(gpu.total_mb)} MB` : null;
+}
+
+/** Alerts chip (8.6): channels that will send (✓) and channels that are on but can't send (⚠). */
+export function alertSummary(s: SystemStatus): { ok: number; warn: number; paused: boolean } {
+  if (!s.alerts.server_alerts_enabled) return { ok: 0, warn: 0, paused: true };
+  const b = channelBadges(s);
+  return { ok: b.filter((x) => x.tone === "ok").length, warn: b.filter((x) => x.tone === "warn").length, paused: false };
 }
 
 /** Accurate-mode badge text and the Analyze Footage note, from its idle-unload state. */

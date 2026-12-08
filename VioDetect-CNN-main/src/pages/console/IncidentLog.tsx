@@ -1,16 +1,16 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { PageTitle } from "@/components/console/ConsoleLayout";
+import { OUTLINE_BTN, PANEL, PageTitle } from "@/components/console/ConsoleLayout";
 import { useIncidents } from "@/hooks/useConsole";
-import { MODE_LABEL, SEVERITY_COLOR, formatLocal, pct, zoneName } from "@/lib/console";
+import { MODE_NAME, SEVERITY_COLOR, formatLocal, pct, zoneName } from "@/lib/console";
 import { answerConfidence, answerLabel, answerType, srcId } from "@/lib/incident";
 import { NO_FILTERS, filterIncidents, type LogFilters } from "@/lib/log";
 
 const PAGE = 25;
 const field =
   "min-h-[40px] bg-cc-nav text-cc-hi border border-cc-line2 rounded-md px-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cc-accent";
-const labelCls = "font-mono flex flex-col gap-1 text-[11px] text-cc-dim";
-const th = "px-3 py-2.5 border-b border-cc-line font-normal";
+const labelCls = "flex flex-col gap-1.5 text-[13px] font-semibold text-cc-dim";
+const th = "px-4 py-3 border-b border-cc-line font-semibold";
 
 export function IncidentLog() {
   const { data, isLoading, isError } = useIncidents();
@@ -33,7 +33,7 @@ export function IncidentLog() {
       <PageTitle
         aside={
           data
-            ? `${data.length} RECORDS · ${data.length - legacy} v3 · ${legacy} LEGACY · TIMES IN ${zoneName()}`
+            ? `${data.length} records · ${data.length - legacy} v3 · ${legacy} legacy · times in ${zoneName()}`
             : undefined
         }
       >
@@ -42,11 +42,11 @@ export function IncidentLog() {
 
       <form
         aria-label="Filters"
-        className="flex flex-wrap gap-2.5 items-end bg-cc-panel border border-cc-line rounded-lg p-3"
+        className={`${PANEL} flex flex-wrap gap-4 items-end p-5`}
         onSubmit={(e) => e.preventDefault()}
       >
         <label className={labelCls}>
-          SEVERITY
+          Severity
           <select className={`${field} min-w-[130px]`} value={f.severity} onChange={(e) => set({ severity: e.target.value as LogFilters["severity"] })}>
             <option value="all">All</option>
             <option value="CRITICAL">Critical</option>
@@ -55,7 +55,7 @@ export function IncidentLog() {
           </select>
         </label>
         <label className={labelCls}>
-          MODE
+          Mode
           <select className={`${field} min-w-[130px]`} value={f.mode} onChange={(e) => set({ mode: e.target.value as LogFilters["mode"] })}>
             <option value="all">All</option>
             <option value="fast">Fast</option>
@@ -64,7 +64,7 @@ export function IncidentLog() {
           </select>
         </label>
         <label className={labelCls}>
-          ANSWER TYPE
+          Answer type
           <select className={`${field} min-w-[150px]`} value={f.type} onChange={(e) => set({ type: e.target.value as LogFilters["type"] })}>
             <option value="all">All</option>
             <option value="class">Class</option>
@@ -74,15 +74,15 @@ export function IncidentLog() {
           </select>
         </label>
         <label className={labelCls}>
-          FROM
+          From
           <input type="date" className={field} value={f.from} onChange={(e) => set({ from: e.target.value })} />
         </label>
         <label className={labelCls}>
-          TO
+          To
           <input type="date" className={field} value={f.to} onChange={(e) => set({ to: e.target.value })} />
         </label>
         <label className={`${labelCls} flex-[1_1_200px]`}>
-          SEARCH
+          Search
           <input
             type="search"
             placeholder="file name or class"
@@ -95,7 +95,7 @@ export function IncidentLog() {
           <button
             type="button"
             onClick={() => set(NO_FILTERS)}
-            className="min-h-[40px] px-3 rounded-md border border-[#2F4A60] bg-transparent text-[#B5E1FA]"
+            className={OUTLINE_BTN}
           >
             Clear filters
           </button>
@@ -106,19 +106,19 @@ export function IncidentLog() {
       {isError && <p role="alert" className="m-0 text-cc-red">Could not load the Incident Log from the backend.</p>}
 
       {data && (
-        <div className="overflow-x-auto bg-cc-panel border border-cc-line rounded-lg">
+        <div className={`${PANEL} overflow-x-auto`}>
           <table className="w-full border-collapse min-w-[860px]">
             <caption className="sr-only">Incidents, newest first. Select a row to open its incident page.</caption>
             <thead>
-              <tr className="font-mono text-[11px] text-cc-dim text-left">
-                <th scope="col" className={th}>SEVERITY</th>
+              <tr className="text-[13px] text-cc-dim text-left">
+                <th scope="col" className={th}>Severity</th>
                 <th scope="col" className={th}>ID</th>
-                <th scope="col" className={th}>TIME</th>
-                <th scope="col" className={th}>SOURCE</th>
-                <th scope="col" className={th}>MODE</th>
-                <th scope="col" className={th}>ANSWER</th>
-                <th scope="col" className={th}>TYPE</th>
-                <th scope="col" className={`${th} text-right`}>CONF.</th>
+                <th scope="col" className={th}>Time</th>
+                <th scope="col" className={th}>Source</th>
+                <th scope="col" className={th}>Mode</th>
+                <th scope="col" className={th}>Answer</th>
+                <th scope="col" className={th}>Type</th>
+                <th scope="col" className={`${th} text-right`}>Conf.</th>
               </tr>
             </thead>
             <tbody>
@@ -131,34 +131,34 @@ export function IncidentLog() {
                     onClick={() => navigate(`/incidents/${r.id}`)}
                     data-testid="log-row"
                   >
-                    <td className="px-3 py-[9px]">
-                      <span className="font-mono text-[11px] font-bold" style={{ color: SEVERITY_COLOR[r.severity] }}>
+                    <td className="px-4 py-3">
+                      <span className="font-mono text-xs font-bold" style={{ color: SEVERITY_COLOR[r.severity] }}>
                         ■ {r.severity}
                       </span>
                     </td>
-                    <td className="font-mono px-3 py-[9px]">
+                    <td className="font-mono px-4 py-3">
                       <Link to={`/incidents/${r.id}`} onClick={(e) => e.stopPropagation()} className="text-cc-accent">
                         {srcId(r.id)}
                       </Link>
                     </td>
-                    <td className="font-mono px-3 py-[9px] text-cc-soft whitespace-nowrap">{formatLocal(r.timestamp_utc)}</td>
-                    <td className="px-3 py-[9px] text-cc-hi max-w-[260px] truncate">{r.filename}</td>
-                    <td className="font-mono px-3 py-[9px] text-[11px]">
+                    <td className="font-mono px-4 py-3 text-cc-soft whitespace-nowrap">{formatLocal(r.timestamp_utc)}</td>
+                    <td className="px-4 py-3 text-cc-hi max-w-[280px] [overflow-wrap:anywhere]">{r.filename}</td>
+                    <td className="font-mono px-4 py-3 text-xs">
                       {r.legacy ? (
                         <span className="text-cc-dim border border-cc-line2 px-1.5 rounded-[3px]">LEGACY</span>
                       ) : (
-                        <span className="text-[#9FC6DE]">{r.mode ? MODE_LABEL[r.mode] : ""}</span>
+                        <span className="text-cc-modetag">{r.mode ? MODE_NAME[r.mode] : ""}</span>
                       )}
                     </td>
-                    <td className="px-3 py-[9px] text-cc-hi">{answerLabel(r)}</td>
-                    <td className="font-mono px-3 py-[9px] text-[11px] text-cc-dim">{answerType(r)}</td>
-                    <td className="font-mono px-3 py-[9px] text-right">{conf == null ? "—" : pct(conf)}</td>
+                    <td className="px-4 py-3 text-cc-hi">{answerLabel(r)}</td>
+                    <td className="font-mono px-4 py-3 text-xs text-cc-dim">{answerType(r)}</td>
+                    <td className="font-mono px-4 py-3 text-right">{conf == null ? "—" : pct(conf)}</td>
                   </tr>
                 );
               })}
               {shown.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="px-3 py-4 text-cc-dim">
+                  <td colSpan={8} className="px-4 py-5 text-cc-dim">
                     No incidents match these filters.
                   </td>
                 </tr>
@@ -169,20 +169,20 @@ export function IncidentLog() {
       )}
 
       {data && (
-        <nav aria-label="Pages" className="font-mono flex justify-between flex-wrap gap-2 text-xs text-cc-dim">
+        <nav aria-label="Pages" className="flex justify-between items-center flex-wrap gap-2 text-[13px] text-cc-dim">
           <span data-testid="log-count">
             {rows.length === 0
               ? "0 matching"
               : `Showing ${cur * PAGE + 1}–${cur * PAGE + shown.length} of ${rows.length}${filtered ? " matching" : ""}`}
           </span>
           <span className="flex gap-3">
-            <button type="button" disabled={cur === 0} onClick={() => setPage(cur - 1)} className="text-cc-accent disabled:text-cc-faint bg-transparent border-0 min-h-[32px]">
+            <button type="button" disabled={cur === 0} onClick={() => setPage(cur - 1)} className="text-cc-accent disabled:text-cc-faint bg-transparent border-0 min-h-[40px] px-2">
               ‹ Prev
             </button>
             <span>
               {cur + 1} / {pages}
             </span>
-            <button type="button" disabled={cur >= pages - 1} onClick={() => setPage(cur + 1)} className="text-cc-accent disabled:text-cc-faint bg-transparent border-0 min-h-[32px]">
+            <button type="button" disabled={cur >= pages - 1} onClick={() => setPage(cur + 1)} className="text-cc-accent disabled:text-cc-faint bg-transparent border-0 min-h-[40px] px-2">
               Next ›
             </button>
           </span>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { PageTitle } from "@/components/console/ConsoleLayout";
+import { PANEL, PageTitle, SECTION_TITLE } from "@/components/console/ConsoleLayout";
 import { consoleApi } from "@/api/consoleApi";
 import { useSystemStatus } from "@/hooks/useConsole";
 import { alertRules } from "@/lib/alertRules";
@@ -10,14 +10,14 @@ import type { ChannelStatus } from "@/types/console";
 
 const yes = (b: boolean | undefined) =>
   b ? <span className="text-cc-green">yes</span> : <span className="text-cc-amber">no</span>;
-const td = "px-3.5 py-3";
-const th = "px-3.5 py-2.5 border-b border-cc-line font-normal";
+const td = "px-5 py-3.5";
+const th = "px-5 py-3 border-b border-cc-line font-semibold";
 const field =
-  "min-h-[40px] bg-cc-nav text-cc-hi border border-cc-line2 rounded-md px-2.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cc-accent";
+  "min-h-[44px] bg-cc-nav text-cc-hi border border-cc-line2 rounded-lg px-3 text-[16px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-cc-accent";
 
 function willSend(c: ChannelStatus | undefined, serverOn: boolean) {
   if (!c) return <span className="text-cc-dim">—</span>;
-  if (c.will_send) return <span className="text-cc-green font-bold">YES</span>;
+  if (c.will_send) return <span className="text-cc-green font-semibold">Yes</span>;
   const why = !serverOn
     ? "paused on server (VIODETECT_ALERTS=0)"
     : !c.enabled
@@ -25,7 +25,7 @@ function willSend(c: ChannelStatus | undefined, serverOn: boolean) {
       : !c.destination_set
         ? "no destination"
         : `set ${c.missing_env.join(" / ")}`;
-  return <span className="text-cc-amber font-bold">NO · {why}</span>;
+  return <span className="text-cc-amber font-semibold">No · {why}</span>;
 }
 
 function permissionText(): string {
@@ -91,7 +91,7 @@ export function AlertConfiguration() {
   );
 
   return (
-    <div className="flex flex-col gap-3.5 max-w-[1080px]">
+    <div className="flex flex-col gap-5 max-w-[1120px]">
       <PageTitle>Alert Configuration</PageTitle>
       {isError && <p role="alert" className="m-0 text-cc-red">Could not load the settings from the backend.</p>}
       {status && !serverOn && (
@@ -100,19 +100,19 @@ export function AlertConfiguration() {
         </p>
       )}
 
-      <section aria-label="Channels" className="bg-cc-panel border border-cc-line rounded-lg overflow-x-auto">
+      <section aria-label="Channels" className={`${PANEL} overflow-x-auto`}>
         <table className="w-full border-collapse min-w-[720px]">
           <caption className="sr-only">Alert channels: yes/no status only; no secrets are shown.</caption>
           <thead>
-            <tr className="font-mono text-[11px] text-cc-dim text-left">
-              <th scope="col" className={th}>CHANNEL</th>
-              <th scope="col" className={th}>ENABLED</th>
-              <th scope="col" className={th}>DESTINATION SET</th>
-              <th scope="col" className={th}>CREDENTIALS (SERVER ENV)</th>
-              <th scope="col" className={th}>WILL SEND</th>
+            <tr className="text-[13px] text-cc-dim text-left">
+              <th scope="col" className={th}>Channel</th>
+              <th scope="col" className={th}>Enabled</th>
+              <th scope="col" className={th}>Destination set</th>
+              <th scope="col" className={th}>Credentials (server env)</th>
+              <th scope="col" className={th}>Will send</th>
             </tr>
           </thead>
-          <tbody className="font-mono">
+          <tbody>
             <tr className="border-b border-cc-row" data-testid="row-telegram">
               <th scope="row" className={`${td} text-left font-sans font-normal text-cc-hi`}>Telegram</th>
               <td className={td}>{toggle("telegram_enabled", "Telegram")}</td>
@@ -145,10 +145,10 @@ export function AlertConfiguration() {
         </table>
       </section>
 
-      <div className="flex flex-wrap gap-3.5">
-        <section aria-labelledby="dest-h" className="flex-[1_1_360px] bg-cc-panel border border-cc-line rounded-lg p-3.5 flex flex-col gap-3">
-          <h2 id="dest-h" className="font-mono m-0 text-xs text-cc-dim tracking-[0.06em]">DESTINATIONS</h2>
-          <label className="flex flex-col gap-1 text-xs text-cc-dim">
+      <div className="flex flex-wrap gap-5">
+        <section aria-labelledby="dest-h" className={`${PANEL} flex-[1_1_380px] p-5 flex flex-col gap-4`}>
+          <h2 id="dest-h" className={SECTION_TITLE}>Destinations</h2>
+          <label className="flex flex-col gap-1.5 text-[13px] font-semibold text-cc-dim">
             Email receiver
             <input
               type="email"
@@ -158,7 +158,7 @@ export function AlertConfiguration() {
               onChange={(e) => set({ email_receiver: e.target.value })}
             />
           </label>
-          <label className="flex flex-col gap-1 text-xs text-cc-dim">
+          <label className="flex flex-col gap-1.5 text-[13px] font-semibold text-cc-dim">
             Telegram chat id
             <input
               type="text"
@@ -169,14 +169,14 @@ export function AlertConfiguration() {
               onChange={(e) => set({ telegram_chat_id: e.target.value })}
             />
           </label>
-          <p className="m-0 text-[11px] text-cc-faint">
+          <p className="m-0 text-[13px] text-cc-dim">
             Tokens and passwords are never shown or stored here; they live only in the server's environment.
           </p>
         </section>
 
-        <section aria-labelledby="thr-h" className="flex-[1_1_360px] bg-cc-panel border border-cc-line rounded-lg p-3.5 flex flex-col gap-3">
-          <h2 id="thr-h" className="font-mono m-0 text-xs text-cc-dim tracking-[0.06em]">THRESHOLD AND COOLDOWN</h2>
-          <label className="flex flex-col gap-1.5 text-xs text-cc-dim">
+        <section aria-labelledby="thr-h" className={`${PANEL} flex-[1_1_380px] p-5 flex flex-col gap-4`}>
+          <h2 id="thr-h" className={SECTION_TITLE}>Threshold and cooldown</h2>
+          <label className="flex flex-col gap-2 text-[13px] font-semibold text-cc-dim">
             <span>
               Accurate-mode class / group confidence threshold{" "}
               <span className="font-mono text-base text-cc-hi" data-testid="slider-value">
@@ -194,28 +194,28 @@ export function AlertConfiguration() {
               className="w-full accent-cc-accent"
               aria-label="Accurate-mode confidence threshold"
             />
-            <span className="text-[11px] text-cc-faint">
+            <span className="text-[13px] font-normal text-cc-dim">
               Below it, a CRITICAL accurate result still alerts, as "Suspicious activity (most likely …)".
             </span>
           </label>
-          <div className="text-xs text-cc-dim">
+          <div className="text-[13px] text-cc-dim">
             Cooldown per source{" "}
             <span className="font-mono text-cc-hi">{status ? `${Math.round(status.alerts.cooldown_s)} s` : "—"}</span>{" "}
-            <span className="text-cc-faint">(server setting VIODETECT_ALERT_COOLDOWN_S)</span>
+            <span className="text-cc-dim">(server setting VIODETECT_ALERT_COOLDOWN_S)</span>
           </div>
           <button
             type="button"
             onClick={save}
             disabled={!dirty || busy}
-            className="self-start min-h-[44px] px-[18px] rounded-md border-0 bg-cc-button text-white font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+            className="self-start min-h-[44px] px-6 rounded-lg border-0 bg-cc-button text-white font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {busy ? "Saving…" : dirty ? "Save configuration" : "Saved"}
           </button>
         </section>
       </div>
 
-      <section aria-labelledby="rules-h" className="bg-cc-panel border border-cc-line rounded-lg px-4 py-3.5">
-        <h2 id="rules-h" className="font-mono m-0 mb-2.5 text-xs text-cc-dim tracking-[0.06em]">WHEN AN ALERT IS SENT</h2>
+      <section aria-labelledby="rules-h" className={`${PANEL} p-5`}>
+        <h2 id="rules-h" className={`${SECTION_TITLE} mb-3`}>When an alert is sent</h2>
         <ul className="m-0 pl-[18px] flex flex-col gap-2 leading-normal list-disc" data-testid="rules">
           {alertRules(status).map((r) => (
             <li key={r.title}>

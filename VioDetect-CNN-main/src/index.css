@@ -130,8 +130,129 @@
   }
 }
 
+/* Phase 8.6: console theme. Dark is the default; html.light (ThemeProvider, localStorage viodetect_theme) switches.
+   Severity hues stay red/amber/green; the light shades pass WCAG AA (4.5:1) as text on white and on chips. */
+.console {
+  --cc-bg: #070B10;
+  --cc-panel: #0C1218;
+  --cc-nav: #0A1016;
+  --cc-well: #04070A;
+  --cc-line: #1E2A36;
+  --cc-line2: #2A3A4A;
+  --cc-row: #17222C;
+  --cc-text: #D6DEE6;
+  --cc-hi: #EEF3F7;
+  --cc-soft: #B8C4CF;
+  --cc-dim: #8FA0B0;
+  --cc-faint: #8193A3;
+  --cc-accent: #7CC8F2;
+  --cc-active: #13202C;
+  --cc-activeline: #24425A;
+  --cc-red: #F0524D;
+  --cc-amber: #F5B341;
+  --cc-green: #3DD68C;
+  --cc-button: #2C7DB0;
+  --cc-chip: #13202C;
+  --cc-track: #16222D;
+  --cc-frame: #04070A;
+  --cc-btnline: #2F4A60;
+  --cc-btntext: #B5E1FA;
+  --cc-dangerline: #5A2427;
+  --cc-dangertext: #F79B97;
+  --cc-alarm: #1F0E10;
+  --cc-badgeink: #0A0F14;
+  --cc-selected: #10263A;
+  --cc-selectedline: #3B7FA8;
+  --cc-modetag: #9FC6DE;
+  --cc-droparea: #0C141C;
+  --cc-barlow: #2B5A78;
+  --cc-bartop: #7CC8F2;
+  --cc-barother: #4E7C99;
+  --cc-ring: #FFFFFF;
+  --cc-neutral: #5E7F99;
+}
+html.light .console {
+  --cc-bg: #EEF1F4;
+  --cc-panel: #FFFFFF;
+  --cc-nav: #F7F9FA;
+  --cc-well: #E8EDF1;
+  --cc-line: #D5DBE0;
+  --cc-line2: #B9C3CC;
+  --cc-row: #E3E8EC;
+  --cc-text: #1B2630;
+  --cc-hi: #0B1218;
+  --cc-soft: #3C4A57;
+  --cc-dim: #4A5763;
+  --cc-faint: #55636F;
+  --cc-accent: #0B63A8;
+  --cc-active: #DCE7F1;
+  --cc-activeline: #9DB7CC;
+  --cc-red: #C62828;
+  --cc-amber: #9A5B00;
+  --cc-green: #187A45;
+  --cc-button: #0B63A8;
+  --cc-chip: #E8EDF1;
+  --cc-track: #E3E8EC;
+  --cc-frame: #04070A;
+  --cc-btnline: #9DB7CC;
+  --cc-btntext: #0B4F86;
+  --cc-dangerline: #E3A39E;
+  --cc-dangertext: #B3261E;
+  --cc-alarm: #FDECEA;
+  --cc-badgeink: #FFFFFF;
+  --cc-selected: #E3EEF8;
+  --cc-selectedline: #0B63A8;
+  --cc-modetag: #0B4F86;
+  --cc-droparea: #F7F9FA;
+  --cc-barlow: #9DB7CC;
+  --cc-bartop: #0B63A8;
+  --cc-barother: #7FA7C6;
+  --cc-ring: #0B1218;
+  --cc-neutral: #7FA7C6;
+}
+
 /* Phase 8.3: printing an incident (Print button) — light paper, no status bar / nav / video controls */
 @media print {
+  /* 8.6: print always uses the light theme */
+  html .console, html.light .console, html.dark .console {
+    --cc-bg: #EEF1F4;
+    --cc-panel: #FFFFFF;
+    --cc-nav: #F7F9FA;
+    --cc-well: #E8EDF1;
+    --cc-line: #D5DBE0;
+    --cc-line2: #B9C3CC;
+    --cc-row: #E3E8EC;
+    --cc-text: #1B2630;
+    --cc-hi: #0B1218;
+    --cc-soft: #3C4A57;
+    --cc-dim: #4A5763;
+    --cc-faint: #55636F;
+    --cc-accent: #0B63A8;
+    --cc-active: #DCE7F1;
+    --cc-activeline: #9DB7CC;
+    --cc-red: #C62828;
+    --cc-amber: #9A5B00;
+    --cc-green: #187A45;
+    --cc-button: #0B63A8;
+    --cc-chip: #E8EDF1;
+    --cc-track: #E3E8EC;
+    --cc-frame: #04070A;
+    --cc-btnline: #9DB7CC;
+    --cc-btntext: #0B4F86;
+    --cc-dangerline: #E3A39E;
+    --cc-dangertext: #B3261E;
+    --cc-alarm: #FDECEA;
+    --cc-badgeink: #FFFFFF;
+    --cc-selected: #E3EEF8;
+    --cc-selectedline: #0B63A8;
+    --cc-modetag: #0B4F86;
+    --cc-droparea: #F7F9FA;
+    --cc-barlow: #9DB7CC;
+    --cc-bartop: #0B63A8;
+    --cc-barother: #7FA7C6;
+    --cc-ring: #0B1218;
+    --cc-neutral: #7FA7C6;
+  }
   /* 8.5: one A4 page where possible — snapshot instead of the video box, small margins, no split sections */
   @page { size: A4 portrait; margin: 10mm; }
   .console main { padding: 0 !important; gap: 8px !important; }

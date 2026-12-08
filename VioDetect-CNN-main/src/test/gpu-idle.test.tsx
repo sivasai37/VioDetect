@@ -1,6 +1,6 @@
 // Phase 8.5 item 7 (plan A): model memory beside the card total; accurate mode's idle-unload state.
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AppRoutes } from "@/routes";
@@ -70,8 +70,9 @@ describe("status bar and Analyze Footage", () => {
   it("status bar shows model memory beside the card and the countdown", async () => {
     mockFetch({ "/api/v3/status": both });
     renderAt("/live");
-    expect(await screen.findByTestId("gpu")).toHaveTextContent("models 1,029 MB · GPU 2,048 / 2,048 MB");
-    expect(screen.getByTestId("accurate-badge")).toHaveTextContent("● ACCURATE loaded · idle unload in 7 min");
+    expect(await screen.findByTestId("gpu")).toHaveTextContent(/^GPU 2,048 \/ 2,048 MB$/);   // 8.6 chip: card only
+    expect(screen.getByTestId("gpu")).toHaveAttribute("title", "models 1,029 MB · GPU 2,048 / 2,048 MB");
+    expect(screen.getByTestId("accurate-badge")).toHaveTextContent("ACCURATE loaded · idle unload in 7 min");
     expect(screen.getByTestId("accurate-badge").getAttribute("title")).toContain("Unloads after 10 min");
   });
 
@@ -79,9 +80,12 @@ describe("status bar and Analyze Footage", () => {
     mockFetch({ "/api/v3/status": unloaded, "/api/v3/timing": makeTiming(), "/api/v3/jobs": [] });
     renderAt("/analyze");
     expect(await screen.findByTestId("accurate-badge")).toHaveTextContent(
-      "○ ACCURATE unloaded (idle) · next run loads it first",
+      "ACCURATE unloaded (idle) · next run loads it first",
     );
-    expect(screen.getByTestId("gpu")).toHaveTextContent("models 197 MB · GPU 1,609 / 2,048 MB");
+    expect(screen.getByTestId("gpu")).toHaveAttribute("title", "models 197 MB · GPU 1,609 / 2,048 MB");
+    fireEvent.click(screen.getByRole("button", { name: /System details/ }));
+    expect(screen.getByTestId("accurate-state")).toHaveTextContent("Accurate · unloaded (idle) · next run loads it first");
+    expect(screen.getByRole("region", { name: "System details" })).toHaveTextContent("models 197 MB · GPU 1,609 / 2,048 MB");
     expect(await screen.findByText(/^Unloaded after 10 min idle to free GPU memory/)).toBeInTheDocument();
   });
 });

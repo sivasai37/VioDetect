@@ -51,18 +51,18 @@ describe("Monitoring Wall", () => {
     renderAt("/");
     const tiles = await screen.findAllByTestId("wall-tile");
     expect(tiles).toHaveLength(3);
-    expect(screen.getByText("RECENT INCIDENTS · v3 ANALYSES ONLY · 3")).toBeInTheDocument();
+    expect(screen.getByText("3 v3 analyses · newest first")).toBeInTheDocument();
     const first = tiles[0];
     expect(first).toHaveAttribute("href", "/incidents/63");
     expect(within(first).getByText("SRC-0063")).toBeInTheDocument();
-    expect(within(first).getByText("Suspicious activity")).toBeInTheDocument();
-    expect(within(first).getByText("PEAK 00:42")).toBeInTheDocument();
+    expect(within(first).getByText(/^Suspicious activity · \d+%$/)).toBeInTheDocument();
+    expect(within(first).getByText("Peak 00:42")).toBeInTheDocument();
     expect(within(first).getByRole("img")).toHaveAttribute("src", "http://127.0.0.1:5000/history/59/snapshot");
     expect(within(tiles[1]).getByText("no snapshot")).toBeInTheDocument();
-    expect(within(tiles[1]).getByText("Group: Theft")).toBeInTheDocument();
+    expect(within(tiles[1]).getByText(/^Group: Theft/)).toBeInTheDocument();
     expect(within(tiles[2]).getByText("REVIEW")).toBeInTheDocument();
     expect(screen.queryByText("SRC-0054")).not.toBeInTheDocument();          // legacy row nowhere on the wall
-    expect(screen.getByRole("heading", { name: /INCIDENT FEED/ })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Incident feed" })).toBeInTheDocument();
   });
 
   it("empty state when there are only legacy rows", async () => {
@@ -148,7 +148,7 @@ describe("Analyze Footage", () => {
     });
     renderAt("/analyze");
     const p = await screen.findByTestId("progress");
-    expect(within(p).getByText(/READING VIDEO/)).toHaveAttribute("aria-current", "step");
+    expect(within(p).getByText(/Reading video/)).toHaveAttribute("aria-current", "step");
     expect(screen.getByRole("button", { name: "Analysis running…" })).toBeDisabled();
   });
 

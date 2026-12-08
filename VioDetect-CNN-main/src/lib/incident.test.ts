@@ -16,7 +16,7 @@ describe("incident wording", () => {
     );
     expect(answerLabel(makeIncident({ detected_category: "NormalVideos", primary_prediction: "Non-Violent" }))).toBe("Normal");
     expect(answerLabel(makeIncident({ mode: "fast", decision_tier: "top3_only" }))).toBe("Suspicious activity");
-    expect(answerLabel(makeIncident({ mode: "fast", primary_prediction: "Non-Violent" }))).toBe("Not flagged");
+    expect(answerLabel(makeIncident({ mode: "fast", primary_prediction: "Non-Violent" }))).toBe("Not flagged · p = 0.34");
     expect(answerLabel(legacyIncident())).toBe("Normal");
     expect(answerType(makeIncident({ mode: "fast" }))).toBe("top-3 only");
     expect(answerType(makeIncident({ decision_tier: "group" }))).toBe("group");

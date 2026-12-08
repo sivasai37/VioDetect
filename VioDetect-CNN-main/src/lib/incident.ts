@@ -9,7 +9,11 @@ export const srcId = (id: number) => `SRC-${String(id).padStart(4, "0")}`;
 /** The answer in words, by mode and decision tier. */
 export function answerLabel(inc: Incident): string {
   if (inc.legacy) return inc.detected_category === NORMAL ? "Normal" : inc.detected_category;
-  if (inc.mode === "fast") return inc.primary_prediction === "Violent" ? "Suspicious activity" : "Not flagged";
+  if (inc.mode === "fast") {
+    if (inc.primary_prediction === "Violent") return "Suspicious activity";
+    // 8.6: the stored confidence of a not-flagged fast run is 1 - p; show p itself, never "Not flagged 51%"
+    return `Not flagged · p = ${(1 - inc.confidence_score).toFixed(2)}`;
+  }
   switch (inc.decision_tier) {
     case "class":
       return inc.detected_category === NORMAL ? "Normal" : inc.detected_category;
@@ -31,6 +35,7 @@ export function uncertainLabel(inc: Incident): string {
 /** The confidence shown next to the answer, or null when the label already carries it (uncertain). */
 export function answerConfidence(inc: Incident): number | null {
   if (!inc.legacy && inc.mode === "accurate" && inc.decision_tier === "uncertain") return null;
+  if (!inc.legacy && inc.mode === "fast" && inc.primary_prediction !== "Violent") return null;   // p is in the label
   return inc.confidence_score;
 }
 

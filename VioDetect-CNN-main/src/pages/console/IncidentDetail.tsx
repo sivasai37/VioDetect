@@ -14,7 +14,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import { apiUrl, consoleApi } from "@/api/consoleApi";
 import { useIncident, useSystemStatus } from "@/hooks/useConsole";
-import { MODE_LABEL, SEVERITY_COLOR, fmtThreshold, formatClock, formatLocal, pct, thresholdFor } from "@/lib/console";
+import { MODE_LABEL, SEVERITY_COLOR, fmtThreshold, formatClock, formatLocal, pct, thresholdFor, zoneName } from "@/lib/console";
+import { OUTLINE_BTN, PANEL, SECTION_TITLE } from "@/components/console/ConsoleLayout";
 import {
   GROUP_MEMBERS,
   answerConfidence,
@@ -29,9 +30,8 @@ import {
 import type { Incident, TimelineSegment } from "@/types/console";
 import { SeverityTag } from "./MonitoringWall";
 
-const overlay = "font-mono absolute text-xs text-cc-hi bg-[rgba(4,7,10,0.72)] px-2 py-[3px] rounded-[3px] pointer-events-none";
-const outlineBtn =
-  "min-h-[44px] px-3.5 rounded-md border bg-transparent focus-visible:outline focus-visible:outline-2 focus-visible:outline-cc-accent";
+// The player and snapshots keep a dark frame in both themes (8.6), so text on them uses fixed light colours.
+const overlay = "font-mono absolute text-xs text-[#EEF3F7] bg-[rgba(4,7,10,0.78)] px-2 py-1 rounded pointer-events-none";
 
 // ------------------------------------------------------------------------------------------ export
 /** The JSON a user downloads: the incident as served, plus when and from where it was exported. */
@@ -52,15 +52,20 @@ function downloadJson(inc: Incident) {
 }
 
 // ------------------------------------------------------------------------------------------ timeline
-/** Bar colour by score relative to this video's peak (the score is relative, not a probability). */
-function barColor(score: number, max: number) {
+/**
+ * Bar colour by score relative to this video's peak (the score is relative, not a probability).
+ * 8.6: red / amber only when the video is flagged; a video that is not flagged gets neutral blue-grey bars.
+ */
+export function timelineBarColor(score: number, max: number, flagged: boolean): string {
   const r = max > 0 ? score / max : 0;
-  return r >= 0.9 ? "#F0524D" : r >= 0.5 ? "#F5B341" : "#2B5A78";
+  if (!flagged) return r >= 0.9 ? "var(--cc-neutral)" : "var(--cc-barlow)";
+  return r >= 0.9 ? "var(--cc-red)" : r >= 0.5 ? "var(--cc-amber)" : "var(--cc-barlow)";
 }
 
-function Timeline({ segments, duration, onSeek }: {
+function Timeline({ segments, duration, flagged, onSeek }: {
   segments: TimelineSegment[];
   duration: number | null;
+  flagged: boolean;
   onSeek: ((t: number) => void) | null;
 }) {
   const peak = peakOf(segments)!;
@@ -68,18 +73,18 @@ function Timeline({ segments, duration, onSeek }: {
   const clock = timelineClock(segments, duration);
   const labels = timelineLabels(segments, duration);
   const cols = { gridTemplateColumns: `repeat(${segments.length}, minmax(0, 1fr))` };
+  const range = `${clock(peak.t_start)}–${clock(peak.t_end)}`;
   return (
-    <div className="px-3.5 pt-3 pb-4 break-inside-avoid">
-      <div className="flex justify-between flex-wrap gap-1.5 text-xs text-cc-dim mb-2">
-        <span>
-          Anomaly timeline: relative score per segment, not a probability.
-          {onSeek ? " Click a bar to jump there." : ""}
-        </span>
-        <span className="font-mono text-cc-red">
-          PEAK {clock(peak.t_start)}–{clock(peak.t_end)}
-        </span>
+    <div className="px-5 pt-4 pb-5 flex flex-col gap-2.5 break-inside-avoid">
+      <div className="flex justify-between items-center flex-wrap gap-2">
+        <h2 className={SECTION_TITLE}>Anomaly timeline</h2>
+        {onSeek && (
+          <button type="button" onClick={() => onSeek(peak.t_start)} className={`${OUTLINE_BTN} min-h-[40px] print:hidden`}>
+            Jump to peak ({clock(peak.t_start)})
+          </button>
+        )}
       </div>
-      <div className="grid gap-1 items-end h-24 border-b border-cc-line2" style={cols} data-testid="timeline">
+      <div className="grid gap-1.5 items-end h-[110px] border-b border-cc-line2" style={cols} data-testid="timeline">
         {segments.map((s) => (
           <button
             key={s.segment}
@@ -90,23 +95,37 @@ function Timeline({ segments, duration, onSeek }: {
             className="h-full flex items-end p-0 border-0 bg-transparent cursor-pointer disabled:cursor-default focus-visible:outline focus-visible:outline-2 focus-visible:outline-cc-accent"
           >
             <span
-              className="block w-full"
+              className="block w-full rounded-t-[3px]"
+              data-testid="timeline-bar"
               style={{
                 height: `${Math.max(3, (s.score / (max || 1)) * 100)}%`,
-                background: barColor(s.score, max),
-                outline: s === peak ? "2px solid #FFFFFF" : undefined,
+                background: timelineBarColor(s.score, max, flagged),
+                outline: s === peak ? "2px solid var(--cc-ring)" : undefined,
                 outlineOffset: 1,
               }}
             />
           </button>
         ))}
       </div>
-      <div className="font-mono grid gap-1 text-[10px] text-cc-dim mt-1 whitespace-nowrap" style={cols} aria-hidden="true" data-testid="timeline-labels">
+      <div className="font-mono grid gap-1.5 text-xs text-cc-dim whitespace-nowrap" style={cols} aria-hidden="true" data-testid="timeline-labels">
         {segments.map((s, i) => (
           <span key={s.segment} className={s === peak ? "text-cc-hi" : ""}>
             {labels[i]}
           </span>
         ))}
+      </div>
+      <div className="flex justify-between flex-wrap gap-2 text-[13px] text-cc-dim">
+        <span>
+          Relative score per segment, not a probability.
+          {onSeek ? " Click a bar to jump there." : ""}
+        </span>
+        {flagged ? (
+          <span className="font-mono text-cc-red" data-testid="peak-label">PEAK {range}</span>
+        ) : (
+          <span className="font-mono text-cc-soft" data-testid="peak-label">
+            Highest segment (video not flagged) {range}
+          </span>
+        )}
       </div>
     </div>
   );
@@ -134,12 +153,12 @@ function Footage({ inc }: { inc: Incident }) {
   };
 
   return (
-    <section aria-label="Footage" className="flex-[3_1_560px] min-w-0 bg-cc-panel border border-cc-line rounded-lg overflow-hidden">
+    <section aria-label="Footage" className={`${PANEL} flex-[3_1_520px] min-w-0 overflow-hidden`}>
       {/* Full panel width, fixed height; the video is centred inside it (object-contain). The overlays sit at
           the top so they never cover the native control bar at the bottom (8.5 items 1 and 2). */}
       <div
-        className="relative w-full h-[clamp(240px,52vh,460px)] bg-cc-well flex items-center justify-center print:hidden"
-        style={{ borderBottom: `2px solid ${color}` }}
+        className="relative w-full h-[clamp(260px,52vh,440px)] bg-cc-frame flex items-center justify-center print:hidden"
+        style={{ borderBottom: `3px solid ${color}` }}
         data-testid="player-box"
       >
         {canPlay ? (
@@ -161,33 +180,30 @@ function Footage({ inc }: { inc: Incident }) {
         ) : inc.video_url ? (
           <div className="w-full h-full flex flex-col items-center justify-center gap-3 p-4" data-testid="unplayable">
             {snap && <img src={snap} alt={`Peak frame of ${srcId(inc.id)} (video can't play)`} className="max-h-[70%] max-w-full object-contain rounded" />}
-            <p role="status" className="m-0 text-center text-sm text-cc-amber">
+            <p role="status" className="m-0 text-center text-sm text-[#F5B341]">
               {UNPLAYABLE_TEXT}
             </p>
           </div>
         ) : (
-          <div className="text-cc-faint text-center text-xs leading-relaxed px-4">
+          <div className="text-[#8FA0B0] text-center text-[13px] leading-relaxed px-4">
             {inc.legacy ? "No stored video: legacy CNN record." : "No stored video for this incident."}
           </div>
         )}
-        <div className={`${overlay} top-2.5 left-3 max-w-[60%] truncate`}>
-          {srcId(inc.id)} · {inc.filename}
-        </div>
-        <div className={`${overlay} top-[36px] left-3 text-cc-soft`} data-testid="analysed-overlay">
+        <div className={`${overlay} top-3 left-3`} data-testid="analysed-overlay">
           ANALYSED {formatLocal(inc.timestamp_utc)} · {inc.mode ? MODE_LABEL[inc.mode] : "LEGACY"}
         </div>
         {canPlay && (
-          <div className={`${overlay} top-2.5 right-3`} data-testid="playback">
+          <div className={`${overlay} top-3 right-3`} data-testid="playback">
             ▶ PLAYBACK {formatClock(t)} / {formatClock(dur)}
           </div>
         )}
       </div>
       {/* Print: the peak snapshot instead of a black video box (8.5 item 3). */}
-      <div className="hidden print:block px-3.5 pt-3 break-inside-avoid" data-testid="print-snapshot">
+      <div className="hidden print:block px-5 pt-4 break-inside-avoid" data-testid="print-snapshot">
         {snap ? (
           <figure className="m-0">
             <img src={snap} alt={`Peak frame of ${srcId(inc.id)} (print)`} className="block max-h-[85mm] max-w-full object-contain mx-auto" />
-            <figcaption className="text-[11px] mt-1 text-center">
+            <figcaption className="text-xs mt-1 text-center">
               Peak frame{peak ? ` · ${timelineClock(inc.timeline ?? [], inc.duration_s)(inc.details?.snapshot?.t ?? peak.t_start)}` : ""}
             </figcaption>
           </figure>
@@ -195,19 +211,13 @@ function Footage({ inc }: { inc: Incident }) {
           <p className="m-0 text-xs">No snapshot stored for this incident.</p>
         )}
       </div>
-      {canPlay && peak && (
-        <div className="px-3.5 pt-3 print:hidden">
-          <button
-            type="button"
-            onClick={() => seek(peak.t_start)}
-            className={`${outlineBtn} border-[#2F4A60] text-[#B5E1FA]`}
-          >
-            Jump to peak ({formatClock(peak.t_start)})
-          </button>
-        </div>
-      )}
       {inc.timeline?.length ? (
-        <Timeline segments={inc.timeline} duration={dur ?? inc.duration_s} onSeek={canPlay ? seek : null} />
+        <Timeline
+          segments={inc.timeline}
+          duration={dur ?? inc.duration_s}
+          flagged={inc.severity === "CRITICAL"}
+          onSeek={canPlay ? seek : null}
+        />
       ) : null}
     </section>
   );
@@ -215,11 +225,33 @@ function Footage({ inc }: { inc: Incident }) {
 
 // ------------------------------------------------------------------------------------------ report
 function tierHeading(inc: Incident): string {
-  if (inc.legacy) return "LEGACY CNN RESULT";
-  if (inc.mode === "fast") return "FAST MODE · FLAG ONLY, NO CLASS CLAIM";
-  return { class: "ANSWER · CLASS (CALIBRATED)", group: "ANSWER · GROUP (CALIBRATED)", uncertain: "ANSWER · UNCERTAIN" }[
+  if (inc.legacy) return "Legacy CNN result";
+  if (inc.mode === "fast") return "Fast mode · flag only, no class claim";
+  return { class: "Answer · class (calibrated)", group: "Answer · group (calibrated)", uncertain: "Answer · uncertain" }[
     inc.decision_tier as "class" | "group" | "uncertain"
-  ] ?? "ANSWER";
+  ] ?? "Answer";
+}
+
+/** Facts beside the snapshot, in groups (8.6). Pure: unit-tested. */
+export function factGroups(inc: Incident): { title: string; rows: { k: string; v: string }[] }[] {
+  const v = inc.details?.video;
+  const analysis = [
+    { k: "Mode", v: inc.mode ? `${inc.mode}${inc.timeline ? ` · ${inc.timeline.length} segments` : ""}` : "legacy CNN" },
+    ...(inc.model_version ? [{ k: "Model", v: inc.model_version }] : []),
+    { k: "Analysed", v: `${formatLocal(inc.timestamp_utc, { seconds: true })} ${zoneName()}`.trim() },
+  ];
+  const out = [{ title: "Analysis", rows: analysis }];
+  if (inc.duration_s != null)
+    out.push({
+      title: "Video",
+      rows: [{ k: "Length", v: `${formatClock(inc.duration_s)}${v?.fps ? ` · ${Math.round(v.fps)} fps` : ""}${v?.frames ? ` · ${v.frames.toLocaleString("en-US")} frames` : ""}` }],
+    });
+  if (inc.processing_s != null)
+    out.push({
+      title: "Timing",
+      rows: [{ k: "Processing", v: `${inc.processing_s.toFixed(1)} s${inc.details?.model_loaded_in_job ? " (incl. model load)" : ""}` }],
+    });
+  return out;
 }
 
 function Report({ inc }: { inc: Incident }) {
@@ -230,116 +262,111 @@ function Report({ inc }: { inc: Incident }) {
   const critical = inc.severity === "CRITICAL";
   const peak = peakOf(inc.timeline);
   const snapT = inc.details?.snapshot?.t ?? peak?.t_start ?? null;
-  const v = inc.details?.video;
-  const top3Title = inc.mode === "fast" ? "Possible classes (not confirmed)" : "Top-3";
+  const top3Title = inc.mode === "fast" ? "Possible classes (not confirmed)" : "Top-3 classes";
+  // 8.6: a fast run that is not flagged reads "Not flagged · p = 0.49 (threshold 0.71)"; the flag line would repeat it
+  const fastNotFlagged = !inc.legacy && inc.mode === "fast" && inc.primary_prediction !== "Violent";
+  const reached = flag != null && flag.p >= (thr ?? Infinity);
 
   return (
-    <article aria-label="Report" className="flex-[2_1_320px] min-w-0 flex flex-col gap-3">
+    <article aria-label="Report" className="flex-[2_1_420px] min-w-0 flex flex-col gap-4">
       <div
-        className="rounded-lg p-3.5 border"
-        style={critical ? { background: "#1F0E10", borderColor: "#5A2427" } : { background: "#0C1218", borderColor: "#1E2A36" }}
+        className={`rounded-[10px] px-5 py-[18px] border ${critical ? "bg-cc-alarm border-cc-dangerline" : "bg-cc-panel border-cc-line"}`}
       >
-        <div className="font-mono text-[11px] tracking-[0.08em]" style={{ color: critical ? "#F79B97" : "#8FA0B0" }}>
-          {tierHeading(inc)}
-        </div>
-        <div className="text-[22px] font-bold text-white mt-0.5" data-testid="answer">
-          {answerLabel(inc)}{" "}
+        <div className={`text-[13px] font-semibold ${critical ? "text-cc-dangertext" : "text-cc-dim"}`}>{tierHeading(inc)}</div>
+        <div className="text-[24px] leading-tight font-bold text-cc-hi mt-1" data-testid="answer">
+          {answerLabel(inc)}
+          {fastNotFlagged && thr != null ? ` (threshold ${fmtThreshold(thr)})` : ""}
+          {conf != null && " "}
           {conf != null && (
-            <span className="font-mono text-lg" style={{ color: critical ? "#F79B97" : "#8FA0B0" }}>
-              {pct(conf)}
-            </span>
+            <span className={`font-mono text-lg ml-1 ${critical ? "text-cc-dangertext" : "text-cc-dim"}`}>{pct(conf)}</span>
           )}
         </div>
         {inc.decision_tier === "group" && inc.group_label && GROUP_MEMBERS[inc.group_label] && (
-          <div className="text-xs text-cc-soft mt-1">Group members: {GROUP_MEMBERS[inc.group_label].join(", ")}</div>
+          <div className="text-[13px] text-cc-soft mt-1.5">Group members: {GROUP_MEMBERS[inc.group_label].join(", ")}</div>
         )}
-        {!inc.legacy && (
-          <div className="text-xs text-cc-text mt-1" data-testid="flag-line">
+        {!inc.legacy && !fastNotFlagged && (
+          <div className="text-[14px] text-cc-text mt-2" data-testid="flag-line">
             {flag ? (
-              <>
-                Flagged violent / crime: <span className="font-mono">p = {flag.p.toFixed(2)}</span> (threshold{" "}
-                {fmtThreshold(thr)}){flag.p >= (thr ?? Infinity) ? "" : " · not flagged"}
-              </>
+              reached ? (
+                <>
+                  Flagged violent / crime: <span className="font-mono">p = {flag.p.toFixed(2)}</span> (threshold {fmtThreshold(thr)})
+                </>
+              ) : (
+                <>
+                  Violent / crime flag: <span className="font-mono">p = {flag.p.toFixed(2)}</span> (threshold {fmtThreshold(thr)}) · not flagged
+                </>
+              )
             ) : (
               <>Violent / crime flag p: not recorded (analysed before 8.3). Threshold {fmtThreshold(thr)}.</>
             )}
           </div>
         )}
         {inc.ground_truth && (
-          <div className="text-xs text-cc-amber mt-2" data-testid="ground-truth">
+          <div className="text-[13px] text-cc-amber mt-2" data-testid="ground-truth">
             Ground truth (test set): {inc.ground_truth.class}
           </div>
         )}
       </div>
 
       {inc.top3?.length ? (
-        <section aria-labelledby="top3-h" className="bg-cc-panel border border-cc-line rounded-lg p-3.5">
-          <h2 id="top3-h" className="m-0 mb-2 text-xs font-normal text-cc-dim">
+        <section aria-labelledby="top3-h" className={`${PANEL} px-5 py-[18px] break-inside-avoid`}>
+          <h2 id="top3-h" className={`${SECTION_TITLE} mb-3`}>
             {top3Title}
           </h2>
           {inc.top3.map((c, i) => (
-            <div key={c.class} className="grid grid-cols-[110px_1fr_44px] gap-2 items-center mb-1.5 last:mb-0">
-              <span>{c.class}</span>
-              <span className="h-2 bg-[#16222D] rounded" aria-hidden="true">
+            <div key={c.class} className="grid grid-cols-[120px_minmax(0,1fr)_48px] gap-3 items-center mb-2.5 last:mb-0">
+              <span className="text-cc-hi">{c.class}</span>
+              <span className="h-2.5 bg-cc-track rounded-full" aria-hidden="true" data-testid="top3-track">
                 <span
-                  className="block h-2 rounded"
-                  style={{ width: `${Math.round(c.p * 100)}%`, background: i === 0 ? "#7CC8F2" : "#4E7C99" }}
+                  className="block h-2.5 rounded-full"
+                  style={{ width: `${Math.round(c.p * 100)}%`, background: i === 0 ? "var(--cc-bartop)" : "var(--cc-barother)" }}
                 />
               </span>
-              <span className="font-mono text-right">{pct(c.p)}</span>
+              <span className="font-mono text-right text-cc-hi">{pct(c.p)}</span>
             </div>
           ))}
         </section>
       ) : null}
 
-      <section aria-label="Snapshot and facts" className="bg-cc-panel border border-cc-line rounded-lg p-3.5 flex flex-wrap gap-3.5">
-        <div className="flex-[0_0_160px] print:hidden">
-          {inc.snapshot_url ? (
-            <img
-              src={apiUrl(inc.snapshot_url)}
-              alt={`Peak frame of ${srcId(inc.id)}`}
-              className="w-40 rounded border border-cc-line2 block"
-            />
-          ) : (
-            <div className="w-40 h-[120px] bg-cc-well border border-cc-line2 rounded flex items-center justify-center text-[11px] text-cc-faint">
-              no snapshot
-            </div>
-          )}
-          {inc.snapshot_url && snapT != null && (
-            <div className="font-mono text-[11px] text-cc-dim mt-1">peak frame · {formatClock(snapT)}</div>
-          )}
+      <section aria-labelledby="facts-h" className={`${PANEL} px-5 py-[18px] flex flex-col gap-4 break-inside-avoid`}>
+        <h2 id="facts-h" className={SECTION_TITLE}>
+          Facts
+        </h2>
+        <div className="grid grid-cols-1 sm:grid-cols-[172px_minmax(0,1fr)] gap-4">
+          <figure className="m-0 print:hidden">
+            {inc.snapshot_url ? (
+              <img
+                src={apiUrl(inc.snapshot_url)}
+                alt={`Peak frame of ${srcId(inc.id)}`}
+                className="w-[172px] rounded-md border border-cc-line2 block bg-cc-frame"
+              />
+            ) : (
+              <div className="w-[172px] h-[129px] bg-cc-frame rounded-md flex items-center justify-center text-[13px] text-[#8FA0B0]">
+                no snapshot
+              </div>
+            )}
+            {inc.snapshot_url && snapT != null && (
+              <figcaption className="text-[13px] text-cc-dim mt-1.5">
+                Peak frame · {timelineClock(inc.timeline ?? [], inc.duration_s)(snapT)}
+              </figcaption>
+            )}
+          </figure>
+          <div className="flex flex-col gap-3" data-testid="facts">
+            {factGroups(inc).map((g) => (
+              <div key={g.title}>
+                <h3 className="m-0 mb-1 text-xs font-semibold text-cc-dim">{g.title}</h3>
+                <dl className="m-0 grid grid-cols-[96px_minmax(0,1fr)] gap-x-2 gap-y-0.5">
+                  {g.rows.map((r) => (
+                    <div key={r.k} className="contents">
+                      <dt className="text-cc-soft">{r.k}</dt>
+                      <dd className="m-0 text-cc-hi [overflow-wrap:anywhere]">{r.v}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            ))}
+          </div>
         </div>
-        <dl className="font-mono m-0 text-[11px] text-cc-dim grid grid-cols-[auto_1fr] gap-x-2.5 gap-y-1 content-start">
-          <dt>MODE</dt>
-          <dd className="m-0 text-cc-hi">
-            {inc.mode ? `${inc.mode}${inc.timeline ? ` · ${inc.timeline.length} segments` : ""}` : "legacy CNN"}
-          </dd>
-          {inc.duration_s != null && (
-            <>
-              <dt>VIDEO</dt>
-              <dd className="m-0 text-cc-hi">
-                {formatClock(inc.duration_s)}
-                {v?.fps ? ` · ${Math.round(v.fps)} fps` : ""}
-              </dd>
-            </>
-          )}
-          {inc.processing_s != null && (
-            <>
-              <dt>PROCESSING</dt>
-              <dd className="m-0 text-cc-hi">
-                {inc.processing_s.toFixed(1)} s{inc.details?.model_loaded_in_job ? " (incl. model load)" : ""}
-              </dd>
-            </>
-          )}
-          {inc.model_version && (
-            <>
-              <dt>MODEL</dt>
-              <dd className="m-0 text-cc-hi break-all">{inc.model_version}</dd>
-            </>
-          )}
-          <dt>ANALYSED</dt>
-          <dd className="m-0 text-cc-hi">{formatLocal(inc.timestamp_utc, { seconds: true })}</dd>
-        </dl>
       </section>
     </article>
   );
@@ -379,7 +406,7 @@ function DeleteIncident({ inc }: { inc: Incident }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className={`${outlineBtn} border-[#5A2427] text-[#F79B97]`}
+        className={`${OUTLINE_BTN} border-cc-dangerline text-cc-dangertext`}
       >
         Delete incident
       </button>
@@ -400,7 +427,7 @@ function DeleteIncident({ inc }: { inc: Incident }) {
           <AlertDialogCancel disabled={busy} className="bg-transparent border-cc-line2 text-cc-soft hover:bg-cc-active hover:text-cc-hi">
             Cancel
           </AlertDialogCancel>
-          <AlertDialogAction onClick={confirm} disabled={busy} className="bg-[#B23A36] text-white hover:bg-[#C9443F]">
+          <AlertDialogAction onClick={confirm} disabled={busy} className="bg-cc-red text-cc-badgeink hover:brightness-110">
             {busy ? "Deleting…" : "Delete permanently"}
           </AlertDialogAction>
         </AlertDialogFooter>
@@ -417,22 +444,28 @@ export function IncidentDetail() {
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5">
-        <Link to="/log" className="text-xs text-cc-accent print:hidden">
-          ← Incident Log
-        </Link>
-        <h1 className="m-0 text-lg font-semibold text-cc-hi">
-          Incident {valid ? srcId(num) : id}
-          {inc ? ` · ${inc.filename}` : ""}
-        </h1>
-        {inc && <SeverityTag severity={inc.severity} />}
-        {inc?.legacy && <span className="font-mono text-[11px] text-cc-dim border border-cc-line2 px-1.5 rounded-[3px]">LEGACY</span>}
+      <div className="flex flex-wrap items-start gap-x-5 gap-y-3">
+        <div className="flex flex-col gap-1 min-w-0">
+          <Link to="/log" className="text-[13px] text-cc-accent print:hidden">
+            ← Incident Log
+          </Link>
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="m-0 text-[22px] font-semibold text-cc-hi">Incident {valid ? srcId(num) : id}</h1>
+            {inc && <SeverityTag severity={inc.severity} />}
+            {inc?.legacy && <span className="font-mono text-xs text-cc-dim border border-cc-line2 px-1.5 rounded">LEGACY</span>}
+          </div>
+          {inc && (
+            <div className="text-cc-soft [overflow-wrap:anywhere]" data-testid="incident-file">
+              {inc.filename}
+            </div>
+          )}
+        </div>
         {inc && (
-          <span className="ml-auto flex flex-wrap gap-2 print:hidden">
-            <button type="button" onClick={() => window.print()} className={`${outlineBtn} border-[#2F4A60] text-[#B5E1FA]`}>
+          <span className="ml-auto flex flex-wrap gap-2.5 print:hidden">
+            <button type="button" onClick={() => window.print()} className={OUTLINE_BTN}>
               Print
             </button>
-            <button type="button" onClick={() => downloadJson(inc)} className={`${outlineBtn} border-[#2F4A60] text-[#B5E1FA]`}>
+            <button type="button" onClick={() => downloadJson(inc)} className={OUTLINE_BTN}>
               Export JSON
             </button>
             <DeleteIncident inc={inc} />
@@ -447,7 +480,7 @@ export function IncidentDetail() {
         </p>
       )}
       {inc && (
-        <div className="flex flex-wrap gap-3.5">
+        <div className="flex flex-wrap gap-5 items-start">
           <Footage key={inc.id} inc={inc} />
           <Report inc={inc} />
         </div>

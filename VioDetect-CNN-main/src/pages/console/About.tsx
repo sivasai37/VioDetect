@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { PageTitle } from "@/components/console/ConsoleLayout";
+import { PANEL, PageTitle, SECTION_TITLE } from "@/components/console/ConsoleLayout";
 
 // Phase 8.5: the landing page, rewritten with measured numbers only. Every figure below is copied from
 // docs/v3_phase7_backend.md (7.2 times, 7.3 thresholds and Anomaly_Test) and docs/v3_phase5_results.md
@@ -28,17 +28,17 @@ export const MEASURED: Row[] = [
   },
 ];
 
-const card = "bg-cc-panel border border-cc-line rounded-lg px-4 py-3.5";
-const h2 = "font-mono m-0 mb-2.5 text-xs text-cc-dim tracking-[0.06em]";
+const card = `${PANEL} p-5`;
+const h2 = `${SECTION_TITLE} mb-3`;
 
 export function About() {
   return (
-    <div className="flex flex-col gap-3.5 max-w-[1080px]">
-      <PageTitle aside="MEASURED NUMBERS ONLY">About VioDetect</PageTitle>
+    <div className="flex flex-col gap-5 max-w-[1120px]">
+      <PageTitle aside="Measured numbers only">About VioDetect</PageTitle>
 
       <section aria-labelledby="about-what" className={card}>
         <h2 id="about-what" className={h2}>
-          WHAT IT DOES
+          What it does
         </h2>
         <p className="m-0 leading-relaxed max-w-[760px]">
           VioDetect checks recorded CCTV clips for crime and violence. Upload a clip on{" "}
@@ -53,7 +53,7 @@ export function About() {
 
       <section aria-labelledby="about-how" className={card}>
         <h2 id="about-how" className={h2}>
-          HOW IT WORKS
+          How it works
         </h2>
         <ol className="m-0 pl-5 flex flex-col gap-1.5 leading-relaxed list-decimal">
           <li>The clip is split into equal segments, and 4 frames are taken from each segment.</li>
@@ -72,38 +72,38 @@ export function About() {
 
       <section aria-labelledby="about-measured" className={card}>
         <h2 id="about-measured" className={h2}>
-          FAST AND ACCURATE MODE · MEASURED
+          Fast and accurate mode · measured
         </h2>
         <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-[13px]">
+          <table className="w-full border-collapse text-[14px]">
             <caption className="sr-only">Measured numbers for fast and accurate mode</caption>
             <thead>
               <tr className="text-left text-cc-dim">
-                <th scope="col" className="font-normal py-1.5 pr-4 border-b border-cc-line2">
+                <th scope="col" className="font-normal py-2 pr-4 border-b border-cc-line2">
                   &nbsp;
                 </th>
-                <th scope="col" className="font-mono font-normal py-1.5 pr-4 border-b border-cc-line2">
-                  FAST
+                <th scope="col" className="font-semibold py-2 pr-4 border-b border-cc-line2">
+                  Fast
                 </th>
-                <th scope="col" className="font-mono font-normal py-1.5 border-b border-cc-line2">
-                  ACCURATE
+                <th scope="col" className="font-semibold py-2 border-b border-cc-line2">
+                  Accurate
                 </th>
               </tr>
             </thead>
             <tbody>
               {MEASURED.map((r) => (
                 <tr key={r.label} className="align-top">
-                  <th scope="row" className="text-left font-normal text-cc-soft py-1.5 pr-4 border-b border-cc-line">
+                  <th scope="row" className="text-left font-normal text-cc-soft py-2 pr-4 border-b border-cc-line">
                     {r.label}
                   </th>
-                  <td className="text-cc-hi py-1.5 pr-4 border-b border-cc-line">{r.fast}</td>
-                  <td className="text-cc-hi py-1.5 border-b border-cc-line">{r.accurate}</td>
+                  <td className="text-cc-hi py-2 pr-4 border-b border-cc-line">{r.fast}</td>
+                  <td className="text-cc-hi py-2 border-b border-cc-line">{r.accurate}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        <p className="m-0 mt-2.5 text-xs text-cc-dim leading-relaxed">
+        <p className="m-0 mt-3 text-[13px] text-cc-dim leading-relaxed">
           Anomaly_Test is UCF-Crime's held-out test set: 140 crime and 150 normal videos, scored once after every
           choice had been made on validation. Each mode is an ensemble of 4 heads trained on the other 1,102 labelled
           videos (1,450 in the dataset).
@@ -112,12 +112,12 @@ export function About() {
 
       <section aria-labelledby="about-limits" className={card}>
         <h2 id="about-limits" className={h2}>
-          LIMITS · READ BEFORE TRUSTING AN ALERT
+          Limits · read before trusting an alert
         </h2>
         <ul className="m-0 pl-5 flex flex-col gap-1.5 leading-relaxed list-disc">
           <li>
             About <strong className="text-cc-hi">1 in 10</strong> normal test videos is flagged in fast mode, and about
-            1 in 15 in accurate mode. Real CCTV is mostly normal, so most alerts there will be false alarms.
+            1 in 15 in accurate mode. Real CCTV is mostly normal: many alerts will be false alarms, so every alert needs an operator check (not measured).
           </li>
           <li>
             The models learned from UCF-Crime only (low-resolution CCTV). Other footage, such as phone or internet
@@ -135,11 +135,11 @@ export function About() {
 
       <section aria-labelledby="about-classes" className={card}>
         <h2 id="about-classes" className={h2}>
-          THE 13 CRIME CLASSES (UCF-CRIME)
+          The 13 crime classes (UCF-Crime)
         </h2>
         <ul className="m-0 p-0 list-none flex flex-wrap gap-2" aria-label="Crime classes">
           {CRIME_CLASSES.map((c) => (
-            <li key={c} className="font-mono text-xs border border-cc-line2 rounded-[3px] px-2 py-1 text-cc-soft">
+            <li key={c} className="text-[13px] border border-cc-line2 rounded-full px-3 py-1 text-cc-soft">
               {c}
             </li>
           ))}

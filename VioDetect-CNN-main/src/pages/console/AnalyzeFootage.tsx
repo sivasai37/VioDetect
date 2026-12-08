@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { PageTitle } from "@/components/console/ConsoleLayout";
+import { OUTLINE_BTN, PANEL, PageTitle } from "@/components/console/ConsoleLayout";
 import { useAnalysisJob, useSystemStatus, useTiming } from "@/hooks/useConsole";
-import { MODE_LABEL, accurateState, fmtThreshold, formatClock, modeTestSummary, pct, thresholdFor } from "@/lib/console";
+import { MODE_LABEL, MODE_NAME, accurateState, fmtThreshold, formatClock, modeTestSummary, pct, thresholdFor } from "@/lib/console";
 import { parseLocal } from "@/lib/incident";
 import type { JobSummary, Mode, SystemStatus, TimingStats } from "@/types/console";
 
@@ -53,8 +53,8 @@ function ModeCard({ mode, checked, onPick, status, timing, disabled }: {
   const loadNote = mode === "accurate" && status ? accurateState(status.modes.accurate).note : null;
   return (
     <label
-      className={`block px-4 py-3.5 rounded-lg border cursor-pointer has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-cc-accent ${
-        checked ? "border-[#3B7FA8] bg-[#10263A]" : "border-cc-line bg-cc-panel"
+      className={`block px-5 py-4 rounded-[10px] border cursor-pointer has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-cc-accent ${
+        checked ? "border-cc-selectedline bg-cc-selected" : "border-cc-line bg-cc-panel"
       } ${disabled ? "opacity-60 cursor-not-allowed" : ""}`}
       data-testid={`mode-${mode}`}
     >
@@ -68,17 +68,17 @@ function ModeCard({ mode, checked, onPick, status, timing, disabled }: {
           onChange={() => onPick(mode)}
           className="accent-cc-accent"
         />
-        <span className="font-bold text-cc-hi">{MODE_LABEL[mode]}</span>
-        {mode === "fast" && <span className="font-mono text-[11px] text-[#9FC6DE]">DEFAULT</span>}
+        <span className="font-semibold text-[16px] text-cc-hi">{MODE_NAME[mode]}</span>
+        {mode === "fast" && <span className="text-xs font-semibold text-cc-modetag">default</span>}
       </span>
-      <span className="block mt-1.5 text-cc-soft text-xs leading-normal">
+      <span className="block mt-2 text-cc-soft leading-normal">
         {DESCRIPTION[mode](fmtThreshold(thresholdFor(status, mode)))}
       </span>
       {/* counts and source: src/lib/console.ts MODE_TEST_RESULTS (docs/v3_phase7_backend.md 7.3) */}
-      <span className="block mt-1.5 text-cc-soft text-xs leading-normal">
+      <span className="block mt-2 text-cc-soft leading-normal">
         Held-out test set: caught {pct(test.recall)} of crimes at {pct(test.falseAlarmRate)} false alarms.
       </span>
-      <span className="block mt-1.5 font-mono text-[11px] text-cc-dim leading-normal" data-testid={`timing-${mode}`}>
+      <span className="block mt-2 text-[13px] text-cc-dim leading-normal" data-testid={`timing-${mode}`}>
         {timingText(timing, mode).map((line) => (
           <span key={line} className="block">
             {line}
@@ -92,10 +92,10 @@ function ModeCard({ mode, checked, onPick, status, timing, disabled }: {
 
 // ------------------------------------------------------------------------------------------ progress
 const STEPS = [
-  { key: "queued", label: "QUEUED" },
-  { key: "decode", label: "READING VIDEO" },
-  { key: "features", label: "ANALYSING FRAMES" },
-  { key: "head", label: "DECIDING" },
+  { key: "queued", label: "Queued" },
+  { key: "decode", label: "Reading video" },
+  { key: "features", label: "Analysing frames" },
+  { key: "head", label: "Deciding" },
 ] as const;
 
 export function stepIndex(job: JobSummary): number {
@@ -125,17 +125,17 @@ function Progress({ job, startedAt, error, onReset }: {
   const failed = job.status === "failed";
   const value = Math.round((job.status === "done" ? 1 : job.progress || 0) * 100);
   return (
-    <section aria-labelledby="progress-h" className="bg-cc-panel border border-cc-line rounded-lg p-4" data-testid="progress">
+    <section aria-labelledby="progress-h" className={`${PANEL} p-5`} data-testid="progress">
       <div className="flex justify-between flex-wrap gap-1.5">
-        <h2 id="progress-h" className="m-0 text-[13px] font-semibold text-cc-hi">
+        <h2 id="progress-h" className="m-0 text-[15px] font-semibold text-cc-hi [overflow-wrap:anywhere]">
           {job.filename}
         </h2>
-        <span className="font-mono text-xs text-[#9FC6DE]">
+        <span className="font-mono text-[13px] text-cc-modetag">
           {MODE_LABEL[job.mode]} · JOB {job.id.slice(0, 8)}
         </span>
       </div>
       <div
-        className="h-2 bg-[#16222D] rounded mt-3 mb-2.5"
+        className="h-2 bg-cc-track rounded mt-3 mb-2.5"
         role="progressbar"
         aria-label="Analysis progress"
         aria-valuemin={0}
@@ -144,7 +144,7 @@ function Progress({ job, startedAt, error, onReset }: {
       >
         <div className={`h-2 rounded ${failed ? "bg-cc-red" : "bg-cc-accent"}`} style={{ width: `${value}%` }} />
       </div>
-      <ol className="font-mono m-0 p-0 list-none grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+      <ol className="m-0 p-0 list-none grid grid-cols-2 sm:grid-cols-4 gap-2 text-[13px]">
         {STEPS.map((s, i) => {
           const state = failed && i === cur ? "failed" : i < cur ? "done" : i === cur ? "current" : "todo";
           const cls = { done: "text-cc-green", current: "text-cc-hi", todo: "text-cc-faint", failed: "text-cc-red" }[state];
@@ -157,7 +157,7 @@ function Progress({ job, startedAt, error, onReset }: {
           );
         })}
       </ol>
-      <div className="mt-2.5 text-xs text-cc-dim" aria-live="polite">
+      <div className="mt-3 text-[13px] text-cc-dim" aria-live="polite">
         {failed ? (
           <span className="text-cc-red">Failed: {error ?? job.error}</span>
         ) : job.status === "done" ? (
@@ -172,7 +172,7 @@ function Progress({ job, startedAt, error, onReset }: {
         <button
           type="button"
           onClick={onReset}
-          className="mt-3 min-h-[40px] px-4 rounded-md border border-[#2F4A60] bg-transparent text-[#B5E1FA]"
+          className={`mt-3 ${OUTLINE_BTN}`}
         >
           Analyze another video
         </button>
@@ -208,12 +208,12 @@ export function AnalyzeFootage() {
   const pick = (f: File | undefined | null) => f && setFile(f);
 
   return (
-    <div className="flex flex-col gap-4 max-w-[1040px]">
+    <div className="flex flex-col gap-5 max-w-[1080px]">
       <PageTitle>Analyze Footage</PageTitle>
 
       <label
-        className={`flex flex-col items-center justify-center gap-2.5 min-h-[180px] p-5 border border-dashed rounded-[10px] cursor-pointer text-center has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-cc-accent ${
-          dragOver ? "border-cc-accent bg-[#10263A]" : "border-[#2F4A60] bg-[#0C141C]"
+        className={`flex flex-col items-center justify-center gap-3 min-h-[200px] p-6 border-2 border-dashed rounded-[10px] cursor-pointer text-center has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-cc-accent ${
+          dragOver ? "border-cc-accent bg-cc-selected" : "border-cc-btnline bg-cc-droparea"
         }`}
         onDragOver={(e) => {
           e.preventDefault();
@@ -227,13 +227,13 @@ export function AnalyzeFootage() {
         }}
         data-testid="dropzone"
       >
-        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#7CC8F2" strokeWidth="2" aria-hidden="true">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-cc-accent" aria-hidden="true">
           <path d="M12 16V4M6 10l6-6 6 6M4 20h16" />
         </svg>
-        <span className="text-cc-hi font-semibold text-[15px]">
+        <span className="text-cc-hi font-semibold text-[16px] [overflow-wrap:anywhere]">
           {file ? file.name : "Drop a video here, or choose a file"}
         </span>
-        <span className="font-mono text-cc-dim text-xs">
+        <span className="text-cc-dim text-[13px]">
           {file
             ? `${(file.size / 2 ** 20).toFixed(1)} MB · click to choose another`
             : status
@@ -255,8 +255,8 @@ export function AnalyzeFootage() {
         </p>
       )}
 
-      <fieldset className="m-0 p-0 border-0 grid grid-cols-1 md:grid-cols-2 gap-3">
-        <legend className="font-mono mb-2 text-cc-dim text-xs">ANALYSIS MODE</legend>
+      <fieldset className="m-0 p-0 border-0 grid grid-cols-1 md:grid-cols-2 gap-5">
+        <legend className="mb-3 text-[15px] font-semibold text-cc-hi">Analysis mode</legend>
         {(["fast", "accurate"] as Mode[]).map((m) => (
           <ModeCard
             key={m}
@@ -274,7 +274,7 @@ export function AnalyzeFootage() {
         type="button"
         disabled={!file || !!fileError || job.active}
         onClick={() => file && job.submit(file, mode)}
-        className="self-start min-h-[44px] px-[22px] rounded-md border-0 bg-cc-button text-white font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+        className="self-start min-h-[44px] px-6 rounded-lg border-0 bg-cc-button text-white font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
       >
         {job.submitting ? "Uploading…" : job.active ? "Analysis running…" : "Start analysis"}
       </button>

@@ -160,8 +160,8 @@ describe("ops dashboard text values (item 5)", () => {
     renderAt("/ops");
     const acc = await screen.findByTestId("kpi-accurate-value");
     expect(acc).toHaveTextContent("no warm run yet");
-    expect(acc.className).not.toContain("text-[26px]");
-    await waitFor(() => expect(screen.getByTestId("kpi-fast-value").className).toContain("text-[26px]"));
+    expect(acc.className).not.toContain("text-[28px]");
+    await waitFor(() => expect(screen.getByTestId("kpi-fast-value").className).toContain("text-[28px]"));
   });
 });
 

@@ -1,33 +1,33 @@
 import { Link } from "react-router-dom";
-import { PageTitle } from "@/components/console/ConsoleLayout";
+import { PANEL, PageTitle, SECTION_TITLE } from "@/components/console/ConsoleLayout";
 
 /** Placeholder until the live section (planned after 8.5). Same content as the approved mockup. */
 export function LiveCamera() {
   return (
-    <div className="flex flex-col gap-3.5 max-w-[1080px]">
+    <div className="flex flex-col gap-5 max-w-[1120px]">
       <PageTitle>Live Camera</PageTitle>
-      <div className="relative aspect-video max-h-[480px] bg-cc-well border border-cc-line2 rounded-lg flex flex-col items-center justify-center gap-2.5 text-center p-5">
-        <div className="font-mono absolute top-3 left-3.5 text-xs text-cc-faint">CAM —</div>
-        <div className="font-mono absolute top-3 right-3.5 text-xs text-cc-faint">○ NOT RECORDING</div>
-        <div className="font-mono text-sm tracking-[0.2em] text-cc-amber">LIVE MODE IS BEING UPGRADED</div>
-        <p className="max-w-[520px] text-cc-soft leading-relaxed m-0">
+      <div className="relative aspect-video max-h-[480px] bg-cc-frame border border-cc-line2 rounded-[10px] flex flex-col items-center justify-center gap-3 text-center p-6">
+        <div className="font-mono absolute top-3 left-3.5 text-xs text-[#8FA0B0]">CAM —</div>
+        <div className="font-mono absolute top-3 right-3.5 text-xs text-[#8FA0B0]">○ NOT RECORDING</div>
+        <div className="font-mono text-sm tracking-[0.2em] text-[#F5B341]">LIVE MODE IS BEING UPGRADED</div>
+        <p className="max-w-[540px] text-[#B8C4CF] leading-relaxed m-0">
           The v3 models analyse video clips, not single frames. Live analysis returns with a rolling buffer. Until then,
           record a clip and use{" "}
-          <Link to="/analyze" className="text-cc-accent hover:text-[#B5E1FA]">
+          <Link to="/analyze" className="text-[#7CC8F2] hover:text-[#B5E1FA]">
             Analyze Footage
           </Link>
           .
         </p>
         <button
           disabled
-          className="min-h-[44px] px-[18px] rounded-md border border-cc-line2 bg-cc-panel text-cc-faint cursor-not-allowed"
+          className="min-h-[44px] px-5 rounded-lg border border-[#2A3A4A] bg-[#0C1218] text-[#8193A3] cursor-not-allowed"
         >
           Start camera (unavailable)
         </button>
       </div>
-      <section aria-labelledby="live-planned" className="bg-cc-panel border border-cc-line rounded-lg px-4 py-3.5">
-        <h2 id="live-planned" className="font-mono m-0 mb-2.5 text-xs text-cc-dim tracking-[0.06em]">
-          PLANNED · AFTER 8.5
+      <section aria-labelledby="live-planned" className={`${PANEL} p-5`}>
+        <h2 id="live-planned" className={`${SECTION_TITLE} mb-3`}>
+          Planned
         </h2>
         <ul className="m-0 pl-[18px] flex flex-col gap-2 leading-normal list-disc">
           <li>

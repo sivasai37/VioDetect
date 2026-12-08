@@ -200,6 +200,20 @@ Run 2026-12-07 21:13–21:33 (`backend/inference/gpu_memory_check.py`, output `t
   - Analyze Footage's accurate card warns that the next run loads the model again.
 - **Tests:** `backend/training/v3/tests/test_phase85_gpu.py` (fake clock and models, no GPU) and `src/test/gpu-idle.test.tsx`.
 
+**8.6 UI polish + dark/light theme (approved mockup 2026-12-08, canvas page "8.6 polish + theme")**
+- **Status bar:** one row of chips (Online · Fast ● | Accurate ○ · GPU card total · Queue · Alerts n ✓ n ⚠ · System details ▾ · clock · sun/moon). Thresholds, model memory and channel reasons are in tooltips and the System details panel (Escape or a click outside closes it).
+- **Spacing and type:** base 14 px, nothing under 12 px; spacing scale 4/8/12/16/20/24; pages `p-6`, panels 20 px apart with 16–20 px padding; sentence-case section headings (no monospace capitals).
+- **Wall:** tiles at least 300 px wide (2 per row on a laptop), 16:9 snapshot; feed panel ~400 px, entries wrap over three lines instead of being cut off; 10 feed entries.
+- **Incident:** file name on its own line under the title; report column at least 420 px; facts grouped Analysis / Video / Timing beside the snapshot; the timeline has its own heading and the Jump to peak button.
+- **Theme:** every console colour is a CSS variable (`src/index.css`, Tailwind `cc-*`). Dark is the default; the toggle sets `html.light` and saves `viodetect_theme` in localStorage. Light shades keep the red / amber / green hues and pass WCAG AA (checked in tests). Video and snapshots keep a dark frame in both themes. Print always uses the light values.
+- **Fixes from the 8.5 check:**
+  1. A video that is not flagged gets neutral timeline bars and "Highest segment (video not flagged)" instead of a red PEAK.
+  2. Fast mode, not flagged, reads "Not flagged · p = 0.49 (threshold 0.71)" (wall: "Not flagged · p = 0.49"), not "Not flagged 51%".
+  3. The top-3 track prints light grey (it was a hard-coded dark colour).
+  4. About: "many alerts will be false alarms, so every alert needs an operator check (not measured)".
+  5. This doc: the flag p is stored in each job's `_job.json` (out-of-domain section).
+- **Tests:** `src/test/phase86.test.tsx`.
+
 ## Out-of-domain testing (2026-12-06/07)
 
 The user ran their own videos from the internet through the console (live database, rows read read-only on 2026-12-07). These clips aren't from UCF-Crime: different cameras, resolution, editing and subjects.
@@ -211,8 +225,8 @@ The user ran their own videos from the internet through the console (live databa
 | SRC-0059 | videoplayback_6.mp4 (road accident, as above) | accurate | Violent · Uncertain, most likely Explosion 27% | Explosion 27%, RoadAccidents 26%, Arrest 20% | 16.8 s | 197.6 s |
 | SRC-0061 | videoplayback_2.mp4 (explosion, dust cloud) | fast | Violent, p 0.94 | Explosion 67%, Arson 7%, NormalVideos 6% | 4.9 s | 18.4 s |
 | SRC-0062 | videoplayback_1.mp4 (police fight in a crowd) | fast | Violent, p 0.98 | RoadAccidents 23%, Fighting 22%, Arrest 11% | 12.6 s | 11.1 s |
-| SRC-0063 | video_2026-12-07_20-50-06.mp4 (singing) | fast | flagged, p 0.72 vs threshold 0.707 (as read in the console) | – | – | job 20:52:11–20:52:26 |
-| SRC-0064 | video_2026-12-07_20-50-06.mp4 (singing) | accurate | Violent · Uncertain, most likely Shooting 31% (flag p 0.88 vs 0.753, as read in the console) | Shooting 31%, Assault 17%, Explosion 17% | 35.9 s | 209.4 s |
+| SRC-0063 | video_2026-12-07_20-50-06.mp4 (singing) | fast | flagged, p 0.72 vs threshold 0.707 (as read in the console; its job folder was deleted with the row) | – | – | job 20:52:11–20:52:26 |
+| SRC-0064 | video_2026-12-07_20-50-06.mp4 (singing) | accurate | Violent · Uncertain, most likely Shooting 31% (flag p 0.884 vs 0.753, from its `_job.json`) | Shooting 31%, Assault 17%, Explosion 17% | 35.9 s | 209.4 s |
 
 - **Correctly flagged:** fire/fireworks explosion (58), dust-cloud explosion (61), police fight (62), and the dash-cam road accident (55 fast, 59 accurate). They were flagged, but the class picked was not always right:
   - The road accident is ranked Explosion first in both modes, with RoadAccidents second (19% fast, 26% accurate).
@@ -225,7 +239,7 @@ The user ran their own videos from the internet through the console (live databa
   - accurate p 0.88, uncertain, "most likely Shooting 31%".
 - **Data notes:**
   - SRC-0063 was deleted by the user after the test (confirmed 2026-12-08); its job record remains with `detection_id` cleared.
-  - The flag p isn't a database column: it is kept with the job result in memory. So the two p values for the singing video are the ones read in the console on the day.
+  - The flag p isn't a `detections` column, but it is stored: each job writes `_job.json` next to its kept upload (`<UPLOAD_DIR>/<job id>/_job.json`), with `binary.p_anomalous` and the threshold. SRC-0064's file gives p 0.884 (model load 109.3 s of 209.5 s). SRC-0063's folder was deleted with its row, so its p (0.72) is the value read in the console. (Corrected 2026-12-08; this line first said the p was kept in memory only.)
   - Rows 56, 57 and 60 were deleted by the user and aren't listed.
 
 **Why (domain shift):**
