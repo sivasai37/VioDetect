@@ -1,0 +1,375 @@
+{
+ "summary": {
+  "gpu": "NVIDIA GeForce MX450",
+  "fast_load_s": 139.9,
+  "ticks_timed": 20,
+  "server_s": {
+   "decode": {
+    "median": 0.399,
+    "min": 0.262,
+    "max": 0.55
+   },
+   "features": {
+    "median": 9.624,
+    "min": 9.414,
+    "max": 10.056
+   },
+   "head": {
+    "median": 0.037,
+    "min": 0.016,
+    "max": 0.06
+   },
+   "total": {
+    "median": 10.051,
+    "min": 9.8,
+    "max": 10.633
+   }
+  },
+  "jpeg_kb_per_tick_median": 2415.25,
+  "gpu_memory": {
+   "allocated_mb": 197,
+   "peak_allocated_mb": 291,
+   "reserved_mb": 226,
+   "device_used_mb": 1609,
+   "device_total_mb": 2048
+  }
+ },
+ "ticks": [
+  {
+   "video_id": "Abuse030_x264",
+   "class": "Abuse",
+   "window_start_s": 17.7,
+   "jpeg_kb_total": 2173.6,
+   "frames": 128,
+   "p_anomalous": 0.874,
+   "flagged": true,
+   "timing_s": {
+    "decode": 0.503,
+    "features": 9.872,
+    "head": 0.144,
+    "total": 10.523
+   },
+   "warmup": true
+  },
+  {
+   "video_id": "Arrest030_x264",
+   "class": "Arrest",
+   "window_start_s": 136.0,
+   "jpeg_kb_total": 2652.5,
+   "frames": 128,
+   "p_anomalous": 0.996,
+   "flagged": true,
+   "timing_s": {
+    "decode": 0.53,
+    "features": 10.056,
+    "head": 0.047,
+    "total": 10.633
+   },
+   "warmup": false
+  },
+  {
+   "video_id": "Arson016_x264",
+   "class": "Arson",
+   "window_start_s": 21.9,
+   "jpeg_kb_total": 1915.5,
+   "frames": 128,
+   "p_anomalous": 0.99,
+   "flagged": true,
+   "timing_s": {
+    "decode": 0.344,
+    "features": 9.418,
+    "head": 0.038,
+    "total": 9.8
+   },
+   "warmup": false
+  },
+  {
+   "video_id": "Assault006_x264",
+   "class": "Assault",
+   "window_start_s": 126.9,
+   "jpeg_kb_total": 2344.2,
+   "frames": 128,
+   "p_anomalous": 0.995,
+   "flagged": true,
+   "timing_s": {
+    "decode": 0.422,
+    "features": 9.654,
+    "head": 0.033,
+    "total": 10.108
+   },
+   "warmup": false
+  },
+  {
+   "video_id": "Burglary024_x264",
+   "class": "Burglary",
+   "window_start_s": 52.1,
+   "jpeg_kb_total": 2080.0,
+   "frames": 128,
+   "p_anomalous": 0.993,
+   "flagged": true,
+   "timing_s": {
+    "decode": 0.368,
+    "features": 9.58,
+    "head": 0.036,
+    "total": 9.984
+   },
+   "warmup": false
+  },
+  {
+   "video_id": "Explosion002_x264",
+   "class": "Explosion",
+   "window_start_s": 58.9,
+   "jpeg_kb_total": 2218.0,
+   "frames": 128,
+   "p_anomalous": 0.772,
+   "flagged": true,
+   "timing_s": {
+    "decode": 0.447,
+    "features": 9.563,
+    "head": 0.034,
+    "total": 10.044
+   },
+   "warmup": false
+  },
+  {
+   "video_id": "Fighting003_x264",
+   "class": "Fighting",
+   "window_start_s": 43.7,
+   "jpeg_kb_total": 2480.3,
+   "frames": 128,
+   "p_anomalous": 0.992,
+   "flagged": true,
+   "timing_s": {
+    "decode": 0.425,
+    "features": 9.609,
+    "head": 0.016,
+    "total": 10.05
+   },
+   "warmup": false
+  },
+  {
+   "video_id": "test_normal__Normal_Videos_014_x264",
+   "class": "NormalVideos",
+   "window_start_s": 17.0,
+   "jpeg_kb_total": 1811.8,
+   "frames": 128,
+   "p_anomalous": 0.754,
+   "flagged": true,
+   "timing_s": {
+    "decode": 0.367,
+    "features": 9.414,
+    "head": 0.06,
+    "total": 9.841
+   },
+   "warmup": false
+  },
+  {
+   "video_id": "RoadAccidents011_x264",
+   "class": "RoadAccidents",
+   "window_start_s": 28.0,
+   "jpeg_kb_total": 3155.6,
+   "frames": 128,
+   "p_anomalous": 0.801,
+   "flagged": true,
+   "timing_s": {
+    "decode": 0.473,
+    "features": 9.671,
+    "head": 0.05,
+    "total": 10.194
+   },
+   "warmup": false
+  },
+  {
+   "video_id": "Robbery137_x264",
+   "class": "Robbery",
+   "window_start_s": 28.5,
+   "jpeg_kb_total": 2550.6,
+   "frames": 128,
+   "p_anomalous": 0.986,
+   "flagged": true,
+   "timing_s": {
+    "decode": 0.429,
+    "features": 9.637,
+    "head": 0.056,
+    "total": 10.122
+   },
+   "warmup": false
+  },
+  {
+   "video_id": "Shooting028_x264",
+   "class": "Shooting",
+   "window_start_s": 23.6,
+   "jpeg_kb_total": 1247.1,
+   "frames": 128,
+   "p_anomalous": 0.994,
+   "flagged": true,
+   "timing_s": {
+    "decode": 0.331,
+    "features": 9.589,
+    "head": 0.033,
+    "total": 9.952
+   },
+   "warmup": false
+  },
+  {
+   "video_id": "Shoplifting044_x264",
+   "class": "Shoplifting",
+   "window_start_s": 234.6,
+   "jpeg_kb_total": 4040.6,
+   "frames": 128,
+   "p_anomalous": 0.998,
+   "flagged": true,
+   "timing_s": {
+    "decode": 0.55,
+    "features": 9.618,
+    "head": 0.029,
+    "total": 10.196
+   },
+   "warmup": false
+  },
+  {
+   "video_id": "Stealing058_x264",
+   "class": "Stealing",
+   "window_start_s": 75.2,
+   "jpeg_kb_total": 1571.8,
+   "frames": 128,
+   "p_anomalous": 0.997,
+   "flagged": true,
+   "timing_s": {
+    "decode": 0.376,
+    "features": 9.639,
+    "head": 0.049,
+    "total": 10.063
+   },
+   "warmup": false
+  },
+  {
+   "video_id": "Vandalism028_x264",
+   "class": "Vandalism",
+   "window_start_s": 66.9,
+   "jpeg_kb_total": 1636.0,
+   "frames": 128,
+   "p_anomalous": 0.854,
+   "flagged": true,
+   "timing_s": {
+    "decode": 0.329,
+    "features": 9.678,
+    "head": 0.044,
+    "total": 10.052
+   },
+   "warmup": false
+  },
+  {
+   "video_id": "test_normal__Normal_Videos_150_x264",
+   "class": "NormalVideos",
+   "window_start_s": 6.4,
+   "jpeg_kb_total": 2488.3,
+   "frames": 128,
+   "p_anomalous": 0.488,
+   "flagged": false,
+   "timing_s": {
+    "decode": 0.262,
+    "features": 9.583,
+    "head": 0.041,
+    "total": 9.885
+   },
+   "warmup": false
+  },
+  {
+   "video_id": "test_normal__Normal_Videos_887_x264",
+   "class": "NormalVideos",
+   "window_start_s": 119.2,
+   "jpeg_kb_total": 1340.5,
+   "frames": 128,
+   "p_anomalous": 0.717,
+   "flagged": true,
+   "timing_s": {
+    "decode": 0.3,
+    "features": 9.71,
+    "head": 0.036,
+    "total": 10.046
+   },
+   "warmup": false
+  },
+  {
+   "video_id": "test_normal__Normal_Videos_909_x264",
+   "class": "NormalVideos",
+   "window_start_s": 6.5,
+   "jpeg_kb_total": 2661.2,
+   "frames": 128,
+   "p_anomalous": 0.547,
+   "flagged": false,
+   "timing_s": {
+    "decode": 0.406,
+    "features": 9.708,
+    "head": 0.033,
+    "total": 10.147
+   },
+   "warmup": false
+  },
+  {
+   "video_id": "test_normal__Normal_Videos_939_x264",
+   "class": "NormalVideos",
+   "window_start_s": 5.3,
+   "jpeg_kb_total": 3297.0,
+   "frames": 128,
+   "p_anomalous": 0.789,
+   "flagged": true,
+   "timing_s": {
+    "decode": 0.419,
+    "features": 9.459,
+    "head": 0.033,
+    "total": 9.911
+   },
+   "warmup": false
+  },
+  {
+   "video_id": "Shoplifting029_x264",
+   "class": "Shoplifting",
+   "window_start_s": 28.3,
+   "jpeg_kb_total": 2802.6,
+   "frames": 128,
+   "p_anomalous": 0.842,
+   "flagged": true,
+   "timing_s": {
+    "decode": 0.421,
+    "features": 9.644,
+    "head": 0.032,
+    "total": 10.097
+   },
+   "warmup": false
+  },
+  {
+   "video_id": "test_normal__Normal_Videos_892_x264",
+   "class": "NormalVideos",
+   "window_start_s": 21.5,
+   "jpeg_kb_total": 2566.6,
+   "frames": 128,
+   "p_anomalous": 0.74,
+   "flagged": true,
+   "timing_s": {
+    "decode": 0.383,
+    "features": 9.59,
+    "head": 0.045,
+    "total": 10.018
+   },
+   "warmup": false
+  },
+  {
+   "video_id": "Shoplifting021_x264",
+   "class": "Shoplifting",
+   "window_start_s": 51.2,
+   "jpeg_kb_total": 2350.2,
+   "frames": 128,
+   "p_anomalous": 0.998,
+   "flagged": true,
+   "timing_s": {
+    "decode": 0.391,
+    "features": 9.63,
+    "head": 0.049,
+    "total": 10.07
+   },
+   "warmup": false
+  }
+ ]
+}

@@ -9,6 +9,9 @@ The v3 analysis behind the job queue: video -> features (vision tower, fp16) -> 
 * Phase 8.5: accurate mode is unloaded again after ``idle_min`` minutes without an accurate job
   (``unload_idle``, called by the job-queue worker between jobs; env VIODETECT_ACCURATE_IDLE_MIN, 0 = never).
   Measured: it frees 832 MB of the MX450's 2,048 MB; the next accurate job loads it again (docs, 8.5).
+* Phase 9.1: ``gpu_lock`` is the one GPU lock: upload jobs (``process``), live ticks (``analyze_live``) and the
+  idle unload all take it. A live tick never waits: if the lock is taken it raises ``LiveBusy`` at once.
+  Live is fast mode only and never loads accurate mode (docs/v3_phase9_live_plan.md).
 * The answer is ``HeadEnsemble.answer`` (docs/v3_phase7_backend.md 7.1/7.3) plus video info, timings and the
   ``legacy`` block the current frontend reads (``Primary Prediction`` / ``Detected Category`` /
   ``Confidence Score``).
@@ -31,12 +34,18 @@ import torch
 from config import Config
 from inference.bundles import MODES, bundle_dir, read_manifest
 from inference.heads import HeadEnsemble
+from inference import live_frames as lf
 from inference.video_features import SiglipVisionEncoder, extract_segments, snapshot_jpeg
 from utils.logger import get_logger
 
 logger = get_logger(__name__)
 
 SUSPICIOUS = "Suspicious activity"
+LIVE_MODE = "fast"                                 # live never uses accurate mode (Phase 9 plan)
+
+
+class LiveBusy(RuntimeError):
+    """The GPU is in use (an upload job or another live tick); the live tick is skipped, not queued."""
 NORMAL = "NormalVideos"
 
 
@@ -72,6 +81,7 @@ class V3Engine:
         self.device = dev
         self._models: Dict[str, Dict[str, Any]] = {}
         self._lock = threading.Lock()
+        self.gpu_lock = threading.Lock()           # one GPU job at a time: uploads, live ticks, idle unload
         self.idle_min = Config.ACCURATE_IDLE_MIN if idle_min is None else float(idle_min)
         self._clock = clock
         self._last_used: Dict[str, float] = {}
@@ -132,14 +142,15 @@ class V3Engine:
         return out
 
     def process(self, path: Path, mode: str, progress: Callable[[str, float], None]) -> Dict[str, Any]:
-        t0 = time.time()
-        progress("decode", 0.0)
-        try:
-            return self._process(path, mode, progress, t0)
-        finally:
-            self._last_used[mode] = self._clock()
-            if self.device == "cuda":
-                torch.cuda.empty_cache()           # hand cached blocks back: 2 GB GPU shared by both modes
+        with self.gpu_lock:                         # waits for a running live tick (at most one analysis)
+            t0 = time.time()
+            progress("decode", 0.0)
+            try:
+                return self._process(path, mode, progress, t0)
+            finally:
+                self._last_used[mode] = self._clock()
+                if self.device == "cuda":
+                    torch.cuda.empty_cache()       # hand cached blocks back: 2 GB GPU shared by both modes
 
     def unload(self, mode: str, reason: str = "manual") -> bool:
         """Drop a mode's models and give the GPU memory back. Only call between jobs (the queue worker does)."""
@@ -160,13 +171,56 @@ class V3Engine:
         Called by the job-queue worker only while no job is running or waiting."""
         if self.idle_min <= 0:
             return []
-        now = self._clock()
-        done = []
-        for mode in self.UNLOADABLE:
-            if mode in self._models and now - self._last_used.get(mode, now) >= self.idle_min * 60:
-                if self.unload(mode, reason=f"idle {self.idle_min:g} min"):
-                    done.append(mode)
-        return done
+        if not self.gpu_lock.acquire(blocking=False):   # a live tick is running: try at the next idle poll
+            return []
+        try:
+            now = self._clock()
+            done = []
+            for mode in self.UNLOADABLE:
+                if mode in self._models and now - self._last_used.get(mode, now) >= self.idle_min * 60:
+                    if self.unload(mode, reason=f"idle {self.idle_min:g} min"):
+                        done.append(mode)
+            return done
+        finally:
+            self.gpu_lock.release()
+
+    def analyze_live(self, blobs, timestamps_ms) -> Dict[str, Any]:
+        """One live tick (Phase 9.1): JPEG frames of a rolling window -> the fast-mode answer.
+
+        Never waits for the GPU: raises ``LiveBusy`` if an upload job or another tick holds it.
+        Raises ``lf.LiveInputError`` for bad frames. Timeline times are seconds from the window start."""
+        lf.check_blobs(blobs, timestamps_ms)
+        if not self.gpu_lock.acquire(blocking=False):
+            raise LiveBusy("GPU busy")
+        try:
+            t0 = time.time()
+            frames = lf.decode_jpegs(blobs)
+            m = self.load(LIVE_MODE)               # loaded at start-up; never accurate
+            ens, enc = m["ens"], m["enc"]
+            lay = lf.window_layout(timestamps_ms, ens.manifest["segment_index"])
+            t1 = time.time()
+            emb = lf.features_from_frames(frames, enc, lay["pick"])
+            if enc.device.type == "cuda":
+                torch.cuda.synchronize()
+            t2 = time.time()
+            pred = ens.predict(emb[None])
+            answer = ens.answer(pred, 0, segment_bounds=lay["segment_bounds"], fps=lay["fps"])
+            t3 = time.time()
+            answer["legacy"] = legacy_block(answer)
+            answer["live"] = {"window_s": lay["duration_s"], "frames": len(blobs),
+                              "frame_size": [int(frames.shape[2]), int(frames.shape[1])],
+                              "max_sampling_gap_s": lay["max_gap_s"]}
+            if answer.get("peak"):                   # the captured frame nearest the peak segment's middle
+                seg = int(answer["peak"]["segment"])
+                pos = list(ens.manifest["segment_index"]).index(seg) if seg in ens.manifest["segment_index"] else 0
+                answer["live"]["peak_frame"] = int(lay["pick"][pos][len(lay["pick"][pos]) // 2])
+            answer["timing_s"] = {"decode": round(t1 - t0, 3), "features": round(t2 - t1, 3),
+                                  "head": round(t3 - t2, 3), "total": round(time.time() - t0, 3)}
+            return answer
+        finally:
+            if self.device == "cuda":
+                torch.cuda.empty_cache()
+            self.gpu_lock.release()
 
     def _process(self, path: Path, mode: str, progress: Callable[[str, float], None], t0: float) -> Dict[str, Any]:
         cold = mode not in self._models           # this job pays the model load (accurate on first use)
