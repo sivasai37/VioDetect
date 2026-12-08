@@ -1,7 +1,7 @@
 # VioDetect v3 — Phase 8: control-room console for the v3 backend
 
 **Status (2026-12-06):** the 7-page mockup is approved with fixes. 8.1–8.4 are built.
-- Mockup canvas: https://claude.ai/artifact/H8nqKTSgMupwDHqQwMDsan
+- Mockup canvas: a private design canvas (not public); this document records every decision taken from it.
 
 ## Decisions
 

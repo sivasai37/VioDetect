@@ -83,3 +83,9 @@ backend/training/v3/data/hub_listing.json
 # Temporary files
 *.tmp
 *.bak
+
+# Phase 8.7 (GitHub publish): local logs, run shards and uploads never go to the public repo
+backend/training/v3/logs/*.out
+backend/training/v3/logs/*status*.txt
+backend/training/v3/run_summary_full_*.json
+backend/uploads/

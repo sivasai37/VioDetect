@@ -1,8 +1,17 @@
 # VioDetect
 
-VioDetect is an **AI violence and crime detection system** for surveillance video. A **PyTorch / SigLIP2 backend (v3)** classifies uploaded videos into **14 UCF-Crime classes**. It decides violent vs non-violent, and marks *when* in the video the incident peaks. A **React + Vite + Tailwind + shadcn/ui** dashboard shows the results, the history and the analytics.
+VioDetect is an **AI violence and crime detection system** for surveillance video. A **PyTorch / SigLIP2 backend (v3)** classifies uploaded videos into **14 UCF-Crime classes**. It decides violent vs non-violent, and marks *when* in the video the incident peaks. A **React + Vite + Tailwind + shadcn/ui** control-room console (dark and light theme) shows a monitoring wall, each incident with its timeline and snapshot, an incident log, an operations dashboard and the alert settings.
 
 > v3 replaced the original TensorFlow ResNet50 frame classifier (still in `backend/model/` and `services/{model,prediction}_service.py`, no longer used). Design, evaluation and numbers: `docs/v3_*.md`, `docs/v3_phase7_backend.md` for the backend.
+
+## Screenshots
+
+Placeholders: add PNGs to `docs/screenshots/` (see the README there) and link them here.
+
+| Monitoring Wall | Incident Detail |
+|---|---|
+| `docs/screenshots/wall-dark.png` | `docs/screenshots/incident-dark.png` |
+| `docs/screenshots/wall-light.png` | `docs/screenshots/incident-light.png` |
 
 ---
 
@@ -30,7 +39,7 @@ VioDetect is an **AI violence and crime detection system** for surveillance vide
 
 **Known limits.**
 - Fighting, Assault, Abuse and Shooting have only 50 training videos each in UCF-Crime, and their exact class is often wrong. They are usually still flagged as violent, or returned as the Violence group / "Uncertain".
-- Results on footage unlike UCF-Crime (different cameras, resolution, scenes) have not been measured.
+- Footage unlike UCF-Crime (other cameras, resolution, scenes) was only spot-checked with a few internet clips: some real incidents were flagged, and a singing video was a false alarm in both modes. There is no measured false-alarm rate for such footage. See "Out-of-domain testing" in `docs/v3_phase8_frontend_plan.md`.
 
 ---
 
@@ -99,6 +108,24 @@ venv-v3\Scripts\python -c "import sys; sys.path.insert(0,'.'); from training.v3.
 ```
 
 - On first load, the backend derives a vision-only fp16 copy of each checkpoint (`inference/vision_weights.py`). The copy has bit-identical weights and keeps loading within ~1–2 GB of memory.
+
+**Getting UCF-Crime and building the model bundles (from scratch)**
+
+The repository has no videos, features or trained heads. To rebuild them:
+
+1. **Videos.** `training/v3/data/download_ucf_crime.py` downloads the UCF-Crime videos from the Hugging Face dataset `mteb/ucf-crime` into `training/v3/data/raw/` (git-ignored) and writes the manifest. Check the dataset's terms first.
+   ```powershell
+   venv-v3\Scripts\python training\v3\data\download_ucf_crime.py --dry-run
+   venv-v3\Scripts\python training\v3\data\download_ucf_crime.py
+   ```
+2. **Features.** Frame features are extracted on a Kaggle GPU with the notebooks in `training/v3/kaggle/` (SigLIP2-B for fast mode, SigLIP2-so400m for accurate mode). Step-by-step: `docs/v3_kaggle_guide.md`. Unpack the resulting `.tar` files into `training/v3/features/` (git-ignored).
+3. **Train the app heads** (final protocol, 4-member ensembles) into `training/v3/runs/` (git-ignored):
+   ```powershell
+   venv-v3\Scripts\python -m training.v3.head.train_head --config training/v3/head/configs/final/app_fast_t2_siglip.yaml --exp-name app_fast_t2_siglip
+   venv-v3\Scripts\python -m training.v3.head.train_head --config training/v3/head/configs/final/app_q2_mil_so400m.yaml --exp-name app_q2_mil_so400m
+   ```
+4. **Calibrate and choose the thresholds** on validation only: `training/v3/head/calibrate.py` (`docs/v3_phase5_results.md`), then `venv-v3\Scripts\python -m inference.fit_binary` (`docs/v3_phase7_backend.md`, 7.3).
+5. **Build the bundles** the backend serves (next item).
 
 **Model bundles**
 - The trained heads, calibration and thresholds come from the training runs (`training/v3/runs/`, not in git).
@@ -204,7 +231,8 @@ Old URLs `/dashboard`, `/history`, `/analytics` and `/settings` redirect to the 
 
 ## License
 
-This project is provided for **research and educational purposes**.
-Please ensure compliance with local laws and organizational policies when deploying surveillance systems. Snapshots and uploads may show people: store and share them accordingly.
+The **code** in this repository is released under the **MIT License** (see `LICENSE` at the repository root).
 
-The UCF-Crime videos and the SigLIP2 models are subject to their own licences.
+The **UCF-Crime** videos and the **SigLIP2** model weights are not part of this repository and keep their own licences and terms of use; check them before you download or use them. Trained heads and features derived from UCF-Crime are not included.
+
+Please comply with local laws and organizational policies when deploying surveillance systems. Snapshots and uploads may show people: store and share them accordingly.
