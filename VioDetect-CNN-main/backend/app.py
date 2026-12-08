@@ -52,6 +52,8 @@ def create_app(engine=None, db_path=None, upload_dir=None) -> Flask:
     if hasattr(engine, "analyze_live"):           # Phase 9.2: live camera ticks (fast mode only)
         from services.live_service import LiveService
         app.extensions["viodetect_v3"]["live"] = LiveService(engine, queue)
+    from services.sim_videos import SIM_VIDEOS        # Phase 9.3: simulated CCTV feed (local Anomaly_Test videos)
+    app.extensions["viodetect_v3"]["sim"] = SIM_VIDEOS
 
     init_routes(app)
 

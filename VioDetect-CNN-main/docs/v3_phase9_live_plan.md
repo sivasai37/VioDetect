@@ -150,3 +150,9 @@ Status: approved 2026-12-08, with the decisions below. Steps 9.1–9.5 (9.6 opti
 - **How the measurements compare:** the 7.2 value (10.9 s) was a warm machine. The 139.9 s in the 9.1 timing run had the same conditions, probably worse.
 - **The warm-up pass:** it is a real analysis of 32 frames. On a warm GPU it takes about 5 s, and it adds 2–9 s when cold.
 - **Not changed.** Options for later: start the backend with fewer apps open; exclude the venv and the model cache from Defender scanning (your decision).
+
+## 9.3 Results (2026-12-08)
+- **`GET /api/v3/live/sim/videos`:** the UCF-Crime Anomaly_Test videos present on this PC, from the manifest. All 290 are present: 150 normal and 140 across the 13 crime classes. Each entry has id, class, file name, duration and size. Normal videos come first; no paths are shown.
+- **`GET /api/v3/live/sim/videos/<id>`:** streams the MP4 with Range support, so the browser can seek. Only manifest ids of test videos are accepted; anything else returns 404.
+- **A simulated tick (`kind=sim`) must name a listed `sim_video_id`** (else 400, before the GPU). Its incident carries the video's class as **ground truth** ("UCF-Crime Anomaly_Test") and `details.live.sim_video_id`.
+- **Code and tests:** `backend/services/sim_videos.py`; tests in `backend/training/v3/tests/test_phase93_sim.py` (8).

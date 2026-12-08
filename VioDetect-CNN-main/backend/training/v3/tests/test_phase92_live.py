@@ -145,9 +145,14 @@ def test_one_incident_per_camera_per_cooldown(live):
     assert [a["source"] for a in alerts] == ["WEBCAM-1", "CAM-2", "WEBCAM-1"]
 
 
-def test_simulated_feed_is_marked_everywhere(live):
+def test_simulated_feed_is_marked_everywhere(live, tmp_path):
+    from test_phase93_sim import make_data
+    from services.sim_videos import SimVideos
     client, app, alerts, eng = live()
-    j = tick(client, source="SIM-Robbery102", kind="sim").get_json()
+    app.extensions["viodetect_v3"]["sim"] = SimVideos(make_data(tmp_path))     # 9.3: sim ticks name a listed video
+    data = {"frames": [(io.BytesIO(b), f"f{i}.jpg") for i, b in enumerate(FRAMES)], "timestamps": json.dumps(STAMPS),
+            "source": "SIM-Robbery102", "kind": "sim", "sim_video_id": "test__Robbery102_x264"}
+    j = client.post("/api/v3/live/analyze", data=data, content_type="multipart/form-data").get_json()
     assert j["simulated"] is True
     (fn,) = db_rows(app, f"SELECT filename FROM detections WHERE id = {j['incident_id']}")[0]
     assert fn == "SIM-Robbery102 · simulated"

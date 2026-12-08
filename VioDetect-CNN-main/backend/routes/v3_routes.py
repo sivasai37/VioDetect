@@ -6,6 +6,8 @@ v3_routes.py  (Phase 7.5)
 /api/v3/models    GET   which modes are loaded, their models, thresholds and GPU memory
 /api/v3/status    GET   console status bar: models, GPU, queue counts, alert channels as yes/no (8.1), live block (9.2)
 /api/v3/live/analyze POST one live tick: JPEG frames + timestamps -> fast-mode answer; 409 busy, never queued (9.2)
+/api/v3/live/sim/videos GET  Anomaly_Test videos present on this PC, for the simulated feed (9.3)
+/api/v3/live/sim/videos/<id> GET  stream one of them (manifest ids only, Range requests) (9.3)
 /api/v3/jobs      GET   recent jobs, newest first (8.1)
 /api/v3/timing    GET   measured time per mode from the records: warm median, cold runs apart (8.2)
 
@@ -206,7 +208,15 @@ def live_analyze():
         if not isinstance(stamps, list) or not all(isinstance(t, (int, float)) for t in stamps):
             raise ValueError("timestamps must be a JSON list of numbers (ms)")
         blobs = [f.read() for f in request.files.getlist("frames")]
-        result = svc.analyze(blobs, stamps, request.form.get("source", ""), request.form.get("kind", ""))
+        kind = request.form.get("kind", "")
+        sim = None
+        if kind == "sim":                          # 9.3: a simulated feed must name a listed test video
+            vid = request.form.get("sim_video_id", "")
+            gt = v3()["sim"].ground_truth(vid) if vid else None
+            if gt is None:
+                raise ValueError("sim_video_id: not one of the listed Anomaly_Test videos")
+            sim = {"video_id": vid, "ground_truth": gt}
+        result = svc.analyze(blobs, stamps, request.form.get("source", ""), kind, sim=sim)
     except LiveBusy as exc:
         reason = str(exc) or "gpu_busy"
         text = {"upload_running": "An upload analysis is running; live analysis is paused.",
@@ -216,3 +226,17 @@ def live_analyze():
     except (LiveInputError, ValueError) as exc:
         return jsonify({"error": str(exc)}), 400
     return jsonify(result)
+
+
+# ---------------------------------------------------------------------------------------------- sim feed (9.3)
+@v3_bp.route("/live/sim/videos", methods=["GET"])
+def sim_videos():
+    return jsonify(v3()["sim"].list())
+
+
+@v3_bp.route("/live/sim/videos/<video_id>", methods=["GET"])
+def sim_video(video_id: str):
+    path = v3()["sim"].path(video_id)              # manifest ids only; never a path from the browser
+    if path is None:
+        return jsonify({"error": "Unknown video"}), 404
+    return send_file(path, mimetype="video/mp4", conditional=True, max_age=0)
