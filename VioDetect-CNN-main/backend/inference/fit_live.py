@@ -269,19 +269,33 @@ def parity(n: int, out: Path, features_dir: Path = FEATURES, device: str = "cuda
                      "cos_mean": float(cos.mean()), "p_local": p_loc, "p_kaggle": p_kag,
                      "abs_dp": abs(p_loc - p_kag), "seconds": round(secs, 2)})
         r = rows[-1]
+        r["jpeg_bytes_diff"] = r["jpeg_bytes_local"] - r["jpeg_bytes_kaggle"]
         print(f"{r['video_id']:<44} start {start:7.1f}s | cos min {r['cos_min']:.5f} | p {p_loc:.4f} / {p_kag:.4f} "
-              f"| |dp| {r['abs_dp']:.5f} | jpeg {'same' if r['jpeg_bytes_local'] == r['jpeg_bytes_kaggle'] else 'differs'}",
-              flush=True)
+              f"| |dp| {r['abs_dp']:.5f} | jpeg bytes {r['jpeg_bytes_local']} / {r['jpeg_bytes_kaggle']} "
+              f"({r['jpeg_bytes_diff']:+d})", flush=True)
     res = {"n": len(rows), "device": device,
            "gpu": torch.cuda.get_device_name(0) if device == "cuda" else None,
-           "cosine_min_over_all_segments": round(min(r["cos_min"] for r in rows), 6),
-           "cosine_mean": round(float(np.mean([r["cos_mean"] for r in rows])), 6),
-           "max_abs_dp": round(max(r["abs_dp"] for r in rows), 6),
-           "median_abs_dp": round(float(np.median([r["abs_dp"] for r in rows])), 6),
-           "jpeg_bytes_identical": sum(r["jpeg_bytes_local"] == r["jpeg_bytes_kaggle"] for r in rows),
-           "windows": rows}
+           "env_local": lw._env(), **parity_summary(rows), "windows": rows}
     Path(out).write_text(json.dumps(res, indent=1), encoding="utf-8")
     return res
+
+
+def parity_summary(rows: Sequence[dict]) -> dict:
+    """Feature, p and JPEG agreement over the parity windows. JPEG: Kaggle and the laptop run different OpenCV
+    (libjpeg) builds (9.4b timing test: 4.14.0 vs 4.10.0), so encoded bytes may differ; only the total bytes per
+    window are stored on Kaggle, so differences are reported on those totals."""
+    rel = [abs(r["jpeg_bytes_local"] - r["jpeg_bytes_kaggle"]) / max(r["jpeg_bytes_kaggle"], 1) for r in rows]
+    return {
+        "cosine_min_over_all_segments": round(min(r["cos_min"] for r in rows), 6),
+        "cosine_mean": round(float(np.mean([r["cos_mean"] for r in rows])), 6),
+        "max_abs_dp": round(max(r["abs_dp"] for r in rows), 6),
+        "median_abs_dp": round(float(np.median([r["abs_dp"] for r in rows])), 6),
+        "jpeg": {"windows_identical_total_bytes": sum(r["jpeg_bytes_local"] == r["jpeg_bytes_kaggle"] for r in rows),
+                 "windows_differing": sum(r["jpeg_bytes_local"] != r["jpeg_bytes_kaggle"] for r in rows),
+                 "max_abs_byte_diff": max(abs(r["jpeg_bytes_local"] - r["jpeg_bytes_kaggle"]) for r in rows),
+                 "max_rel_diff": round(max(rel), 6), "median_rel_diff": round(float(np.median(rel)), 6),
+                 "note": "total JPEG bytes per window, laptop minus Kaggle (different OpenCV/libjpeg builds)"},
+    }
 
 
 # ---------------------------------------------------------------------------------------------------- apply

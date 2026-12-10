@@ -244,3 +244,13 @@ def test_apply_writes_a_fitted_live_threshold(tmp_path):
 
 def test_live_threshold_is_still_unfitted_in_the_repo():
     assert live_threshold(0.707)["fitted"] is False                        # written only after approval
+
+
+def test_parity_summary_reports_jpeg_byte_differences():
+    row = lambda loc, kag, dp: {"jpeg_bytes_local": loc, "jpeg_bytes_kaggle": kag, "cos_min": 0.999,
+                                "cos_mean": 0.9995, "abs_dp": dp}
+    s = fl.parity_summary([row(1000, 1000, 0.001), row(1010, 1000, 0.003), row(990, 1000, 0.002)])
+    j = s["jpeg"]
+    assert (j["windows_identical_total_bytes"], j["windows_differing"], j["max_abs_byte_diff"]) == (1, 2, 10)
+    assert j["max_rel_diff"] == pytest.approx(0.01) and j["median_rel_diff"] == pytest.approx(0.01)
+    assert s["max_abs_dp"] == pytest.approx(0.003) and s["median_abs_dp"] == pytest.approx(0.002)

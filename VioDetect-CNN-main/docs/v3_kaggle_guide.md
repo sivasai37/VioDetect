@@ -182,7 +182,7 @@ Same account, token and settings as above (Steps 1, 2, 4, 5).
 | You run | Mode | Time (**estimate**) | You download |
 |---|---|---|---|
 | Timing test | `MODE = "timing"` (20 videos: 10 anomalous, 10 normal; 1 GPU) | ~10–20 min (incl. ~0.4 GB model download) | `live_run_summary_*.json` (and the small `live_windows_v3_timing.tar`) |
-| Full run | `MODE = "full"` (1,102 videos, 13,399 windows, both GPUs) | at most ~3.7 h; the timing test gives the real figure | `live_windows_v3_full_s0.tar` + `live_windows_v3_full_s1.tar` (about 170 MB each) |
+| Full run | `MODE = "full"` (1,102 videos, 13,399 windows, both GPUs) | ~1–1.25 h (from the timing test: 0.56 s/window on one T4); allow up to ~2 h | `live_windows_v3_full_s0.tar` + `live_windows_v3_full_s1.tar` (about 170 MB each) |
 
 1. **Import** `D:\kiran\VioDetect-CNN-main\VioDetect-CNN-main\backend\training\v3\kaggle\viodetect_v3_live_windows.ipynb` as a *new* notebook (Step 3). Name it `viodetect-v3-live-windows`.
 2. **Session options:** GPU **T4 x2**, Internet **On** (Step 4). **Secrets:** tick `HF_TOKEN` (Step 5).
@@ -202,7 +202,7 @@ Same account, token and settings as above (Steps 1, 2, 4, 5).
 8. Put both tars in `D:\kiran\VioDetect-CNN-main\VioDetect-CNN-main\backend\training\v3\` and tell me. I then do the following, without fitting anything yet:
    - **Unpack:** into `features\live_windows\` (git-ignored).
    - **Verify:** every video and window against `kaggle\live_window_list.json`, plus shapes `[windows, 16, 768]`, model revision, segment positions and capture settings: `python -m inference.fit_live verify`.
-   - **Parity check:** recompute 20 random windows on the MX450 from the local copies of the same videos, and compare per window the feature cosine and the p difference, as in the 7.2 check: `python -m inference.fit_live parity --n 20`.
+   - **Parity check:** recompute 20 random windows on the MX450 from the local copies of the same videos, and compare per window the feature cosine, the p difference and the JPEG byte difference (Kaggle's OpenCV 4.14 vs the laptop's 4.10), as in the 7.2 check: `python -m inference.fit_live parity --n 20`.
    - **Report** both results to you before any fitting.
 
 The fit runs on the CPU only after you approve the parity result (`fit_live fit`), and the threshold is written into `live_threshold.json` only after you approve it (`fit_live apply`).

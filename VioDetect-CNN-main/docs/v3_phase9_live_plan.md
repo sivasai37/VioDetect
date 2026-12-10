@@ -190,3 +190,24 @@ Status: approved 2026-12-08, with the decisions below. Steps 9.1–9.5 (9.6 opti
 - Two anomalous validation videos (RoadAccidents027, RoadAccidents065) are shorter than 4 s (3.47 s, 3.9 s). The app refuses windows that short, so they have no window and are left out of the fit (806 anomalous videos remain); they are listed in the fit output.
 - Validation p comes from a single out-of-fold member, while the app averages 4 members, as in 7.3.
 - The browser's own JPEG encoder differs from OpenCV's. The parity check measures only the difference between Kaggle and the laptop; the browser's effect is measured end to end in 9.5.
+
+**Kaggle timing test (2026-12-11, `MODE = "timing"`, one T4):**
+- **Result:** 20 videos (10 anomalous, 10 normal), 242 windows, **0 errors**. 0.56 s per window, measured inside the worker (decode, JPEG, features). Wall time 162.8 s, including the model load.
+- **Kaggle software vs the laptop:**
+
+  | library | Kaggle | laptop (venv-v3) |
+  |---|---|---|
+  | python | 3.13 | 3.11 |
+  | torch | 2.11.0+cu130 | 2.5.1+cu121 |
+  | numpy | 2.1.3 | 1.26.4 |
+  | opencv | 4.14.0 | 4.10.0 |
+  | transformers | 4.53.3 | 4.53.3 (pinned) |
+  | decord | 0.6.0 | 0.6.0 (pinned) |
+
+  - torch, numpy and OpenCV differ. The OpenCV (libjpeg) build matters most, because it encodes and decodes the 320×240 JPEGs.
+  - So the parity check reports **JPEG byte differences** next to the feature cosine and the p difference: total JPEG bytes per window, laptop vs Kaggle (`fit_live.parity_summary`, `jpeg` block). Kaggle stores only the total per window, not the bytes themselves.
+- **Full-run estimate (2 shards):**
+  - 13,399 windows ≈ 6,700 per shard × 0.56–0.67 s (worker time to wall time per window) ≈ **1.0–1.25 h per shard, in parallel**.
+  - If the two shards slow each other down on Kaggle's 4 CPU cores (decode and JPEG work on the CPU), allow up to ~2 h.
+  - Downloads (~21.5 GB per shard) are fetched ahead while the GPU works, so they should add little.
+  - The 11-h cap (`MAX_HOURS`) is far away.
