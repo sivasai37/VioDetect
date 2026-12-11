@@ -186,6 +186,13 @@ def stream_point(scores: Dict[str, dict], t: float) -> dict:
                 last = start
         pairs += int(np.sum(f[1:] & f[:-1]))
     aw = sum(len(s["p"]) for s in anom.values())
+    rate = np.array([float((s["p"] >= t).mean()) for s in norm.values()])
+    per_scene = ({"videos_0_flagged": int((rate == 0).sum()),
+                  "videos_under_10pct_flagged": int((rate < 0.10).sum()),        # includes the 0 % ones
+                  "videos_10_to_50pct_flagged": int(((rate >= 0.10) & (rate <= 0.50)).sum()),
+                  "videos_over_50pct_flagged": int((rate > 0.50).sum()),
+                  "mean_video_flag_rate": round(float(rate.mean()), 4),
+                  "median_video_flag_rate": round(float(np.median(rate)), 4)} if len(rate) else {})
     return {
         "threshold": round(float(t), 6),
         "anomalous": {"videos": len(anom), "caught": int(sum(caught.values())),
@@ -197,7 +204,8 @@ def stream_point(scores: Dict[str, dict], t: float) -> dict:
                    "false_alarms_per_tick": round(nflag / nw, 4) if nw else None,
                    "false_alarms_per_hour_at_15s": round(nflag / hours, 1) if nw else None,
                    "info_incidents_per_hour_with_60s_cooldown": round(incidents / hours, 1) if nw else None,
-                   "info_two_flagged_ticks_in_a_row_per_hour": round(pairs / hours, 1) if nw else None},
+                   "info_two_flagged_ticks_in_a_row_per_hour": round(pairs / hours, 1) if nw else None,
+                   "per_scene": per_scene},
     }
 
 

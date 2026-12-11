@@ -61,7 +61,15 @@
     "false_alarms_per_tick": 0.2195,
     "false_alarms_per_hour_at_15s": 52.7,
     "info_incidents_per_hour_with_60s_cooldown": 14.2,
-    "info_two_flagged_ticks_in_a_row_per_hour": 43.3
+    "info_two_flagged_ticks_in_a_row_per_hour": 43.3,
+    "per_scene": {
+     "videos_0_flagged": 223,
+     "videos_under_10pct_flagged": 232,
+     "videos_10_to_50pct_flagged": 23,
+     "videos_over_50pct_flagged": 39,
+     "mean_video_flag_rate": 0.1434,
+     "median_video_flag_rate": 0.0
+    }
    }
   },
   "0.95": {
@@ -96,7 +104,15 @@
     "false_alarms_per_tick": 0.3311,
     "false_alarms_per_hour_at_15s": 79.5,
     "info_incidents_per_hour_with_60s_cooldown": 20.8,
-    "info_two_flagged_ticks_in_a_row_per_hour": 68.1
+    "info_two_flagged_ticks_in_a_row_per_hour": 68.1,
+    "per_scene": {
+     "videos_0_flagged": 193,
+     "videos_under_10pct_flagged": 200,
+     "videos_10_to_50pct_flagged": 39,
+     "videos_over_50pct_flagged": 55,
+     "mean_video_flag_rate": 0.2102,
+     "median_video_flag_rate": 0.0
+    }
    }
   },
   "0.98": {
@@ -131,7 +147,15 @@
     "false_alarms_per_tick": 0.5065,
     "false_alarms_per_hour_at_15s": 121.6,
     "info_incidents_per_hour_with_60s_cooldown": 29.9,
-    "info_two_flagged_ticks_in_a_row_per_hour": 108.1
+    "info_two_flagged_ticks_in_a_row_per_hour": 108.1,
+    "per_scene": {
+     "videos_0_flagged": 144,
+     "videos_under_10pct_flagged": 148,
+     "videos_10_to_50pct_flagged": 37,
+     "videos_over_50pct_flagged": 109,
+     "mean_video_flag_rate": 0.375,
+     "median_video_flag_rate": 0.0868
+    }
    }
   }
  },
@@ -170,7 +194,15 @@
    "false_alarms_per_tick": 0.3376,
    "false_alarms_per_hour_at_15s": 81.0,
    "info_incidents_per_hour_with_60s_cooldown": 21.2,
-   "info_two_flagged_ticks_in_a_row_per_hour": 69.8
+   "info_two_flagged_ticks_in_a_row_per_hour": 69.8,
+   "per_scene": {
+    "videos_0_flagged": 190,
+    "videos_under_10pct_flagged": 198,
+    "videos_10_to_50pct_flagged": 38,
+    "videos_over_50pct_flagged": 58,
+    "mean_video_flag_rate": 0.2171,
+    "median_video_flag_rate": 0.0
+   }
   }
  }
 }

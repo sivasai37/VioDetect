@@ -242,8 +242,12 @@ def test_apply_writes_a_fitted_live_threshold(tmp_path):
     assert lt["fitted"] and lt["threshold"] == pytest.approx(0.4)
 
 
-def test_live_threshold_is_still_unfitted_in_the_repo():
-    assert live_threshold(0.707)["fitted"] is False                        # written only after approval
+def test_repo_live_threshold_is_the_approved_fit():
+    """Applied 2026-12-11 after approval: the 0.95 target of logs/p94b_fit.json."""
+    lt = live_threshold(0.707)
+    assert lt["fitted"] is True and lt["threshold"] == pytest.approx(0.713649)
+    fit = json.loads((V3_DIR / "logs" / "p94b_fit.json").read_text(encoding="utf-8"))
+    assert fit["chosen_target"] == "0.95" and fit["chosen_threshold"] == pytest.approx(lt["threshold"])
 
 
 def test_parity_summary_reports_jpeg_byte_differences():
@@ -261,3 +265,9 @@ def test_fit_reports_p_distributions():
     n = res["normal_window_p"]
     assert n["n"] == 8 and n["max"] == pytest.approx(0.7) and n["median"] == pytest.approx(0.25)
     assert res["anomalous_video_max_p"]["n"] == 4 and res["anomalous_video_max_p"]["max"] == pytest.approx(0.9)
+
+
+def test_stream_point_per_scene_counts():
+    ps = fl.stream_point(_scores(), 0.5)["normal"]["per_scene"]     # n1: 3/4 flagged, n2: 0/4
+    assert (ps["videos_0_flagged"], ps["videos_under_10pct_flagged"], ps["videos_over_50pct_flagged"]) == (1, 1, 1)
+    assert ps["mean_video_flag_rate"] == pytest.approx(0.375)

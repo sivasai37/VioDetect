@@ -1,5 +1,14 @@
 {
- "threshold": null,
- "fitted": false,
- "note": "Live (16-s window) flag threshold. null = not yet fitted: the fast-mode threshold (fitted on whole videos) is used. Step 9.4b fits it on 16-s windows of validation videos only (docs/v3_phase9_live_plan.md)."
+ "threshold": 0.713649,
+ "fitted": true,
+ "target_recall": 0.95,
+ "fitted_on": "16-s windows of the final protocol's validation videos (stream-style, out-of-fold)",
+ "fit_file": "p94b_fit.json",
+ "fitted_at": "2026-12-11",
+ "validation": {
+  "recall": 0.9504,
+  "false_alarms_per_tick": 0.3311,
+  "false_alarms_per_hour_at_15s": 79.5
+ },
+ "note": "Live (16-s window) flag threshold, step 9.4b (docs/v3_phase9_live_plan.md)."
 }
