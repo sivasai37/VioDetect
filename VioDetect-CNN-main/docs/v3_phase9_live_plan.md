@@ -320,3 +320,33 @@ Status: approved 2026-12-08, with the decisions below. Steps 9.1–9.5 (9.6 opti
   - **Frontend:** `src/test/phase94.test.tsx` (14), covering the buffer, cadence, form, latency, the hook with fake timers (first tick, interval, pause, 409 retry, feed end), the page, and the incident line. `console-shell.test.tsx` was updated. Vitest 130, lint 0 errors, build OK.
   - **Backend:** pytest 203.
 - **Not yet done:** a real browser run with the camera, the GPU and incidents. That is 9.5 (database copy, `VIODETECT_ALERTS=0`, measured latency and false alarms).
+
+## 9.5 Real end-to-end on the MX450 (2026-12-11)
+**Setup:**
+- **Backend:** runs on a copy of the database, with its own upload and snapshot folders under `D:\kiran\.tmp\p95\`, and with `VIODETECT_ALERTS=0`, so no Telegram or e-mail is sent. The live database and folders are not touched.
+- **Frontend:** `vite build` + `vite preview` on port 8090.
+- **Tick log:** `VIODETECT_LIVE_TICK_LOG=backend/training/v3/logs/p95_ticks.jsonl`, one JSON line per tick with numbers and labels only, never frames (`services/live_service.py`). It records:
+  - time, source, kind, test video id, status (ok / busy / refused);
+  - p, threshold, flagged, incident;
+  - server timings, and capture end → response in ms (the browser and the server share this machine's clock).
+- **Interval:** 15 s.
+
+**Simulated-feed videos, chosen before running by a fixed rule** (`inference/live_e2e.py select`, seed 95; `backend/training/v3/logs/p95_selection.json`):
+- **Rule:** Anomaly_Test videos on this PC, 60–180 s long; 3 normal, and 3 anomalous from 3 different classes (classes drawn first, then one video each). The list is sorted by id first.
+- These test videos are used once, here.
+
+| | video | class | length |
+|---|---|---|---|
+| normal 1 | Normal_Videos_027_x264 | NormalVideos | 164.1 s |
+| normal 2 | Normal_Videos_603_x264 | NormalVideos | 109.2 s |
+| normal 3 | Normal_Videos_696_x264 | NormalVideos | 120.8 s |
+| anomalous 1 | Assault011_x264 | Assault | 76.3 s |
+| anomalous 2 | Explosion010_x264 | Explosion | 83.3 s |
+| anomalous 3 | Fighting042_x264 | Fighting | 74.6 s |
+
+**Webcam:** at least 20 ticks of a person sitting or moving normally (a normal scene).
+
+**Analysis** (`inference/live_e2e.py analyse`), on answered ticks only (busy and refused ticks are counted separately):
+- latency (median / min / max) of capture end → response and of the server analysis;
+- false alarms per tick, pooled (webcam + the 3 normal videos) and per scene;
+- for each anomalous video: caught (yes/no), and the first flagged tick and its time into the playback.

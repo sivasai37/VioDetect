@@ -13,6 +13,10 @@ One live tick, from the HTTP request to the answer (docs/v3_phase9_live_plan.md)
   statistics). Alerts go through the normal rules (``on_job_done``); simulated feeds say "[SIMULATED]".
 * **Privacy:** frames live in memory for the duration of the request only; nothing is stored unless an
   incident is created.
+* **Tick log (9.5):** with ``VIODETECT_LIVE_TICK_LOG=<path>`` every tick (answered, busy or refused) appends one JSON
+  line of numbers and labels only (never frames): source, kind, test video id, p, threshold, flagged, incident,
+  server timings, and capture end -> response time (``capture_end_ms`` is the browser's clock; on the same machine
+  it is the server's clock too).
 """
 
 import json
@@ -63,8 +67,11 @@ def _now() -> str:
 class LiveService:
     def __init__(self, engine, queue, cooldown_s: Optional[float] = None,
                  clock: Callable[[], float] = time.monotonic,
-                 alert_hook: Callable[[str, Dict[str, Any], int], None] = on_job_done) -> None:
+                 alert_hook: Callable[[str, Dict[str, Any], int], None] = on_job_done,
+                 tick_log: Optional[str] = None, wall: Callable[[], float] = time.time) -> None:
         self.engine, self.queue = engine, queue
+        self.tick_log = Config.LIVE_TICK_LOG if tick_log is None else tick_log
+        self.wall = wall
         self.cooldown_s = Config.ALERT_COOLDOWN_S if cooldown_s is None else float(cooldown_s)
         self.clock = clock
         self.alert_hook = alert_hook
@@ -90,10 +97,50 @@ class LiveService:
             self._last_incident[source] = now
             return True
 
+    # ------------------------------------------------------------------ tick log (9.5)
+    def _log_tick(self, row: Dict[str, Any]) -> None:
+        if not self.tick_log:
+            return
+        try:
+            with self._lock, open(self.tick_log, "a", encoding="utf-8") as f:
+                f.write(json.dumps(row) + "\n")
+        except OSError as exc:                                   # a log failure must not fail the tick
+            logger.warning(f"Live tick log not written: {exc}")
+
+    def _tick_row(self, status: str, source: Any, kind: Any, sim: Optional[Dict[str, Any]],
+                  timestamps_ms: Sequence[float]) -> Dict[str, Any]:
+        now_ms = self.wall() * 1000.0
+        try:
+            end = float(timestamps_ms[-1]) if len(timestamps_ms) else None
+        except (TypeError, ValueError):
+            end = None
+        return {"server_ms": round(now_ms, 1), "t_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now_ms / 1000)),
+                "status": status, "source": source if isinstance(source, str) else None,
+                "kind": kind if isinstance(kind, str) else None, "sim_video_id": (sim or {}).get("video_id"),
+                "capture_end_ms": end, "capture_end_to_response_ms": round(now_ms - end, 1) if end is not None else None}
+
     # ------------------------------------------------------------------ one tick
     def analyze(self, blobs: Sequence[bytes], timestamps_ms: Sequence[float], source: str, kind: str,
                 sim: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
-        """Raises ``LiveBusy`` (-> 409), ``lf.LiveInputError`` / ``ValueError`` (-> 400)."""
+        """Raises ``LiveBusy`` (-> 409), ``lf.LiveInputError`` / ``ValueError`` (-> 400). Logged if enabled."""
+        try:
+            out = self._analyze(blobs, timestamps_ms, source, kind, sim)
+        except LiveBusy as exc:
+            self._log_tick({**self._tick_row("busy", source, kind, sim, timestamps_ms), "busy": str(exc) or "gpu_busy"})
+            raise
+        except (lf.LiveInputError, ValueError) as exc:
+            self._log_tick({**self._tick_row("refused", source, kind, sim, timestamps_ms), "error": str(exc)[:200]})
+            raise
+        t = out.get("timing_s") or {}
+        self._log_tick({**self._tick_row("ok", source, kind, sim, timestamps_ms),
+                        "p": round(out["p_anomalous"], 6), "threshold": out["threshold"], "flagged": out["flagged"],
+                        "incident": out["incident"], "incident_id": out["incident_id"], "frames": out["frames"],
+                        "window_s": out["window_s"], "capture_start_ms": float(timestamps_ms[0]),
+                        "server_s": {k: t.get(k) for k in ("decode", "features", "head", "total")}})
+        return out
+
+    def _analyze(self, blobs: Sequence[bytes], timestamps_ms: Sequence[float], source: str, kind: str,
+                 sim: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         if not isinstance(source, str) or not SOURCE_RE.match(source):
             raise ValueError("source: 1-40 letters, digits, space, _ . - (starting with a letter or digit)")
         if kind not in KINDS:

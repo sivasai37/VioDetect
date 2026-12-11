@@ -1,0 +1,44 @@
+{
+ "seed": 95,
+ "rule": "Anomaly_Test videos on this PC, 60-180 s; 3 normal; 3 anomalous from 3 different classes (classes first, then one video each)",
+ "normal": [
+  {
+   "id": "test_normal__Normal_Videos_027_x264",
+   "class": "NormalVideos",
+   "name": "Normal_Videos_027_x264.mp4",
+   "duration_s": 164.1
+  },
+  {
+   "id": "test_normal__Normal_Videos_603_x264",
+   "class": "NormalVideos",
+   "name": "Normal_Videos_603_x264.mp4",
+   "duration_s": 109.2
+  },
+  {
+   "id": "test_normal__Normal_Videos_696_x264",
+   "class": "NormalVideos",
+   "name": "Normal_Videos_696_x264.mp4",
+   "duration_s": 120.8
+  }
+ ],
+ "anomalous": [
+  {
+   "id": "Assault011_x264",
+   "class": "Assault",
+   "name": "Assault011_x264.mp4",
+   "duration_s": 76.3
+  },
+  {
+   "id": "Explosion010_x264",
+   "class": "Explosion",
+   "name": "Explosion010_x264.mp4",
+   "duration_s": 83.3
+  },
+  {
+   "id": "Fighting042_x264",
+   "class": "Fighting",
+   "name": "Fighting042_x264.mp4",
+   "duration_s": 74.6
+  }
+ ]
+}

@@ -20,6 +20,7 @@ class Config:
     # Set VIODETECT_ALERTS=0 to run without sending email/Telegram alerts (e.g. tests on real videos)
     ALERTS_ENABLED = os.environ.get('VIODETECT_ALERTS', '1').lower() in ('1', 'true', 'yes')
     ALERT_COOLDOWN_S = float(os.environ.get('VIODETECT_ALERT_COOLDOWN_S', 60))   # per source
+    LIVE_TICK_LOG = os.environ.get('VIODETECT_LIVE_TICK_LOG', '')   # 9.5: JSONL of live ticks (numbers only); '' = off
     # Peak-segment snapshots (alerts + UI); kept on D: next to the database, git-ignored
     SNAPSHOT_DIR = os.environ.get('VIODETECT_SNAPSHOT_DIR', os.path.join(BASE_DIR, 'snapshots'))
 
