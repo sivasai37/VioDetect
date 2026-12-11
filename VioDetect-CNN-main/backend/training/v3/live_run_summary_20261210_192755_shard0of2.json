@@ -1,0 +1,57 @@
+{
+ "run_id": "20261210_192755_shard0of2",
+ "shard": "0/2",
+ "mode": "full",
+ "videos_in_shard": 551,
+ "videos_done_total": 551,
+ "videos_this_run": 551,
+ "windows_this_run": 6891,
+ "errors": [],
+ "skipped_windows": 1,
+ "stopped_early": false,
+ "wall_s": 4924.1,
+ "s_per_window": 0.703,
+ "download_wait_s": 24.3,
+ "capture": {
+  "fps": 8.0,
+  "window_s": 16.0,
+  "interval_s": 15.0,
+  "jpeg_quality": 85,
+  "frame_size": [
+   320,
+   240
+  ],
+  "resize": "cv2.INTER_AREA",
+  "frame_at_t": "round(t * fps)"
+ },
+ "version": "9.4b-1",
+ "segment_index": [
+  1,
+  3,
+  5,
+  7,
+  9,
+  11,
+  13,
+  15,
+  17,
+  19,
+  21,
+  23,
+  25,
+  27,
+  29,
+  31
+ ],
+ "model": "google/siglip2-base-patch16-224@75de2d55ec2d0b4efc50b3e9ad70dba96a7b2fa2",
+ "encoder_dtype": "torch.float16",
+ "env": {
+  "python": "3.13.16",
+  "torch": "2.11.0+cu130",
+  "transformers": "4.53.3",
+  "numpy": "2.1.3",
+  "opencv": "4.14.0",
+  "decord": "0.6.0",
+  "gpu": "Tesla T4"
+ }
+}

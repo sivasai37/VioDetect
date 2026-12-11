@@ -211,3 +211,27 @@ Status: approved 2026-12-08, with the decisions below. Steps 9.1–9.5 (9.6 opti
   - If the two shards slow each other down on Kaggle's 4 CPU cores (decode and JPEG work on the CPU), allow up to ~2 h.
   - Downloads (~21.5 GB per shard) are fetched ahead while the GPU works, so they should add little.
   - The 11-h cap (`MAX_HOURS`) is far away.
+
+**Kaggle full run (2026-12-10/11, 2 shards on T4 x2), results:**
+- **Shards:** 551 + 551 videos and 6,891 + 6,506 = **13,397 windows**. 0 errors, no early stop. Wall time 82 / 76 min, 0.70 / 0.69 s per window.
+- **Downloads:** they waited only 24 s / 7 s in total.
+- **Unpacking:** both tars were checked before unpacking: every entry was under `live_windows/`, with no `..` paths and no links. They were unpacked into `backend/training/v3/features/live_windows/` (git-ignored).
+
+**Verify (`fit_live verify`): OK.**
+- **Videos:** 1,102 of 1,102 present; nothing missing, nothing bad. Model, revision, segment positions and capture settings match the window list.
+- **Windows:** 13,397 of the 13,399 planned: 7,401 anomalous and 5,996 normal.
+- **Skipped:** the 2 skipped windows are the expected RoadAccidents027 and RoadAccidents065, both shorter than 4 s.
+- **Short windows:** 60 windows have fewer than 128 frames, at least 36. They are exactly the remaining 60 videos shorter than 16 s, one window each over the whole video.
+- **Other checks:** largest sampling gap 0.108 s, below the 0.125-s bound. No decoded duration differs from the manifest by more than 1 s.
+
+**Parity (`fit_live parity --n 20`, MX450, the only GPU job; `backend/training/v3/logs/p94b_parity.json`):**
+- **Sample:** 20 random windows (seed 0), 10 anomalous and 10 normal, each recomputed on the laptop from the local copy of the same video with the same live code.
+
+| check | result |
+|---|---|
+| feature cosine, min over all 320 segments | **0.99995** (mean 0.999999) |
+| \|Δp\| per window (out-of-fold member + temperature) | max **0.00030**, median 0.000016 |
+| JPEG bytes per window, laptop vs Kaggle | **20 / 20 identical totals** (max difference 0 bytes) |
+
+- **The library differences did not matter.** Kaggle runs OpenCV 4.14 / torch 2.11 / numpy 2.1 and the laptop 4.10 / 2.5 / 1.26, yet the JPEG totals are identical in every window. The tiny feature differences come from the fp16 GPU arithmetic (T4 vs MX450).
+- **Comparison with 7.2** (fast mode, whole videos, Kaggle vs laptop): cosine min 0.99999 and max \|Δp\| 0.00024 there, against 0.99995 and 0.00030 here. Both are the same order, i.e. the Kaggle window features stand in for the app's live path.
