@@ -254,3 +254,10 @@ def test_parity_summary_reports_jpeg_byte_differences():
     assert (j["windows_identical_total_bytes"], j["windows_differing"], j["max_abs_byte_diff"]) == (1, 2, 10)
     assert j["max_rel_diff"] == pytest.approx(0.01) and j["median_rel_diff"] == pytest.approx(0.01)
     assert s["max_abs_dp"] == pytest.approx(0.003) and s["median_abs_dp"] == pytest.approx(0.002)
+
+
+def test_fit_reports_p_distributions():
+    res = fl.fit(_scores())
+    n = res["normal_window_p"]
+    assert n["n"] == 8 and n["max"] == pytest.approx(0.7) and n["median"] == pytest.approx(0.25)
+    assert res["anomalous_video_max_p"]["n"] == 4 and res["anomalous_video_max_p"]["max"] == pytest.approx(0.9)

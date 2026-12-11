@@ -201,6 +201,15 @@ def stream_point(scores: Dict[str, dict], t: float) -> dict:
     }
 
 
+def p_distribution(p: np.ndarray) -> dict:
+    if not len(p):
+        return {"n": 0}
+    q = np.percentile(p, [10, 50, 90, 99])
+    return {"n": int(len(p)), "min": round(float(p.min()), 4), "p10": round(float(q[0]), 4),
+            "median": round(float(q[1]), 4), "p90": round(float(q[2]), 4), "p99": round(float(q[3]), 4),
+            "max": round(float(p.max()), 4)}
+
+
 def fit(scores: Dict[str, dict], fast_threshold: Optional[float] = None) -> dict:
     from sklearn.metrics import roc_auc_score
     vids = [v for v, s in scores.items() if len(s["p"])]
@@ -214,6 +223,9 @@ def fit(scores: Dict[str, dict], fast_threshold: Optional[float] = None) -> dict
            "data": "final-protocol validation videos only; 16-s windows at most 15 s apart; 8 fps 320x240 JPEG q85",
            "videos_with_windows": len(vids), "videos_without_a_window": no_window,
            "auc_video_max": round(float(roc_auc_score(pos, vmax)), 4),
+           "normal_window_p": p_distribution(np.concatenate(
+               [s["p"] for s in scores.values() if s["class_name"] == NORMAL_CLASS and len(s["p"])] or [np.zeros(0)])),
+           "anomalous_video_max_p": p_distribution(vmax[pos]),
            "chosen_target": CHOSEN, "chosen_threshold": points[CHOSEN]["threshold"], "points": points,
            "ticks_per_hour": TICKS_PER_HOUR, "cooldown_s": COOLDOWN_S,
            "note": "the app averages 4 members, which softens probabilities slightly (as in 7.3)"}

@@ -235,3 +235,30 @@ Status: approved 2026-12-08, with the decisions below. Steps 9.1–9.5 (9.6 opti
 
 - **The library differences did not matter.** Kaggle runs OpenCV 4.14 / torch 2.11 / numpy 2.1 and the laptop 4.10 / 2.5 / 1.26, yet the JPEG totals are identical in every window. The tiny feature differences come from the fp16 GPU arithmetic (T4 vs MX450).
 - **Comparison with 7.2** (fast mode, whole videos, Kaggle vs laptop): cosine min 0.99999 and max \|Δp\| 0.00024 there, against 0.99995 and 0.00030 here. Both are the same order, i.e. the Kaggle window features stand in for the app's live path.
+
+**Fit (`fit_live fit`, CPU only, 2026-12-11; `backend/training/v3/logs/p94b_fit.json`). NOT applied: `live_threshold.json` is unchanged, waiting for approval.**
+- **Data:** 1,100 videos with windows: 806 anomalous (the 2 short RoadAccidents videos have no window) and 294 normal. Normal videos have 5,996 windows.
+- **AUC** (video max p, anomalous vs normal): **0.910**. Whole videos in 7.3: 0.957.
+
+| | t | anomalous caught | normal windows flagged | FA / h at 15 s | incidents / h (60-s cooldown) | 2 in a row / h | normal videos with ≥1 flag |
+|---|---|---|---|---|---|---|---|
+| target 0.90 | 0.8576 | 726/806 (0.901) | 1,316/5,996 (0.219) | 52.7 | 14.2 | 43.3 | 71/294 |
+| **target 0.95** | **0.7136** | **766/806 (0.950)** | **1,985/5,996 (0.331)** | **79.5** | **20.8** | **68.1** | **101/294** |
+| target 0.98 | 0.5657 | 790/806 (0.980) | 3,037/5,996 (0.507) | 121.6 | 29.9 | 108.1 | 150/294 |
+| current 0.707 | 0.7067 | 766/806 (0.950) | 2,024/5,996 (0.338) | 81.0 | 21.2 | 69.8 | 104/294 |
+
+- **Recall by class at target 0.95:** Abuse 47/48, Arrest 43/44, Arson 41/41, Assault 45/47, Burglary 83/87, Explosion 28/29, Fighting 45/45, RoadAccidents 111/125, Robbery 142/144, Shooting 27/27, Shoplifting 26/29, Stealing 86/95, Vandalism 42/45. All targets are in the fit file.
+- **p of normal windows:** median 0.570, 90th percentile 0.972, 99th 0.997, max 0.999, min 0.349.
+- **Maximum p per anomalous video:** median 0.995, 10th percentile 0.863.
+
+**The false alarms come from a few scenes, not from noise** (analysis at t = 0.7136):
+- **Most normal videos are clean:** 193 of 294 (66%) have no flagged window.
+- **A few are flagged almost throughout:** 55 videos have more than half their windows flagged.
+- **They carry most of the alarms:** the 10 videos with the most flags hold 64% of all flags. For example, Normal_Videos471 (6,382 s) has 382 of 426 windows flagged, and Normal_Videos530 (3,599 s) all 240 of 240.
+- **Long videos dominate the pooled rate:** the 5 longest normal videos have 26% of the windows and 48% of the flags. Counting only normal videos of 10 min or less, the rate is 0.258 per tick (62 per hour).
+- **The "2 flagged ticks in a row" rule would hardly help** (68 per hour against 79.5), because the flags come in runs.
+
+**Reading:**
+- **Threshold:** the stream-style threshold at 95 % (0.7136) is almost the same as the whole-video fast threshold (0.707).
+- **No upward shift overall:** 16-s windows do not push p up for typical videos.
+- **Scene-dependent false alarms:** on validation, fast mode flags 13.3 % of normal videos as whole videos (7.3). Per 16-s tick, some normal scenes look anomalous to it almost all the time.

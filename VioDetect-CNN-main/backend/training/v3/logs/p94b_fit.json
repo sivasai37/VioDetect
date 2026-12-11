@@ -1,0 +1,176 @@
+{
+ "method": "stream-style: anomalous video caught if >= 1 window has p >= t; t = highest threshold catching >= target of anomalous validation videos; normal: flagged windows / windows",
+ "scoring": "out-of-fold single member + fast temperature (7.3 method), p = 1 - p_cal(NormalVideos)",
+ "data": "final-protocol validation videos only; 16-s windows at most 15 s apart; 8 fps 320x240 JPEG q85",
+ "videos_with_windows": 1100,
+ "videos_without_a_window": [
+  "RoadAccidents027_x264",
+  "RoadAccidents065_x264"
+ ],
+ "auc_video_max": 0.9103,
+ "normal_window_p": {
+  "n": 5996,
+  "min": 0.3493,
+  "p10": 0.4282,
+  "median": 0.5701,
+  "p90": 0.9717,
+  "p99": 0.9968,
+  "max": 0.9991
+ },
+ "anomalous_video_max_p": {
+  "n": 806,
+  "min": 0.425,
+  "p10": 0.863,
+  "median": 0.995,
+  "p90": 0.9983,
+  "p99": 0.9995,
+  "max": 0.9998
+ },
+ "chosen_target": "0.95",
+ "chosen_threshold": 0.713649,
+ "points": {
+  "0.90": {
+   "threshold": 0.857571,
+   "anomalous": {
+    "videos": 806,
+    "caught": 726,
+    "recall": 0.9007,
+    "recall_by_class": {
+     "Abuse": "46/48",
+     "Arrest": "42/44",
+     "Arson": "39/41",
+     "Assault": "41/47",
+     "Burglary": "80/87",
+     "Explosion": "27/29",
+     "Fighting": "44/45",
+     "RoadAccidents": "100/125",
+     "Robbery": "139/144",
+     "Shooting": "26/27",
+     "Shoplifting": "24/29",
+     "Stealing": "81/95",
+     "Vandalism": "37/45"
+    },
+    "windows": 7401,
+    "windows_flagged": 6129
+   },
+   "normal": {
+    "videos": 294,
+    "videos_with_a_flag": 71,
+    "windows": 5996,
+    "windows_flagged": 1316,
+    "false_alarms_per_tick": 0.2195,
+    "false_alarms_per_hour_at_15s": 52.7,
+    "info_incidents_per_hour_with_60s_cooldown": 14.2,
+    "info_two_flagged_ticks_in_a_row_per_hour": 43.3
+   }
+  },
+  "0.95": {
+   "threshold": 0.713649,
+   "anomalous": {
+    "videos": 806,
+    "caught": 766,
+    "recall": 0.9504,
+    "recall_by_class": {
+     "Abuse": "47/48",
+     "Arrest": "43/44",
+     "Arson": "41/41",
+     "Assault": "45/47",
+     "Burglary": "83/87",
+     "Explosion": "28/29",
+     "Fighting": "45/45",
+     "RoadAccidents": "111/125",
+     "Robbery": "142/144",
+     "Shooting": "27/27",
+     "Shoplifting": "26/29",
+     "Stealing": "86/95",
+     "Vandalism": "42/45"
+    },
+    "windows": 7401,
+    "windows_flagged": 6679
+   },
+   "normal": {
+    "videos": 294,
+    "videos_with_a_flag": 101,
+    "windows": 5996,
+    "windows_flagged": 1985,
+    "false_alarms_per_tick": 0.3311,
+    "false_alarms_per_hour_at_15s": 79.5,
+    "info_incidents_per_hour_with_60s_cooldown": 20.8,
+    "info_two_flagged_ticks_in_a_row_per_hour": 68.1
+   }
+  },
+  "0.98": {
+   "threshold": 0.565689,
+   "anomalous": {
+    "videos": 806,
+    "caught": 790,
+    "recall": 0.9801,
+    "recall_by_class": {
+     "Abuse": "47/48",
+     "Arrest": "43/44",
+     "Arson": "41/41",
+     "Assault": "47/47",
+     "Burglary": "86/87",
+     "Explosion": "29/29",
+     "Fighting": "45/45",
+     "RoadAccidents": "118/125",
+     "Robbery": "144/144",
+     "Shooting": "27/27",
+     "Shoplifting": "27/29",
+     "Stealing": "91/95",
+     "Vandalism": "45/45"
+    },
+    "windows": 7401,
+    "windows_flagged": 6990
+   },
+   "normal": {
+    "videos": 294,
+    "videos_with_a_flag": 150,
+    "windows": 5996,
+    "windows_flagged": 3037,
+    "false_alarms_per_tick": 0.5065,
+    "false_alarms_per_hour_at_15s": 121.6,
+    "info_incidents_per_hour_with_60s_cooldown": 29.9,
+    "info_two_flagged_ticks_in_a_row_per_hour": 108.1
+   }
+  }
+ },
+ "ticks_per_hour": 240.0,
+ "cooldown_s": 60.0,
+ "note": "the app averages 4 members, which softens probabilities slightly (as in 7.3)",
+ "at_fast_threshold": {
+  "threshold": 0.70673,
+  "anomalous": {
+   "videos": 806,
+   "caught": 766,
+   "recall": 0.9504,
+   "recall_by_class": {
+    "Abuse": "47/48",
+    "Arrest": "43/44",
+    "Arson": "41/41",
+    "Assault": "45/47",
+    "Burglary": "83/87",
+    "Explosion": "28/29",
+    "Fighting": "45/45",
+    "RoadAccidents": "111/125",
+    "Robbery": "142/144",
+    "Shooting": "27/27",
+    "Shoplifting": "26/29",
+    "Stealing": "86/95",
+    "Vandalism": "42/45"
+   },
+   "windows": 7401,
+   "windows_flagged": 6701
+  },
+  "normal": {
+   "videos": 294,
+   "videos_with_a_flag": 104,
+   "windows": 5996,
+   "windows_flagged": 2024,
+   "false_alarms_per_tick": 0.3376,
+   "false_alarms_per_hour_at_15s": 81.0,
+   "info_incidents_per_hour_with_60s_cooldown": 21.2,
+   "info_two_flagged_ticks_in_a_row_per_hour": 69.8
+  }
+ }
+}
