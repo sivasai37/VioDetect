@@ -9,7 +9,7 @@ export const NAV_ITEMS = [
   { to: "/log", label: "Incident Log" },
   { to: "/ops", label: "Operations Dashboard" },
   { to: "/alerts", label: "Alert Configuration" },
-  { to: "/live", label: "Live Camera", tag: "UPGRADING" },
+  { to: "/live", label: "Live Camera" },
 ] as const;
 
 function SideNav() {
@@ -32,7 +32,6 @@ function SideNav() {
           }
         >
           {item.label}
-          {"tag" in item && <span className="text-xs text-cc-amber ml-1.5">{item.tag}</span>}
         </NavLink>
       ))}
       <div className="mt-auto pt-4 max-md:hidden">

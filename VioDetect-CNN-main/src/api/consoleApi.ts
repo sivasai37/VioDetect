@@ -1,6 +1,7 @@
 import { CONFIG } from "@/config/env";
-import type { Incident, JobSummary, Mode, SystemStatus, TimingStats } from "@/types/console";
+import type { Incident, JobSummary, Mode, SimVideo, SystemStatus, TimingStats } from "@/types/console";
 import type { NotificationSettings } from "@/types";
+import type { LiveResult } from "@/lib/live";
 
 /** Absolute URL for a backend path such as "/history/3/video". */
 export function apiUrl(path: string): string {
@@ -26,6 +27,14 @@ export interface AnalyzeAccepted {
   status: string;
   mode: Mode;
   position_in_queue: number | null;
+}
+
+/** A live tick's answer: ``result`` when ok; else ``busy`` (409 reason) or only ``error``. */
+export interface LiveAnswer {
+  ok: boolean;
+  result?: LiveResult;
+  busy?: string | null;
+  error?: string;
 }
 
 export const consoleApi = {
@@ -61,5 +70,17 @@ export const consoleApi = {
     const body = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(body.error || `Upload failed (${r.status})`);
     return body as AnalyzeAccepted;
+  },
+
+  /** 9.4: Anomaly_Test videos for the simulated feed (no paths). */
+  simVideos: () => getJson<SimVideo[]>("/api/v3/live/sim/videos"),
+  simVideoUrl: (id: string) => apiUrl(`/api/v3/live/sim/videos/${encodeURIComponent(id)}`),
+
+  /** One live tick. 409 = busy (uploads first; never queued): returned, not thrown. */
+  async liveAnalyze(form: FormData): Promise<LiveAnswer> {
+    const r = await fetch(apiUrl("/api/v3/live/analyze"), { method: "POST", body: form });
+    const body = await r.json().catch(() => ({}));
+    if (r.ok) return { ok: true, result: body as LiveResult };
+    return { ok: false, busy: r.status === 409 ? body.busy ?? "gpu_busy" : null, error: body.error || `Live analysis failed (${r.status})` };
   },
 };

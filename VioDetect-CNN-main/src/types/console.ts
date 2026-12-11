@@ -53,6 +53,26 @@ export interface SystemStatus {
     };
   };
   upload: { max_mb: number; allowed_extensions: string[] };
+  /** 9.2: live facts (absent if the server has no live service). */
+  live?: LiveStatus | null;
+}
+
+export interface LiveStatus {
+  busy: "upload_running" | "upload_waiting" | null;
+  threshold: number | null;
+  threshold_fitted: boolean;
+  threshold_source: string | null;
+  mode: "fast";
+  cooldown_s: number;
+}
+
+/** GET /api/v3/live/sim/videos (9.3). */
+export interface SimVideo {
+  id: string;
+  class: string;
+  name: string;
+  duration_s: number | null;
+  size_mb?: number | null;
 }
 
 export type JobStatus = "queued" | "running" | "done" | "failed";
@@ -119,6 +139,8 @@ export interface IncidentDetails {
   model?: { name?: string } | null;
   model_loaded_in_job?: boolean;
   timing_s?: Record<string, number | boolean> | null;
+  /** 9.2: live tick incidents (camera or simulated feed). */
+  live?: { source?: string; kind?: "webcam" | "sim"; simulated?: boolean; window_s?: number; threshold_source?: string } | null;
 }
 
 export interface TimingSummary {

@@ -262,3 +262,61 @@ Status: approved 2026-12-08, with the decisions below. Steps 9.1–9.5 (9.6 opti
 - **Threshold:** the stream-style threshold at 95 % (0.7136) is almost the same as the whole-video fast threshold (0.707).
 - **No upward shift overall:** 16-s windows do not push p up for typical videos.
 - **Scene-dependent false alarms:** on validation, fast mode flags 13.3 % of normal videos as whole videos (7.3). Per 16-s tick, some normal scenes look anomalous to it almost all the time.
+
+**Applied (2026-12-11, after approval):**
+- `fit_live apply` wrote `backend/inference/live_threshold.json`: threshold **0.713649**, `fitted: true`, target recall 0.95.
+- Validation numbers stored with it: recall 0.950, 0.331 false alarms per tick, 79.5 per hour at 15 s.
+- The app now reports the threshold source as "live windows (validation)".
+
+### Scene bias (live windows, validation)
+- **False alarms depend strongly on the scene.** The pooled rate (0.331 flagged normal windows per tick, 79.5 per hour at 15 s) hides that most normal scenes are never flagged and a few are flagged almost all the time. Per normal video (scene), at each threshold:
+
+| | t | pooled flagged / tick | FA / h | normal videos with 0 flagged | < 10 % flagged | 10–50 % | > 50 % flagged | mean / median per-video flag rate |
+|---|---|---|---|---|---|---|---|---|
+| target 0.90 | 0.8576 | 0.219 | 52.7 | 223/294 (76 %) | 232/294 (79 %) | 23 | 39 (13 %) | 0.143 / 0.000 |
+| **target 0.95 (applied)** | **0.7136** | **0.331** | **79.5** | **193/294 (66 %)** | **200/294 (68 %)** | **39** | **55 (19 %)** | **0.210 / 0.000** |
+| target 0.98 | 0.5657 | 0.507 | 121.6 | 144/294 (49 %) | 148/294 (50 %) | 37 | 109 (37 %) | 0.375 / 0.087 |
+| 0.707 | 0.7067 | 0.338 | 81.0 | 190/294 (65 %) | 198/294 (67 %) | 38 | 58 (20 %) | 0.217 / 0.000 |
+
+("< 10 %" includes the videos with 0 flagged.)
+
+- **Anomalous videos look the same throughout:** at t = 0.7136, **90 % of the windows of anomalous videos are flagged** (6,679 / 7,401), although the event in a UCF-Crime video is usually short.
+- **Interpretation:** together with the all-or-nothing behaviour on normal scenes, this suggests the model partly reacts to **scene context** (camera type, place, image quality), not only to the event. This is a known bias of UCF-Crime: anomalous and normal videos often come from different kinds of footage.
+- **Consequence for live use:** a camera on a typical scene will rarely alert. A camera on a scene that resembles the anomalous footage can alert at every tick, which the 60-s cooldown limits to one incident a minute.
+- **The 9.5 measurement** (webcam and Anomaly_Test scenes) reports per scene as well as pooled.
+
+### Future work (not implemented)
+- **Per-camera calibration.** Record a few minutes of footage known to be normal from each camera, then set that camera's threshold, or an offset, so that its normal footage is (almost) never flagged.
+  - It needs a design for how much footage is enough and how to keep recall.
+  - Validation would need held-out normal and anomalous footage from the same scenes, which UCF-Crime does not provide.
+
+## 9.4 Results (2026-12-11): frontend `/live`
+- **Page** (`src/pages/console/LiveCamera.tsx`):
+  - **Honest note at the top:** "Live mode is less validated than uploads; false alarms depend strongly on the scene." plus one line on the 16-s window and the scene bias (C, 9.4b).
+  - **Tabs:** **Webcam** and **Simulated CCTV feed**. Switching tabs stops the running feed.
+  - **Settings:** camera name, validated with the backend's rule; minimum interval 15 s (default) / 10 s / back-to-back; test video, grouped by class, for the simulated feed.
+  - **Start / Stop.** The webcam opens only on Start, through the browser's permission prompt (`getUserMedia`, 320×240, no audio).
+  - **Tile:** the camera name; "● REC" while capturing, else "○ NOT RECORDING"; "SIMULATED FEED"; on a flagged tick a red border and a CRITICAL tag; "ANALYSING…" while a tick runs.
+  - **Ground truth:** the test video's class is shown under the tile for the simulated feed.
+  - **Readout:**
+    - p and Flagged / Not flagged, with the live threshold and its source: "fitted on 16-s windows of validation videos", or "not yet fitted";
+    - the top 3 as "Possible classes (not confirmed)";
+    - a link to the new incident, or "within the 60-s cooldown, so no new incident or alert";
+    - the busy or paused reason;
+    - the buffer: frames, seconds, KB, and the time to the next tick.
+  - **p chart:** the last 40 ticks, with the threshold as a dashed line and flagged ticks in red.
+  - **Latency, measured only:** last and session median of "newest frame → result" and of server analysis, plus the last tick's decode / features / head breakdown.
+- **Capture and scheduling** (`src/hooks/useLiveFeed.ts`, logic in `src/lib/live.ts`):
+  - The video is drawn on a 320×240 canvas and encoded as JPEG quality 0.85 at 8 fps, into a 16-s ring buffer in page memory only. Frames are kept in capture order.
+  - **A tick starts only when** the previous one has finished, the minimum interval has passed since it started, and the buffer holds a full window (≥ 15.5 s).
+  - **Uploads first:** no tick while `status.live.busy` is set.
+  - **A 409 or an error** is shown and retried after 3 s; a rejected tick does not count as a tick start.
+  - **Simulated feed end:** when the video ends, what is left is analysed once (videos shorter than 16 s), then the feed stops.
+  - **Stop and leaving the page** drop the buffer and release the camera.
+  - The simulated video is loaded with `crossOrigin="anonymous"` (the backend sends wildcard CORS), so the canvas can export JPEGs.
+- **Incident page (decision B):** live incidents show "Simulated feed (a stored test video, not a real camera) · SIM-1" or "Live camera · WEBCAM-1".
+- **Nav:** the "UPGRADING" tag is gone. The old placeholder page was removed.
+- **Tests:**
+  - **Frontend:** `src/test/phase94.test.tsx` (14), covering the buffer, cadence, form, latency, the hook with fake timers (first tick, interval, pause, 409 retry, feed end), the page, and the incident line. `console-shell.test.tsx` was updated. Vitest 130, lint 0 errors, build OK.
+  - **Backend:** pytest 203.
+- **Not yet done:** a real browser run with the camera, the GPU and incidents. That is 9.5 (database copy, `VIODETECT_ALERTS=0`, measured latency and false alarms).

@@ -35,11 +35,19 @@ Placeholders: add PNGs to `docs/screenshots/` (see the README there) and link th
 - **Alerts:** email and Telegram, with label, confidence, mode, peak time, filename, timestamp and the snapshot attached.
   - 60 s cooldown per source.
   - **fast** alerts as "Suspicious activity"; **accurate** alerts on confident class/group answers; every other CRITICAL result (below the slider, "Normal" while flagged, or a flagged "Uncertain") alerts as "Suspicious activity (most likely <top class>, p%)". Every CRITICAL video sends an alert (60 s cooldown per source).
-- **Live webcam mode** is being rebuilt for the v3 video models (rolling buffer). Until then `/predict-frame` answers `503 "Live mode is being upgraded"`.
+- **Live Camera** (`/live`, Phase 9): a webcam or a simulated CCTV feed (a stored UCF-Crime test video).
+  - The browser keeps the last 16 s (8 fps, 320×240 JPEG) and sends it for analysis every 15 s (10 s or back-to-back as a page setting). Fast mode only.
+  - It uses its own live threshold, 0.7136, fitted on validation windows. Uploads come first: live pauses while an upload runs or waits.
+  - A flagged tick stores its 16-s clip as an incident: at most one incident and alert per camera per 60 s. Simulated-feed alerts say "[SIMULATED]".
+  - The old single-frame `/predict-frame` still answers `503`.
 
 **Known limits.**
 - Fighting, Assault, Abuse and Shooting have only 50 training videos each in UCF-Crime, and their exact class is often wrong. They are usually still flagged as violent, or returned as the Violence group / "Uncertain".
 - Footage unlike UCF-Crime (other cameras, resolution, scenes) was only spot-checked with a few internet clips: some real incidents were flagged, and a singing video was a false alarm in both modes. There is no measured false-alarm rate for such footage. See "Out-of-domain testing" in `docs/v3_phase8_frontend_plan.md`.
+- **Live mode is less validated than uploads, and its false alarms depend strongly on the scene.** On 16-s windows of validation videos, at the live threshold 0.7136 (95 % of anomalous videos caught):
+  - 66 % of normal videos were never flagged, and 19 % were flagged in more than half their windows; pooled, that is 79.5 false alarms per hour at a 15-s tick.
+  - 90 % of the windows of anomalous videos were flagged, although the events are short.
+  - This suggests the model partly reacts to scene context, a known UCF-Crime bias. See "Scene bias" in `docs/v3_phase9_live_plan.md`.
 
 ---
 
@@ -170,7 +178,9 @@ The alert receiver address, Telegram chat id, channels and confidence threshold 
 | `GET /api/v3/jobs/<id>` | `status` (queued / running / done / failed), `stage`, `progress`, `result` |
 | `GET /api/v3/jobs/<id>/snapshot` | JPEG of the peak segment |
 | `GET /api/v3/models` | loaded modes, thresholds, GPU memory, upload rules |
-| `POST /predict-frame` | `503 {"error": "Live mode is being upgraded"}` (until the v3 live mode) |
+| `POST /api/v3/live/analyze` | one live tick: multipart `frames` (JPEG) + `timestamps` (JSON ms) + `source` + `kind` (`webcam` \| `sim`) [+ `sim_video_id`] → p, threshold, flagged, top-3, timings, incident; `409` while uploads run or wait |
+| `GET /api/v3/live/sim/videos`, `GET /api/v3/live/sim/videos/<id>` | Anomaly_Test videos on this PC for the simulated feed, and their MP4 |
+| `POST /predict-frame` | `503 {"error": "Live mode is being upgraded"}` (old single-frame endpoint, replaced by `/api/v3/live/analyze`) |
 | `GET/DELETE /history`, `GET/DELETE /history/<id>` | analysis history (v3 rows include mode, tier, top-3, timeline) |
 | `GET /analytics` | dashboard statistics (+ `byMode`, `byDecisionTier`) |
 | `GET/POST /settings` | alert channels, receiver, threshold |
@@ -213,7 +223,7 @@ npm run dev
 3. **Analyze Footage:** drop a video, choose **fast** (about 13 s on the MX450) or **accurate** (about 1.5 min), and follow the progress.
 4. **Monitoring Wall:** one tile per analysed video, CRITICAL / REVIEW / CLEAR. Click a tile for the **Incident Detail** page: player, anomaly timeline with peak, answer, top-3, snapshot, print, JSON export and delete.
 5. **Incident Log** (search and filters), **Operations Dashboard** (counts and measured times, all computed from the records) and **Alert Configuration** (Telegram, e-mail, browser).
-6. **Live Camera:** being upgraded; record a clip and use Analyze Footage.
+6. **Live Camera** (`/live`): a webcam or a simulated CCTV feed, with the honest note "Live mode is less validated than uploads; false alarms depend strongly on the scene." The page shows the p per tick, the incident link, and the measured latency.
 7. **About** (`/about`): what the models do, measured numbers and known limits.
 
 Old URLs `/dashboard`, `/history`, `/analytics` and `/settings` redirect to the console pages.
@@ -224,8 +234,8 @@ Old URLs `/dashboard`, `/history`, `/analytics` and `/settings` redirect to the 
 
 ## Future Improvements
 
-- v3 live mode with a rolling buffer (plan in `docs/v3_phase8_frontend_plan.md`).
 - Optional WhatsApp alerts via Twilio, after a sandbox trial.
+- Per-camera calibration of the live threshold on a few minutes of footage known to be normal (see `docs/v3_phase9_live_plan.md`, Future work).
 
 ---
 

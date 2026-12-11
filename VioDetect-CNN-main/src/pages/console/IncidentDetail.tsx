@@ -301,6 +301,14 @@ function Report({ inc }: { inc: Incident }) {
             )}
           </div>
         )}
+        {inc.details?.live && (
+          <div className="text-[13px] text-cc-soft mt-2" data-testid="live-source">
+            {inc.details.live.simulated
+              ? `Simulated feed (a stored test video, not a real camera) · ${inc.details.live.source ?? ""}`
+              : `Live camera · ${inc.details.live.source ?? ""}`}
+            {" · 16-s window, live threshold"}
+          </div>
+        )}
         {inc.ground_truth && (
           <div className="text-[13px] text-cc-amber mt-2" data-testid="ground-truth">
             Ground truth (test set): {inc.ground_truth.class}

@@ -86,11 +86,14 @@ describe("console shell", () => {
     expect(await screen.findByRole("heading", { level: 1, name: title })).toBeInTheDocument();
   });
 
-  it("live camera page is an honest placeholder", async () => {
+  it("live camera page (9.4): honest note; no camera before Start", async () => {
     mockFetch({ "/api/v3/status": makeStatus() });
     renderAt("/live");
-    expect(await screen.findByText("LIVE MODE IS BEING UPGRADED")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Start camera (unavailable)" })).toBeDisabled();
+    expect(await screen.findByTestId("honest-note")).toHaveTextContent(
+      "Live mode is less validated than uploads; false alarms depend strongly on the scene.",
+    );
+    expect(screen.getByTestId("rec")).toHaveTextContent("○ NOT RECORDING");
+    expect(screen.queryByText("UPGRADING")).not.toBeInTheDocument();
   });
 
   it("unknown console URL shows a not-found page inside the shell", async () => {
