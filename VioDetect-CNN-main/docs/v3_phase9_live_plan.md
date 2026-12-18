@@ -1,6 +1,6 @@
 # Phase 9: Live Camera (`/live`), plan
 
-Status: approved 2026-12-08, with the decisions below. Steps 9.1–9.5 (9.6 optional). Each step: tests, commit, short report, then wait.
+Status: approved 2026-12-08, with the decisions below. Steps 9.1–9.5 done (2026-12-18); 9.6 skipped, kept as future work. Each step: tests, commit, short report, then wait.
 
 ## Decisions (2026-12-08)
 1. **Cadence:** a new tick starts only when the previous one has finished **and** the minimum interval has passed since it started. Default minimum interval **15 s** (cooler laptop). A page setting offers 15 s / 10 s / back-to-back for demos.
@@ -82,7 +82,7 @@ Status: approved 2026-12-08, with the decisions below. Steps 9.1–9.5 (9.6 opti
   - measured latency (at least 20 ticks per source);
   - false alarms (A);
   - docs, README, browser checklist.
-- **9.6 (optional):** an 8-segment live variant (about 5 s per tick, estimate), with the threshold refitted on validation at 8 segments. Decided after 9.5.
+- **9.6 (optional): skipped (decided 2026-12-18 after 9.5)**, kept as future work (see Future work).
 
 ## 9.1 Results (2026-12-08)
 **Code:**
@@ -289,6 +289,9 @@ Status: approved 2026-12-08, with the decisions below. Steps 9.1–9.5 (9.6 opti
 - **Per-camera calibration.** Record a few minutes of footage known to be normal from each camera, then set that camera's threshold, or an offset, so that its normal footage is (almost) never flagged.
   - It needs a design for how much footage is enough and how to keep recall.
   - Validation would need held-out normal and anomalous footage from the same scenes, which UCF-Crime does not provide.
+- **8-segment live variant (was step 9.6; skipped 2026-12-18).**
+  - Each tick would analyse 8 segments instead of 16, for about 5 s per tick on the MX450 (an estimate, not measured).
+  - The live threshold (0.7136) was fitted on 16-s windows only. An 8-segment variant would need its own threshold, refitted on validation videos at 8 segments with the 9.4b method, before any use.
 
 ## 9.4 Results (2026-12-11): frontend `/live`
 - **Page** (`src/pages/console/LiveCamera.tsx`):
