@@ -423,4 +423,9 @@ Tick log `backend/training/v3/logs/p95_ticks.jsonl` (72 ticks); analysis `backen
   - no tick is sent from a buffer with fewer than 100 frames per 16 s (`MIN_TICK_FRAMES`). For a shorter window the minimum is pro rata, so a short test video's last window at full rate still counts.
   - The page shows "Low frame rate: N frames in S s (needs at least 100 per 16 s); tick not sent."
 - **Readout:** the latency panel shows frames per tick (last, with fps, and median).
-- **Tests:** `src/test/phase95.test.tsx` (6). Vitest 136, lint 0 errors, build OK. Not yet checked in a real browser.
+- **Tests:** `src/test/phase95.test.tsx` (6). Vitest 136, lint 0 errors, build OK.
+- **Browser check OK (2026-12-18)**, on the p95 database copy with `VIODETECT_ALERTS=0`:
+  - frames per tick 129 (8.0 fps);
+  - with the tab hidden, the tab title showed "⏸ Monitoring paused: tab is hidden";
+  - after the tab was shown again, the buffer restarted from 0 and the next tick came after a fresh window;
+  - a normal video gave p 0.51, not flagged.
