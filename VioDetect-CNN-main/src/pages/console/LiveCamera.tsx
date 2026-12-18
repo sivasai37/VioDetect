@@ -7,7 +7,7 @@ import { useSystemStatus } from "@/hooks/useConsole";
 import { useLiveFeed, type LiveKind } from "@/hooks/useLiveFeed";
 import { SEVERITY_COLOR, fmtThreshold, pct } from "@/lib/console";
 import { srcId } from "@/lib/incident";
-import { FRAME_H, FRAME_W, HISTORY, HONEST_NOTE, INTERVALS, SOURCE_RE, chartPoints, median, type Tick } from "@/lib/live";
+import { FRAME_H, FRAME_W, HIDDEN_TEXT, HISTORY, HONEST_NOTE, MIN_TICK_FRAMES, INTERVALS, SOURCE_RE, chartPoints, median, type Tick } from "@/lib/live";
 import type { SimVideo, SystemStatus } from "@/types/console";
 
 // Phase 9.4: Live Camera. docs/v3_phase9_live_plan.md (decisions 1-9, caveat C, 9.4b scene bias).
@@ -144,6 +144,9 @@ export function LiveCamera() {
   const cap = feed.ticks.map((t) => t.captureToResultS);
   const srv = feed.ticks.map((t) => t.serverS).filter((x): x is number => x != null);
   const lastTick = feed.ticks[feed.ticks.length - 1];
+  const fr = feed.ticks.map((t) => t.frames);
+  const framesText = (t: Tick | undefined) =>
+    t ? `${t.frames}${t.windowS ? ` (${(t.frames / t.windowS).toFixed(1)} fps)` : ""}` : "—";
 
   return (
     <div className="flex flex-col gap-5 max-w-[1120px]">
@@ -314,6 +317,15 @@ export function LiveCamera() {
                 ))}
               </div>
             ) : null}
+            {feed.running && feed.hidden && (
+              <div className="rounded-[6px] border border-cc-red px-3 py-2 text-[13px] font-semibold text-cc-red" role="alert" data-testid="live-hidden">
+                {HIDDEN_TEXT}. The browser slows a hidden tab, so capture and ticks stop until this tab is shown again;
+                then a fresh 16-s window is collected.
+              </div>
+            )}
+            {feed.running && !feed.hidden && feed.lowFps && (
+              <div className="text-[13px] text-cc-amber" role="status" data-testid="live-lowfps">{feed.lowFps}</div>
+            )}
             {(feed.paused || feed.notice) && (
               <div className="text-[13px] text-cc-amber" role="status" data-testid="live-notice">{feed.paused ?? feed.notice}</div>
             )}
@@ -346,7 +358,13 @@ export function LiveCamera() {
             <dt className="text-cc-soft">Server analysis</dt>
             <dd className="m-0 font-mono text-cc-hi">{secs(lastTick?.serverS)}</dd>
             <dd className="m-0 font-mono text-cc-hi">{secs(median(srv))}</dd>
+            <dt className="text-cc-soft">Frames per tick</dt>
+            <dd className="m-0 font-mono text-cc-hi" data-testid="frames-last">{framesText(lastTick)}</dd>
+            <dd className="m-0 font-mono text-cc-hi">{fr.length ? median(fr) : "—"}</dd>
           </dl>
+          <div className="text-[12px] text-cc-dim mt-2">
+            Full rate is about 128 frames per 16-s window (8 fps); a tick needs at least {MIN_TICK_FRAMES}.
+          </div>
           {last?.timing_s && (
             <div className="text-[12px] text-cc-dim mt-2">
               Last tick on the server: decode {last.timing_s.decode.toFixed(2)} s · features {last.timing_s.features.toFixed(2)} s · head{" "}

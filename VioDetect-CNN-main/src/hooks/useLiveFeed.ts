@@ -6,12 +6,15 @@ import {
   CAPTURE_FPS,
   FRAME_H,
   FRAME_W,
+  HIDDEN_TEXT,
   HISTORY,
   JPEG_QUALITY,
   RingBuffer,
   liveForm,
+  lowFpsText,
   msUntilNextTick,
   tickFrom,
+  windowHealthy,
   windowUsable,
   type LiveResult,
   type Tick,
@@ -47,6 +50,8 @@ export interface LiveFeedState {
   ticks: Tick[];
   notice: string | null; // the last tick's busy (409) or error text
   paused: string | null; // uploads first: why no tick is sent now
+  hidden: boolean; // 9.5: tab hidden -> capture and ticks paused, buffer dropped
+  lowFps: string | null; // 9.5: buffer below MIN_TICK_FRAMES -> tick held back
   bufferFrames: number;
   bufferSpanS: number;
   bufferKB: number;
@@ -55,13 +60,18 @@ export interface LiveFeedState {
 }
 
 const EMPTY: LiveFeedState = {
-  running: false, inFlight: false, last: null, ticks: [], notice: null, paused: null,
+  running: false, inFlight: false, last: null, ticks: [], notice: null, paused: null, hidden: false, lowFps: null,
   bufferFrames: 0, bufferSpanS: 0, bufferKB: 0, nextTickInS: null, ended: false,
 };
 const RETRY_MS = 3000; // after a 409 or an error, before the next try
 
+const isHidden = () => typeof document !== "undefined" && document.visibilityState === "hidden";
+
 /**
  * Capture at 8 fps into a 16-s ring buffer and send it as a tick when due (decision 1).
+ * 9.5: while the tab is hidden the browser throttles timers (about 1 fps, ticks delayed by a minute or more), so
+ * capture stops, the buffer is dropped and the tab title says monitoring is paused; after the tab is shown again a
+ * fresh full window is collected. A tick is never sent from a buffer below MIN_TICK_FRAMES per 16 s.
  * ``start(video)`` starts capturing from a playing video element; ``stop()`` drops the buffer.
  */
 export function useLiveFeed(opts: LiveFeedOptions) {
@@ -74,6 +84,8 @@ export function useLiveFeed(opts: LiveFeedOptions) {
   const lastStart = useRef<number | null>(null);
   const retryAt = useRef(0);
   const lastAnalysedT = useRef(0);
+  const onVisibility = useRef<(() => void) | null>(null);
+  const savedTitle = useRef<string | null>(null);
   const o = useRef(opts);
   o.current = opts;
   const now = () => (o.current.now ?? Date.now)();
@@ -81,11 +93,20 @@ export function useLiveFeed(opts: LiveFeedOptions) {
   const clearTimers = () => {
     timers.current.forEach((t) => window.clearInterval(t));
     timers.current = [];
+    if (onVisibility.current) document.removeEventListener("visibilitychange", onVisibility.current);
+    onVisibility.current = null;
+    if (savedTitle.current != null) document.title = savedTitle.current;
+    savedTitle.current = null;
   };
 
   const sendTick = useCallback(async (myRun: number) => {
     const frames = buf.current.snapshot();
     if (!windowUsable(frames) || inFlight.current) return;
+    if (!windowHealthy(frames)) {
+      const spanS = (frames[frames.length - 1].t - frames[0].t) / 1000;
+      if (run.current === myRun) setSt((s) => ({ ...s, lowFps: lowFpsText(frames.length, spanS) }));
+      return;
+    }
     inFlight.current = true;
     const prevStart = lastStart.current;
     lastStart.current = now();
@@ -112,7 +133,7 @@ export function useLiveFeed(opts: LiveFeedOptions) {
       lastAnalysedT.current = frames[frames.length - 1].t;
       const tick = tickFrom(result, frames[frames.length - 1].t, now());
       if (result.incident === "created") qc.invalidateQueries({ queryKey: ["incidents"] });
-      setSt((s) => ({ ...s, inFlight: false, last: result, notice: null, ticks: [...s.ticks, tick].slice(-HISTORY) }));
+      setSt((s) => ({ ...s, inFlight: false, last: result, notice: null, lowFps: null, ticks: [...s.ticks, tick].slice(-HISTORY) }));
     } else {
       setSt((s) => ({ ...s, inFlight: false, notice }));
     }
@@ -124,7 +145,10 @@ export function useLiveFeed(opts: LiveFeedOptions) {
     buf.current.clear();
     inFlight.current = false;
     lastStart.current = null;
-    setSt((s) => ({ ...s, running: false, inFlight: false, nextTickInS: null, bufferFrames: 0, bufferSpanS: 0, bufferKB: 0 }));
+    setSt((s) => ({
+      ...s, running: false, inFlight: false, hidden: false, lowFps: null, nextTickInS: null, bufferFrames: 0, bufferSpanS: 0,
+      bufferKB: 0,
+    }));
   }, []);
 
   const start = useCallback((video: HTMLVideoElement | null) => {
@@ -136,12 +160,30 @@ export function useLiveFeed(opts: LiveFeedOptions) {
     const grab = o.current.grab ?? (() => (video ? canvasGrab(video, canvas) : Promise.resolve(null)));
     lastAnalysedT.current = 0;
     retryAt.current = 0;
-    setSt({ ...EMPTY, running: true });
+    setSt({ ...EMPTY, running: true, hidden: isHidden() });
+
+    const visibility = () => {
+      if (run.current !== myRun) return;
+      const hidden = isHidden();
+      if (hidden) {
+        buf.current.clear(); // frames from before the pause would leave a hole in the window
+        if (savedTitle.current == null) savedTitle.current = document.title;
+        document.title = `⏸ ${HIDDEN_TEXT}`;
+      } else if (savedTitle.current != null) {
+        document.title = savedTitle.current;
+        savedTitle.current = null;
+      }
+      setSt((s) => ({ ...s, hidden, lowFps: null, bufferFrames: buf.current.size, bufferSpanS: 0, bufferKB: 0 }));
+    };
+    onVisibility.current = visibility;
+    document.addEventListener("visibilitychange", visibility);
+    if (isHidden()) visibility();
 
     const capture = window.setInterval(async () => {
+      if (isHidden()) return;
       const t = now();
       const blob = await grab();
-      if (run.current !== myRun || !blob) return;
+      if (run.current !== myRun || !blob || isHidden()) return;
       buf.current.push({ blob, t });
     }, 1000 / CAPTURE_FPS);
 
@@ -150,6 +192,10 @@ export function useLiveFeed(opts: LiveFeedOptions) {
       const b = buf.current;
       const t = now();
       const paused = o.current.pausedReason;
+      if (isHidden()) {
+        setSt((s) => ({ ...s, hidden: true, nextTickInS: null }));
+        return;
+      }
       const wait = msUntilNextTick({
         now: t, lastStart: lastStart.current, intervalMs: o.current.intervalMs, inFlight: inFlight.current,
         bufferSpanMs: b.spanMs,
@@ -162,6 +208,11 @@ export function useLiveFeed(opts: LiveFeedOptions) {
         paused: paused ? BUSY_TEXT[paused] ?? "Live analysis is paused." : null,
       }));
       if (paused || wait == null || wait > 0 || retry > 0) return;
+      const frames = b.snapshot();
+      if (!windowHealthy(frames)) {
+        setSt((s) => ({ ...s, lowFps: lowFpsText(frames.length, b.spanMs / 1000) }));
+        return;
+      }
       void sendTick(myRun);
     }, 250);
     timers.current = [capture, schedule];
@@ -173,13 +224,13 @@ export function useLiveFeed(opts: LiveFeedOptions) {
     clearTimers();
     const frames = buf.current.snapshot();
     const fresh = frames.length && frames[frames.length - 1].t > lastAnalysedT.current;
-    if (fresh && !o.current.pausedReason) {
+    if (fresh && !o.current.pausedReason && !isHidden()) {
       while (inFlight.current) await new Promise((r) => setTimeout(r, 100));
       if (run.current === myRun) await sendTick(myRun);
     }
     if (run.current === myRun) {
       buf.current.clear();
-      setSt((s) => ({ ...s, running: false, ended: true, nextTickInS: null, bufferFrames: 0, bufferSpanS: 0, bufferKB: 0 }));
+      setSt((s) => ({ ...s, running: false, ended: true, hidden: false, nextTickInS: null, bufferFrames: 0, bufferSpanS: 0, bufferKB: 0 }));
     }
   }, [sendTick]);
 

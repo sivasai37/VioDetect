@@ -413,3 +413,14 @@ Tick log `backend/training/v3/logs/p95_ticks.jsonl` (72 ticks); analysis `backen
 - Only 6 selected test videos (3 normal, 3 anomalous) and one webcam scene. This is a small sample and an end-to-end check of the live path, not a measurement of accuracy.
 - The main evidence for the model remains the validation and test results: the Phase 7.3 evaluation and the 9.4b live-window fit on 1,102 validation videos.
 
+### 9.5 Fix (2026-12-18): hidden tab and degraded buffer (`/live`)
+- **Hidden tab:**
+  - capture stops and the buffer is dropped;
+  - the page shows "Monitoring paused: tab is hidden", and the tab title shows "⏸ Monitoring paused: tab is hidden";
+  - when the tab is shown again, a fresh full 16-s window is collected before the next tick.
+  - A simulated feed that ends while the tab is hidden sends nothing.
+- **Degraded buffer:**
+  - no tick is sent from a buffer with fewer than 100 frames per 16 s (`MIN_TICK_FRAMES`). For a shorter window the minimum is pro rata, so a short test video's last window at full rate still counts.
+  - The page shows "Low frame rate: N frames in S s (needs at least 100 per 16 s); tick not sent."
+- **Readout:** the latency panel shows frames per tick (last, with fps, and median).
+- **Tests:** `src/test/phase95.test.tsx` (6). Vitest 136, lint 0 errors, build OK. Not yet checked in a real browser.
