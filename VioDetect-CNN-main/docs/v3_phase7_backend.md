@@ -246,7 +246,7 @@ Peak in video: 0:42–0:44 | File: Robbery102_x264.mp4 | Time: 2026-12-06 19:30:
 **Cooldown:** 60 s per source (`VIODETECT_ALERT_COOLDOWN_S`; the source is the upload's filename). A second alert from the same source within the cooldown is logged and not sent.
 
 **Secrets:** only from environment variables (`SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_SERVER`, `SMTP_PORT`, `TELEGRAM_BOT_TOKEN`).
-- None are set on this machine (checked 2026-12-06), so email and Telegram are currently skipped with a log line.
+- None were set on this machine on 2026-12-06. Since then, `TELEGRAM_BOT_TOKEN` (2026-12-06) and `SMTP_USERNAME` / `SMTP_PASSWORD` (2026-12-18, a Gmail app password) are set as user environment variables. The backend reads them only when it is started from a new process. Without them, email or Telegram is skipped with a log line.
 - The bot token is part of the Telegram URL, so failed requests log only the exception type.
 
 **Tests** (`test_phase7_alerts.py`, fake SMTP and Telegram senders, nothing sent):
@@ -257,6 +257,13 @@ Peak in video: 0:42–0:44 | File: Robbery102_x264.mp4 | Time: 2026-12-06 19:30:
 - missing credentials are skipped quietly;
 - the full path job → snapshot → alert, with no local path in the API;
 - the snapshot from a real video lies inside the peak segment.
+
+**Real alert tests** (on a copy of the database, never the live one; the live database hash was unchanged afterwards):
+- **Telegram, 2026-12-06:** one real test alert (fast mode, Robbery102) was sent OK.
+- **E-mail, 2026-12-18, full alert path:**
+  - Setup: the backend ran on the 9.5 database copy (`D:\kiran\.tmp\p95\`) with `VIODETECT_ALERTS=1` and the SMTP credentials from the user environment. Telegram was switched off in the copy's settings for the test (restored afterwards) and its token was blanked in the process, so only e-mail could be sent.
+  - One fast-mode upload of Fighting042_x264 (UCF-Crime test set) went through job → snapshot → alert. The snapshot was the peak frame at 26.8 s (18.5 KB).
+  - The e-mail was **received with `peak_snapshot.jpg` attached** (confirmed by the user).
 
 ## 7.6 End-to-end check through the current frontend
 
