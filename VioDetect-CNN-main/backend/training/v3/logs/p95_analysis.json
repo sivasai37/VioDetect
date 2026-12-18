@@ -1,0 +1,164 @@
+{
+ "ticks_answered": 72,
+ "ticks_busy": 0,
+ "ticks_refused": 0,
+ "incidents_created": 13,
+ "latency_s": {
+  "capture_end_to_response": {
+   "n": 72,
+   "median": 11.83,
+   "min": 10.37,
+   "max": 97.13
+  },
+  "server_total": {
+   "n": 72,
+   "median": 10.57,
+   "min": 10.17,
+   "max": 13.87
+  },
+  "server_features": {
+   "n": 72,
+   "median": 10.23,
+   "min": 9.96,
+   "max": 12.48
+  }
+ },
+ "false_alarms": {
+  "pooled": {
+   "ticks": 47,
+   "flagged": 27,
+   "per_tick": 0.574
+  },
+  "per_scene": {
+   "webcam": {
+    "ticks": 27,
+    "flagged": 27,
+    "per_tick": 1.0,
+    "p_per_tick": [
+     0.876,
+     0.904,
+     0.871,
+     0.877,
+     0.859,
+     0.855,
+     0.865,
+     0.882,
+     0.887,
+     0.898,
+     0.904,
+     0.905,
+     0.897,
+     0.908,
+     0.911,
+     0.908,
+     0.899,
+     0.901,
+     0.9,
+     0.903,
+     0.894,
+     0.876,
+     0.888,
+     0.956,
+     0.905,
+     0.885,
+     0.903
+    ]
+   },
+   "test_normal__Normal_Videos_027_x264": {
+    "ticks": 8,
+    "flagged": 0,
+    "per_tick": 0.0,
+    "p_per_tick": [
+     0.673,
+     0.499,
+     0.522,
+     0.507,
+     0.51,
+     0.509,
+     0.514,
+     0.516
+    ]
+   },
+   "test_normal__Normal_Videos_603_x264": {
+    "ticks": 8,
+    "flagged": 0,
+    "per_tick": 0.0,
+    "p_per_tick": [
+     0.449,
+     0.448,
+     0.448,
+     0.457,
+     0.455,
+     0.449,
+     0.445,
+     0.445
+    ]
+   },
+   "test_normal__Normal_Videos_696_x264": {
+    "ticks": 4,
+    "flagged": 0,
+    "per_tick": 0.0,
+    "p_per_tick": [
+     0.502,
+     0.627,
+     0.64,
+     0.654
+    ]
+   }
+  },
+  "per_hour_at_15s_pooled": 137.8
+ },
+ "anomalous_videos": {
+  "Assault011_x264": {
+   "class": "Assault",
+   "ticks": 5,
+   "flagged_ticks": 5,
+   "caught": true,
+   "first_flagged_tick": 1,
+   "first_flagged_window_end_s": 15.5,
+   "p_per_tick": [
+    0.8,
+    0.784,
+    0.875,
+    0.783,
+    0.78
+   ]
+  },
+  "Explosion010_x264": {
+   "class": "Explosion",
+   "ticks": 6,
+   "flagged_ticks": 6,
+   "caught": true,
+   "first_flagged_tick": 1,
+   "first_flagged_window_end_s": 15.6,
+   "p_per_tick": [
+    0.853,
+    0.951,
+    0.882,
+    0.952,
+    0.991,
+    0.979
+   ]
+  },
+  "Fighting042_x264": {
+   "class": "Fighting",
+   "ticks": 5,
+   "flagged_ticks": 5,
+   "caught": true,
+   "first_flagged_tick": 1,
+   "first_flagged_window_end_s": 15.6,
+   "p_per_tick": [
+    0.993,
+    0.997,
+    0.997,
+    0.997,
+    0.997
+   ]
+  }
+ },
+ "other_sim_videos": [
+  "Assault006_x264",
+  "Explosion035_x264",
+  "test_normal__Normal_Videos_003_x264"
+ ]
+}

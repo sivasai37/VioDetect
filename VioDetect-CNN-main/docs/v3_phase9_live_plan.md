@@ -350,3 +350,66 @@ Status: approved 2026-12-08, with the decisions below. Steps 9.1–9.5 (9.6 opti
 - latency (median / min / max) of capture end → response and of the server analysis;
 - false alarms per tick, pooled (webcam + the 3 normal videos) and per scene;
 - for each anomalous video: caught (yes/no), and the first flagged tick and its time into the playback.
+
+### 9.5 Results (runs 2026-12-11 and 2026-12-18)
+Tick log `backend/training/v3/logs/p95_ticks.jsonl` (72 ticks); analysis `backend/training/v3/logs/p95_analysis.json` (`inference/live_e2e.py analyse`). Live database SHA-256 was the same before and after (`840b0308…72dd4`). No alert was sent (`VIODETECT_ALERTS=0`).
+
+**Counted:** 63 ticks: 27 webcam + 36 from the 6 selected videos. All were answered: 0 busy, 0 refused.
+
+**Latency (63 ticks):**
+
+| | median | min | max |
+|---|---|---|---|
+| capture end → response | 11.8 s | 10.4 s | 97.1 s |
+| server analysis (total) | 10.5 s | — | 13.9 s |
+
+90% of ticks were answered within 14.5 s. The 3 ticks over 20 s were held in the browser (hidden tab, see below); the server took about 10 s for each.
+
+**False alarms (live threshold 0.7136):**
+
+| scene | ticks | flagged |
+|---|---|---|
+| CCTV normal: Normal_Videos_027 | 8 | 0 (p 0.50–0.67) |
+| CCTV normal: Normal_Videos_603 | 8 | 0 (p 0.45–0.46) |
+| CCTV normal: Normal_Videos_696 | 4 | 0 (p 0.50–0.65) |
+| **CCTV normals together** | **20** | **0** |
+| Webcam (a person sitting or moving normally) | 27 | **27** (p 0.85–0.96; 7 incidents) |
+
+- **The webcam result is domain shift.** A close-up indoor laptop camera is far from the CCTV footage the model was trained and calibrated on. Every webcam tick was above the threshold, so a "2 flagged ticks in a row" rule would not help. Per-camera calibration stays future work (not implemented).
+- The pooled rate (webcam + normals: 27/47 = 0.57 per tick, about 138 per hour at 15 s) is therefore entirely the webcam scene. It should not be read as a CCTV false-alarm rate.
+
+**Anomalous videos:** all 3 were caught at tick 1 (window end about 15.5 s into playback).
+
+| video | ticks flagged | p |
+|---|---|---|
+| Assault011 | 5/5 | 0.78–0.88 |
+| Explosion010 | 6/6 | 0.85–0.99 |
+| Fighting042 | 5/5 | 0.99+ |
+
+**Frames per tick (full rate: 8 fps × 16 s ≈ 128):**
+
+| source | min | median | max | median fps | ticks ≥ 120 frames |
+|---|---|---|---|---|---|
+| Webcam | 17 | 53 | 129 | 3.4 | 8 / 27 |
+| Selected videos | 32 | 129 | 129 | 8.0 | 33 / 36 |
+
+**Hidden-tab frame drops:**
+- When the browser tab was hidden, Chrome throttled the page's timers. Capture fell to about 1 fps: 11 webcam ticks had exactly 17 frames in about 17 s. The page's 5-s status polls also stopped reaching the server.
+- Ticks were then delayed or not sent at all:
+  - Normal_Videos_696: 72 s with no request of any kind, so only 4 ticks for a 121-s video, and roughly half of it was never analysed (Chrome also pauses muted videos in background tabs).
+  - Normal_Videos_027: a 75-s pause, including the 97-s tick.
+- In this run the low frame rate changed no decision. Webcam ticks at full rate (p 0.86–0.90) and under 60 frames (p 0.85–0.96) were all flagged, and the degraded normal-video ticks stayed clear.
+- In general, though, fast events can fall between frames at 1 fps, and the threshold was fitted on 8-fps windows only. The fix below addresses this.
+
+**Extra videos, played by mistake on 2026-12-11 (reported separately, not counted above):**
+
+| video | ticks | flagged | p |
+|---|---|---|---|
+| Normal_Videos_003 | 4 | 0 | 0.60–0.63 |
+| Assault006 | 3 | 3 | 0.99+ |
+| Explosion035 | 2 | 2 | 0.99+ |
+
+**9.5 limitations:**
+- Only 6 selected test videos (3 normal, 3 anomalous) and one webcam scene. This is a small sample and an end-to-end check of the live path, not a measurement of accuracy.
+- The main evidence for the model remains the validation and test results: the Phase 7.3 evaluation and the 9.4b live-window fit on 1,102 validation videos.
+
